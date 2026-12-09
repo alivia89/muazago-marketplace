@@ -1,0 +1,153 @@
+/* =========================================
+   MUAZAGO - DELIVERY ADDRESSES
+========================================= */
+
+:root {
+    --mz-green: #168653;
+    --mz-green-dark: #116b42;
+    --mz-green-soft: #edf6f0;
+    --mz-black: #111111;
+    --mz-grey: #777777;
+    --mz-border: #e9e9e7;
+    --mz-danger: #b42318;
+}
+
+.mz-address-page { background: #fff; padding-bottom: 90px; }
+.mz-address-container { max-width: 1240px; margin: 0 auto; padding-top: 40px; }
+
+.mz-address-page h2, .mz-address-page h3,
+.mz-address-page button, .mz-address-page input, .mz-address-page select { font-family: inherit; }
+.mz-address-page strong, .mz-address-page b { font-weight: 600; }
+
+.mz-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 40px; padding: 0 20px;
+    border: 0; border-radius: 8px;
+    background: var(--mz-green); color: #fff;
+    font-size: 12px; font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: background .2s ease;
+}
+.mz-btn:hover { background: var(--mz-green-dark); }
+
+.mz-back-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid var(--mz-border); border-radius: 8px;
+    color: #333; font-size: 12px; text-decoration: none;
+}
+.mz-back-btn:hover { border-color: var(--mz-green); color: var(--mz-green); }
+
+.mz-flash {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 18px; padding: 12px 15px;
+    border: 1px solid #bfe6cf; border-radius: 8px;
+    background: #eefaf2; color: var(--mz-green); font-size: 12px;
+}
+
+.mz-address-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 30px;
+    align-items: start;
+    margin-top: 24px;
+}
+
+.mz-address-heading { margin-bottom: 14px; color: var(--mz-black); font-size: 15px; font-weight: 600; }
+
+/* EMPTY */
+
+.mz-address-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 330px; padding: 36px 24px;
+    border: 1.5px dashed #c9ccd1; border-radius: 14px;
+    text-align: center;
+}
+.mz-address-empty-icon {
+    width: 62px; height: 62px; margin-bottom: 16px;
+    display: grid; place-items: center;
+    border-radius: 50%; background: var(--mz-green-soft); color: var(--mz-green); font-size: 28px;
+}
+.mz-address-empty h3 { margin-bottom: 8px; color: var(--mz-black); font-size: 14px; font-weight: 600; }
+.mz-address-empty p { max-width: 300px; margin-bottom: 20px; color: var(--mz-grey); font-size: 11px; line-height: 1.7; }
+
+/* SAVED LIST */
+
+.mz-address-list { display: flex; flex-direction: column; gap: 12px; }
+
+.mz-address-card {
+    padding: 16px 18px;
+    border: 1px solid var(--mz-border); border-radius: 12px; background: #fff;
+}
+.mz-address-card.is-default { border-color: var(--mz-green); background: #f8fcf9; }
+.mz-address-card header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mz-address-card header strong { color: var(--mz-black); font-size: 13px; }
+.mz-address-card p { margin-top: 4px; color: #555; font-size: 12px; line-height: 1.6; }
+.mz-address-actions { display: flex; gap: 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #f0f0ee; }
+
+.mz-tag { padding: 2px 8px; border-radius: 4px; background: #eef1f5; color: #475467; font-size: 10px; font-weight: 600; }
+.mz-tag-green { background: var(--mz-green-soft); color: var(--mz-green); }
+
+.mz-link-btn { padding: 0; border: 0; background: none; color: var(--mz-green); font-size: 11px; font-weight: 600; cursor: pointer; }
+.mz-link-btn:hover { text-decoration: underline; }
+.mz-link-btn.is-danger { color: var(--mz-danger); }
+
+/* FORM CARD */
+
+.mz-address-form-card {
+    padding: 22px;
+    border: 1px solid var(--mz-border); border-radius: 14px; background: #fff;
+}
+
+.mz-form-head { display: flex; align-items: flex-start; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--mz-border); }
+.mz-form-head > span {
+    width: 34px; height: 34px; flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 10px; background: var(--mz-green-soft); color: var(--mz-green); font-size: 18px;
+}
+.mz-form-head h3 { color: var(--mz-black); font-size: 14px; font-weight: 600; }
+.mz-form-head p { margin-top: 4px; color: var(--mz-grey); font-size: 11px; }
+
+.mz-address-form-card hr { margin: 18px 0; border: 0; border-top: 1px solid var(--mz-border); }
+
+.mz-field { margin-top: 16px; min-width: 0; }
+.mz-field label { display: block; margin-bottom: 7px; color: #222; font-size: 11px; font-weight: 600; }
+.mz-field label b { color: #d92d20; }
+.mz-field label em { color: var(--mz-grey); font-size: 10px; font-style: normal; font-weight: 400; }
+.mz-field small { display: block; margin-top: 6px; color: var(--mz-grey); font-size: 10px; }
+.mz-field small.mz-field-error { color: var(--mz-danger); font-weight: 600; }
+
+.mz-field input, .mz-field select {
+    width: 100%; height: 42px; box-sizing: border-box;
+    padding: 0 13px;
+    border: 1px solid #d5d8dc; border-radius: 8px;
+    background: #fff; color: var(--mz-black); font-size: 12px; outline: none;
+}
+.mz-field input:focus, .mz-field select:focus { border-color: var(--mz-green); box-shadow: 0 0 0 2px rgba(22, 134, 83, .1); }
+.mz-field input::placeholder { color: #aaa; }
+.mz-field .is-invalid { border-color: var(--mz-danger); }
+
+.mz-phone { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 10px; }
+.mz-field-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+.mz-default-box {
+    display: flex; align-items: flex-start; gap: 11px;
+    margin-top: 20px; padding: 13px 14px;
+    border: 1px solid var(--mz-border); border-radius: 8px; background: #f8faf9; cursor: pointer;
+}
+.mz-default-box input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--mz-green); }
+.mz-default-box strong { display: block; color: var(--mz-black); font-size: 11px; }
+.mz-default-box small { display: block; margin-top: 4px; color: var(--mz-grey); font-size: 10px; }
+
+.mz-save-btn { margin-top: 20px; }
+
+/* RESPONSIVE */
+
+@media (max-width: 960px) {
+    .mz-address-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+    .mz-phone { grid-template-columns: 1fr; }
+    .mz-field-row { grid-template-columns: 1fr; gap: 0; }
+    .mz-address-form-card { padding: 18px; }
+}

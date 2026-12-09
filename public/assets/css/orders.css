@@ -1,0 +1,145 @@
+/* =========================================
+   MUAZAGO - MY ORDERS
+   Dipakai bersama checkout.css (kartu, tombol, item, total)
+========================================= */
+
+.mz-orders-wrap { max-width: 860px; margin: 0 auto; padding-top: 50px; }
+
+.mz-orders-title { margin-bottom: 18px; }
+.mz-orders-title h2 { color: var(--mz-black); font-size: 24px; font-weight: 600; }
+.mz-orders-title p { margin-top: 6px; color: var(--mz-grey); font-size: 12px; }
+
+/* tombol tambahan */
+.mz-btn-outline { background: #fff; color: #333; border: 1px solid #d5d8dc; }
+.mz-btn-outline:hover { background: #f5f6f4; color: var(--mz-green); }
+.mz-btn-danger { background: #fff; color: #b42318; border: 1px solid #f1c3be; }
+.mz-btn-danger:hover { background: #fdecea; }
+
+/* status */
+.mz-status {
+    display: inline-block; padding: 5px 12px;
+    border-radius: 999px; background: #eef1f5; color: #475467;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.mz-status.is-pending-approval { background: #fff7e8; color: #b54708; }
+.mz-status.is-awaiting-payment { background: #eff6ff; color: #1d4ed8; }
+.mz-status.is-paid, .mz-status.is-shipped, .mz-status.is-completed { background: #edf6f0; color: #168653; }
+.mz-status.is-rejected, .mz-status.is-cancelled { background: #fdecea; color: #b42318; }
+
+/* daftar pesanan */
+.mz-orders-list { display: flex; flex-direction: column; gap: 14px; }
+
+.mz-order-card {
+    display: block; padding: 16px 18px;
+    border: 1px solid var(--mz-border); border-radius: 12px; background: #fff;
+    color: inherit; text-decoration: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.mz-order-card:hover { border-color: #d6e6dc; box-shadow: 0 6px 22px rgba(17, 17, 17, .06); }
+
+.mz-order-card > header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--mz-border);
+}
+.mz-order-card > header > div { display: flex; flex-direction: column; gap: 3px; }
+.mz-order-card > header strong { color: var(--mz-black); font-size: 13px; }
+.mz-order-card > header span:not(.mz-status) { color: var(--mz-grey); font-size: 11px; }
+
+.mz-order-card-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-top: 14px; }
+
+.mz-order-thumbs { display: flex; align-items: center; }
+.mz-order-thumbs img {
+    width: 46px; height: 54px; margin-left: -10px;
+    object-fit: cover; border: 2px solid #fff; border-radius: 8px; background: var(--mz-light);
+    box-shadow: 0 0 0 1px var(--mz-border);
+}
+.mz-order-thumbs img:first-child { margin-left: 0; }
+.mz-order-thumbs span {
+    margin-left: -10px; width: 46px; height: 54px;
+    display: grid; place-items: center;
+    border: 2px solid #fff; border-radius: 8px; background: #eef1f5; color: #475467;
+    font-size: 12px; font-weight: 600; box-shadow: 0 0 0 1px var(--mz-border);
+}
+
+.mz-order-card-info { min-width: 0; }
+.mz-order-card-store { display: inline-flex; align-items: center; gap: 5px; color: #555; font-size: 11px; font-weight: 600; }
+.mz-order-card-info p {
+    margin: 6px 0 4px; color: var(--mz-black); font-size: 13px; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mz-order-card-info small { color: var(--mz-grey); font-size: 11px; }
+
+.mz-order-card-total { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+.mz-order-card-total small { color: var(--mz-grey); font-size: 10px; }
+.mz-order-card-total strong { color: var(--mz-green); font-size: 16px; font-weight: 700; }
+.mz-order-card-total em { color: var(--mz-grey); font-size: 10px; font-style: normal; font-weight: 400; }
+
+/* kosong */
+.mz-orders-empty { padding: 70px 20px; text-align: center; }
+.mz-orders-empty-icon {
+    width: 78px; height: 78px; margin: 0 auto 18px;
+    display: grid; place-items: center;
+    border-radius: 50%; background: var(--mz-green-soft); color: var(--mz-green); font-size: 34px;
+}
+.mz-orders-empty h3 { margin-bottom: 8px; color: var(--mz-black); font-size: 18px; font-weight: 600; }
+.mz-orders-empty p { max-width: 340px; margin: 0 auto 20px; color: var(--mz-grey); font-size: 12px; line-height: 1.7; }
+
+/* detail */
+.mz-orders-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
+.mz-orders-detail-head h2 { color: var(--mz-black); font-size: 22px; font-weight: 600; }
+.mz-orders-detail-head p { margin-top: 6px; color: var(--mz-grey); font-size: 12px; }
+
+.mz-timeline {
+    display: flex; justify-content: space-between; gap: 6px;
+    margin: 0 0 20px; padding: 18px 12px;
+    list-style: none; border: 1px solid var(--mz-border); border-radius: 10px; background: #fff;
+}
+.mz-timeline li {
+    position: relative; flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: #999; font-size: 10px; font-weight: 600; text-align: center;
+}
+.mz-timeline li::before {
+    content: ""; position: absolute; top: 11px; right: 50%; width: 100%; height: 2px;
+    background: #e4e6e3; z-index: 0;
+}
+.mz-timeline li:first-child::before { display: none; }
+.mz-timeline li span {
+    position: relative; z-index: 1;
+    width: 24px; height: 24px; display: grid; place-items: center;
+    border: 2px solid #d5d8dc; border-radius: 50%; background: #fff; color: #fff; font-size: 14px;
+}
+.mz-timeline li.is-done { color: var(--mz-black); }
+.mz-timeline li.is-done::before { background: var(--mz-green); }
+.mz-timeline li.is-done span { background: var(--mz-green); border-color: var(--mz-green); }
+.mz-timeline li.is-active { color: var(--mz-green); }
+.mz-timeline li.is-active span { border-color: var(--mz-green); box-shadow: 0 0 0 4px rgba(22, 134, 83, .12); }
+.mz-timeline li.is-active::before { background: var(--mz-green); }
+
+.mz-order-grand { margin-top: 6px; padding-top: 12px !important; border-top: 1px solid var(--mz-border); }
+.mz-order-grand dt { color: var(--mz-black) !important; font-weight: 600; }
+.mz-order-grand dd { color: var(--mz-green) !important; font-size: 15px; font-weight: 700 !important; }
+
+.mz-order-item-info h4 a { color: inherit; text-decoration: none; }
+.mz-order-item-info h4 a:hover { color: var(--mz-green); }
+
+.mz-orders-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.mz-orders-actions form { margin: 0; }
+
+@media (max-width: 600px) {
+    .mz-orders-wrap { padding-top: 35px; }
+    .mz-order-card-body { grid-template-columns: auto minmax(0, 1fr); }
+    .mz-order-card-total { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+    .mz-timeline { padding: 14px 6px; }
+    .mz-timeline li { font-size: 9px; }
+}
+
+
+/* filter status */
+.mz-orders-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.mz-orders-filters a {
+    padding: 7px 14px; border: 1px solid var(--mz-border); border-radius: 999px;
+    color: #555; font-size: 11px; font-weight: 600; text-decoration: none;
+}
+.mz-orders-filters a:hover { border-color: var(--mz-green); color: var(--mz-green); }
+.mz-orders-filters a.is-active { background: var(--mz-green); border-color: var(--mz-green); color: #fff; }
