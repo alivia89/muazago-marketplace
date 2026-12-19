@@ -175,7 +175,7 @@ $vintageProducts = $vintageProducts ?? [];
                             <h2>Ready Stock</h2>
                             <p>Available apparel from independent sellers</p>
                         </div>
-                        <a href="<?= site_url('catalog') ?>" class="mz-section-link">
+                        <a href="<?= site_url('ready-stock') ?>" class="mz-section-link">
                             View all <ion-icon name="arrow-forward-outline"></ion-icon>
                         </a>
                     </div>

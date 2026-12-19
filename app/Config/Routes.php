@@ -5,6 +5,7 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index');
 $routes->get('catalog', 'Home::catalog');
+$routes->get('store/(:segment)', 'StoreController::show/$1');
 $routes->get('promotions', 'Home::promotions');
 $routes->get('mens-fashion', 'Home::mensFashion');
 $routes->get('womens-fashion', 'Home::womensFashion');
@@ -50,4 +51,24 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 
     $routes->get('profile', 'ProfileController::index');
     $routes->post('profile', 'ProfileController::update');
+
+    // Payment Cards
+    $routes->post('profile/cards', 'ProfileController::storeCard');
+    $routes->post('profile/cards/(:num)/delete', 'ProfileController::deleteCard/$1');
+
+    // Linked Payments
+    $routes->post('profile/payments/(:num)/toggle', 'ProfileController::togglePayment/$1');
+
+    $routes->get('ready-stock', 'Home::readyStock');
+
+    // Seller Application
+    $routes->get(
+        'seller/application/status',
+        'SellerApplicationController::status'
+    );
+
+    $routes->post(
+        'seller/application',
+        'SellerApplicationController::apply'
+    );
 });

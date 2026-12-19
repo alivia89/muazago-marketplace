@@ -7376,3 +7376,103 @@ body.minimal-header .desktop-navigation-menu {
     .mz-account-name, .mz-account-caret { display: none; }
     .mz-icon-button.mz-account-pill { padding: 0 6px; }
 }
+
+/* =========================================
+   MUAZAGO - ACCOUNT HEADER ALIGNMENT
+   Avatar, username, and dropdown stay on one horizontal row.
+   Hide only the account notification badge. Keep dropdown active.
+========================================= */
+.mz-header-actions .mz-account-menu {
+    display: inline-flex !important;
+    align-items: center !important;
+    position: relative !important;
+    vertical-align: middle !important;
+}
+
+.mz-header-actions .mz-account-menu > button.mz-icon-button.mz-account-pill[data-account-trigger] {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: auto !important;
+    min-width: max-content !important;
+    height: 40px !important;
+    padding: 0 12px 0 6px !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+    line-height: 1 !important;
+}
+
+.mz-header-actions .mz-account-menu .mz-account-avatar {
+    display: inline-grid !important;
+    flex: 0 0 28px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 28px !important;
+    height: 28px !important;
+    margin: 0 !important;
+}
+
+.mz-header-actions .mz-account-menu .mz-account-name {
+    display: inline-block !important;
+    flex: 0 1 auto !important;
+    max-width: 130px !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+    line-height: 1.2 !important;
+}
+
+.mz-header-actions .mz-account-menu .mz-account-caret {
+    display: inline-block !important;
+    flex: 0 0 auto !important;
+    align-self: center !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+}
+
+/* Remove a badge or counter attached to the account control only. */
+.mz-header-actions .mz-account-menu > :not([data-account-trigger]):not([data-account-dropdown]) {
+    display: none !important;
+}
+
+.mz-header-actions .mz-account-menu [data-account-trigger] > :not(.mz-account-avatar):not(.mz-account-name):not(.mz-account-caret) {
+    display: none !important;
+}
+
+.mz-header-actions .mz-account-menu [data-account-trigger] .mz-header-count,
+.mz-header-actions .mz-account-menu [data-account-trigger] .notification-count,
+.mz-header-actions .mz-account-menu [data-account-trigger] .notification-badge,
+.mz-header-actions .mz-account-menu [data-account-trigger] .badge,
+.mz-header-actions .mz-account-menu [data-account-trigger] .count {
+    display: none !important;
+}
+
+.mz-header-actions .mz-account-menu::before,
+.mz-header-actions .mz-account-menu::after,
+.mz-header-actions .mz-account-menu [data-account-trigger]::before,
+.mz-header-actions .mz-account-menu [data-account-trigger]::after {
+    content: none !important;
+    display: none !important;
+}
+
+/* Keep username and dropdown visible on narrow screens too. */
+@media (max-width: 760px) {
+    .mz-header-actions .mz-account-menu > button.mz-icon-button.mz-account-pill[data-account-trigger] {
+        flex-direction: row !important;
+        gap: 6px !important;
+        padding: 0 8px 0 5px !important;
+    }
+
+    .mz-header-actions .mz-account-menu .mz-account-name,
+    .mz-header-actions .mz-account-menu .mz-account-caret {
+        display: inline-block !important;
+    }
+
+    .mz-header-actions .mz-account-menu .mz-account-name {
+        max-width: 100px !important;
+    }
+}

@@ -57,6 +57,15 @@ class Home extends BaseController
     }
 
 
+    /**
+     * Ready Stock collection (is_vintage = 0).
+     */
+    public function readyStock()
+    {
+        return $this->renderListing('ready-stock');
+    }
+
+
     public function promotions()
     {
         return $this->renderListing('promotions');
@@ -101,6 +110,13 @@ class Home extends BaseController
                 'breadcrumbs' => ['Clothing', 'Catalog'],
             ],
 
+            'ready-stock' => [
+                'title' => 'Ready Stock',
+                'description' => 'Browse available non-vintage apparel from independent sellers.',
+                'activeNav' => 'categories',
+                'breadcrumbs' => ['Ready Stock'],
+            ],
+
             'promotions' => [
                 'title' => 'Promotions',
                 'description' => 'Special offers will appear here when sellers publish discounted prices.',
@@ -141,21 +157,25 @@ class Home extends BaseController
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
 
-        $allProducts = $this->getProductsForViews();
-
-        // Select products based on supported database fields.
+        // Filter both collections in MySQL, not only in the PHP view.
+        // This prevents Ready Stock and Vintage Archive from showing
+        // the same unfiltered catalog.
         switch ($page) {
 
             case 'catalog':
-                $products = $allProducts;
+                $products = $this->getProductsForViews();
+                break;
+
+            case 'ready-stock':
+                $products = $this->getProductsForViews([
+                    'vintage' => 0,
+                ]);
                 break;
 
             case 'vintage-archive':
-                $products = array_values(
-                    array_filter($allProducts, function ($product) {
-                        return (int) $product['is_vintage'] === 1;
-                    })
-                );
+                $products = $this->getProductsForViews([
+                    'vintage' => 1,
+                ]);
                 break;
 
             default:
@@ -208,11 +228,11 @@ class Home extends BaseController
      * Get products directly from MySQL
      * and prepare the data for existing view components.
      */
-    private function getProductsForViews(): array
+    private function getProductsForViews(array $filters = []): array
     {
         $productModel = new ProductModel();
 
-        $products = $productModel->getCatalogProducts();
+        $products = $productModel->getCatalogProducts($filters);
 
         // Produk yang sudah di-like user (untuk ikon hati yang menyala)
         $wishlistedIds = [];

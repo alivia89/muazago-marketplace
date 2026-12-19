@@ -24,12 +24,28 @@ class ProfileController extends BaseController
             return redirect()->to(site_url('login'));
         }
 
+        $db = db_connect();
+        $payMethods = [];
+        $linkedIds = [];
+
+        // Kartu dikelola lewat "Saved Payment Cards", jadi bagian ini hanya untuk metode non-kartu
+        if ($db->tableExists('linked_payments')) {
+            $payMethods = $db->table('payment_methods')->where('status', 1)->where('code !=', 'credit_card')
+                ->orderBy('id', 'ASC')->get()->getResultArray();
+            $linkedIds = array_map('intval', array_column(
+                $db->table('linked_payments')->select('payment_method_id')->where('user_id', $this->userId())->get()->getResultArray(),
+                'payment_method_id'
+            ));
+        }
+
         return view('profile/index', [
-            'title'     => 'My Profile - MuazaGo',
-            'user'      => $user,
-            'cards'     => (new PaymentCardModel())->forUser($this->userId()),
-            'addresses' => (new AddressModel())->forUser($this->userId()),
-            'maxCards'  => PaymentCardModel::MAX_CARDS,
+            'title'      => 'My Profile - MuazaGo',
+            'user'       => $user,
+            'cards'      => (new PaymentCardModel())->forUser($this->userId()),
+            'addresses'  => (new AddressModel())->forUser($this->userId()),
+            'maxCards'   => PaymentCardModel::MAX_CARDS,
+            'payMethods' => $payMethods,
+            'linkedIds'  => $linkedIds,
         ]);
     }
 
@@ -63,42 +79,49 @@ class ProfileController extends BaseController
             'username'  => $username,
         ]);
 
-        session()->set('username', $username);
+        session()->set(['username' => $username, 'full_name' => trim((string) $this->request->getPost('full_name'))]);
 
         return redirect()->to(site_url('profile'))->with('success', 'Profile updated.');
     }
 
     /**
-     * Simpan kartu. Yang disimpan HANYA merek, 4 digit terakhir, masa berlaku, dan nama pemilik.
-     * Nomor kartu lengkap dan CVV divalidasi lalu dibuang, tidak pernah ditulis ke database/log.
+     * Simpan kartu DEMO (simulasi pembayaran).
+     * Server TIDAK menerima nomor kartu lengkap maupun CVV: hanya merek, 4 digit terakhir,
+     * masa berlaku, dan nama pemilik. Kartu ini hanya dipakai untuk simulasi di halaman pembayaran.
      */
     public function storeCard()
     {
         $userId = $this->userId();
-        // Sengaja TIDAK memakai withInput(): nomor kartu dan CVV tidak boleh ikut tersimpan di flash session.
+        $post = $this->request->getPost();
+
+        $holder = trim((string) ($post['holder_name'] ?? ''));
+        $brand  = (string) ($post['brand'] ?? '');
+        $last4  = preg_replace('/\D+/', '', (string) ($post['last4'] ?? ''));
+        $expiry = trim((string) ($post['expiry'] ?? ''));
+
         $fail = fn (array $errors) => redirect()->to(site_url('profile') . '#cards')
             ->with('card_errors', $errors)
             ->with('card_old', [
-                'holder_name' => trim((string) $this->request->getPost('holder_name')),
-                'expiry'      => trim((string) $this->request->getPost('expiry')),
-                'is_default'  => (bool) $this->request->getPost('is_default'),
+                'holder_name' => $holder,
+                'brand'       => $brand,
+                'last4'       => $last4,
+                'expiry'      => $expiry,
+                'is_default'  => (bool) ($post['is_default'] ?? false),
             ])
             ->with('open_card_modal', true);
-
-        $holder = trim((string) $this->request->getPost('holder_name'));
-        $number = preg_replace('/\D+/', '', (string) $this->request->getPost('card_number'));
-        $expiry = trim((string) $this->request->getPost('expiry'));
-        $cvv    = trim((string) $this->request->getPost('cvv'));
 
         $errors = [];
 
         if ($holder === '' || mb_strlen($holder) > 120) {
-            $errors['holder_name'] = 'Enter the name as printed on the card.';
+            $errors['holder_name'] = 'Enter the cardholder name.';
         }
 
-        $brand = PaymentCardModel::brand($number);
-        if (strlen($number) < 13 || strlen($number) > 19 || ! PaymentCardModel::luhn($number)) {
-            $errors['card_number'] = 'Enter a valid card number.';
+        if (! in_array($brand, PaymentCardModel::BRANDS, true)) {
+            $errors['brand'] = 'Choose a card brand.';
+        }
+
+        if (! preg_match('/^\d{4}$/', $last4)) {
+            $errors['last4'] = 'Enter exactly 4 digits.';
         }
 
         $month = 0;
@@ -111,21 +134,14 @@ class ProfileController extends BaseController
             $errors['expiry'] = 'Enter a valid, unexpired date (MM/YY).';
         }
 
-        $cvvLength = $brand === 'Amex' ? 4 : 3;
-        if (! preg_match('/^\d{' . $cvvLength . '}$/', $cvv)) {
-            $errors['cvv'] = "Enter the {$cvvLength}-digit security code.";
-        }
-
         $model = new PaymentCardModel();
 
         if ($errors === [] && $model->where('user_id', $userId)->countAllResults() >= PaymentCardModel::MAX_CARDS) {
-            $errors['card_number'] = 'You can save up to ' . PaymentCardModel::MAX_CARDS . ' cards.';
+            $errors['last4'] = 'You can save up to ' . PaymentCardModel::MAX_CARDS . ' cards.';
         }
 
-        $last4 = substr($number, -4);
-
         if ($errors === [] && $model->where(['user_id' => $userId, 'brand' => $brand, 'last4' => $last4, 'exp_month' => $month, 'exp_year' => $year])->first()) {
-            $errors['card_number'] = 'This card is already saved.';
+            $errors['last4'] = 'This demo card is already saved.';
         }
 
         if ($errors !== []) {
@@ -133,7 +149,7 @@ class ProfileController extends BaseController
         }
 
         $isFirst = $model->where('user_id', $userId)->countAllResults() === 0;
-        $makeDefault = $isFirst || (bool) $this->request->getPost('is_default');
+        $makeDefault = $isFirst || (bool) ($post['is_default'] ?? false);
 
         if ($makeDefault) {
             $model->where('user_id', $userId)->set('is_default', 0)->update();
@@ -149,7 +165,32 @@ class ProfileController extends BaseController
             'is_default'  => $makeDefault ? 1 : 0,
         ]);
 
-        return redirect()->to(site_url('profile') . '#cards')->with('success', 'Card saved.');
+        return redirect()->to(site_url('profile') . '#cards')->with('success', 'Demo card saved.');
+    }
+
+    /** Hubungkan atau lepas metode pembayaran (simulasi: hanya menyimpan pilihan). */
+    public function togglePayment(int $methodId)
+    {
+        $db = db_connect();
+        $back = redirect()->to(site_url('profile') . '#payments');
+
+        $method = $db->table('payment_methods')->where('id', $methodId)->where('status', 1)->where('code !=', 'credit_card')->get()->getRowArray();
+
+        if (! $method || ! $db->tableExists('linked_payments')) {
+            return $back;
+        }
+
+        $where = ['user_id' => $this->userId(), 'payment_method_id' => $methodId];
+
+        if ($db->table('linked_payments')->where($where)->countAllResults() > 0) {
+            $db->table('linked_payments')->where($where)->delete();
+
+            return $back->with('success', $method['name'] . ' disconnected.');
+        }
+
+        $db->table('linked_payments')->insert($where + ['created_at' => date('Y-m-d H:i:s')]);
+
+        return $back->with('success', $method['name'] . ' connected (simulation).');
     }
 
     public function setDefaultCard(int $id)

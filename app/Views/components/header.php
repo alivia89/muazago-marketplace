@@ -21,6 +21,7 @@ if ($headerUserId > 0) {
 
 $headerUsername = (string) session()->get('username');
 $headerEmail = (string) session()->get('email');
+$headerFullName = trim((string) session()->get('full_name'));
 $headerQuery = service('request')->getUri()->getQuery();
 $headerHere = '/' . ltrim(uri_string(), '/') . ($headerQuery !== '' ? '?' . $headerQuery : '');
 
@@ -167,7 +168,7 @@ $wishlistImage = static function (?string $path): string {
                         <?php if ($headerUserId > 0): ?>
 
                             <div class="mz-account-head">
-                                <strong><?= esc($headerUsername !== '' ? $headerUsername : 'My account') ?></strong>
+                                <strong><?= esc($headerFullName !== '' ? $headerFullName : ($headerUsername !== '' ? $headerUsername : 'My account')) ?></strong>
                                 <?php if ($headerUsername !== ''): ?><small>@<?= esc($headerUsername) ?></small><?php endif; ?>
                             </div>
 

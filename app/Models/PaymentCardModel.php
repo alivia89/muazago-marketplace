@@ -7,6 +7,7 @@ use CodeIgniter\Model;
 class PaymentCardModel extends Model
 {
     public const MAX_CARDS = 5;
+    public const BRANDS = ['Visa', 'Mastercard', 'Amex', 'JCB'];
 
     protected $table = 'payment_cards';
     protected $primaryKey = 'id';

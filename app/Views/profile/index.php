@@ -4,6 +4,8 @@ $user      = $user ?? [];
 $cards     = $cards ?? [];
 $addresses = $addresses ?? [];
 $maxCards  = $maxCards ?? 5;
+$payMethods = $payMethods ?? [];
+$linkedIds  = $linkedIds ?? [];
 
 $errors     = session('profile_errors') ?? [];
 $cardErrors = session('card_errors') ?? [];
@@ -102,7 +104,7 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
                     </a>
                     <a href="#cards">
                         <span class="mz-hub-icon"><ion-icon name="card-outline"></ion-icon></span>
-                        <span><strong>Payment Cards</strong><small>Manage credit &amp; debit cards</small></span>
+                        <span><strong>Payment Cards</strong><small>Manage your demo cards</small></span>
                         <ion-icon name="chevron-forward-outline" class="mz-hub-arrow"></ion-icon>
                     </a>
                     <a href="<?= site_url('addresses') ?>">
@@ -182,11 +184,11 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
                         <span class="mz-section-icon"><ion-icon name="card-outline"></ion-icon></span>
                         <div>
                             <h3>Saved Payment Cards</h3>
-                            <p>Manage your credit and debit cards for fast, secure checkout.</p>
+                            <p>Demo cards for testing checkout. No real card details are collected.</p>
                         </div>
                         <?php if (count($cards) < $maxCards): ?>
                             <button type="button" class="mz-btn mz-head-btn" data-open-card-modal>
-                                <ion-icon name="add-outline"></ion-icon> Add New Card
+                                <ion-icon name="add-outline"></ion-icon> Add Demo Card
                             </button>
                         <?php endif; ?>
                     </div>
@@ -194,10 +196,10 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
                     <?php if (empty($cards)): ?>
                         <div class="mz-address-empty mz-empty-compact">
                             <div class="mz-address-empty-icon"><ion-icon name="card-outline"></ion-icon></div>
-                            <h3>No payment cards saved yet.</h3>
-                            <p>Save a credit or debit card for faster checkout on your next order.</p>
+                            <h3>No demo cards saved yet.</h3>
+                            <p>Add a demo card to try the Credit Card option when paying for an order.</p>
                             <button type="button" class="mz-btn" data-open-card-modal>
-                                <ion-icon name="add-outline"></ion-icon> Add New Card
+                                <ion-icon name="add-outline"></ion-icon> Add Demo Card
                             </button>
                         </div>
                     <?php else: ?>
@@ -229,18 +231,39 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
                     <?php endif; ?>
                 </section>
 
-                <!-- HUBUNGKAN PEMBAYARAN -->
-                <section class="mz-profile-card" id="connect-payment">
+                <!-- HUBUNGKAN PEMBAYARAN (simulasi) -->
+                <section class="mz-profile-card" id="payments">
                     <div class="mz-section-head">
                         <span class="mz-section-icon"><ion-icon name="wallet-outline"></ion-icon></span>
                         <div>
                             <h3>Hubungkan Pembayaran</h3>
-                            <p>Hubungkan metode pembayaran untuk memudahkan pembayaran otomatis.</p>
+                            <p>Hubungkan metode pembayaran untuk memudahkan pembayaran otomatis. (Simulasi)</p>
                         </div>
                     </div>
 
-                    <button type="button" class="mz-btn" data-connect-payment>Hubungkan Pembayaran</button>
-                    <p class="mz-inline-note" data-connect-note hidden>Fitur ini belum tersedia. Tombol ini disiapkan untuk integrasi penyedia pembayaran.</p>
+                    <?php if (empty($payMethods)): ?>
+                        <p class="mz-inline-note">No payment methods are available to connect right now.</p>
+                    <?php else: ?>
+                        <div class="mz-address-list">
+                            <?php foreach ($payMethods as $m): ?>
+                                <?php $linked = in_array((int) $m['id'], $linkedIds, true); ?>
+                                <article class="mz-address-card <?= $linked ? 'is-default' : '' ?>">
+                                    <header>
+                                        <strong><?= esc($m['name']) ?></strong>
+                                        <?php if ($linked): ?><span class="mz-tag mz-tag-green">Connected</span><?php endif; ?>
+                                    </header>
+                                    <div class="mz-address-actions">
+                                        <form method="post" action="<?= site_url('profile/payments/' . (int) $m['id'] . '/toggle') ?>">
+                                            <?= csrf_field() ?>
+                                            <button type="submit" class="mz-link-btn <?= $linked ? 'is-danger' : '' ?>">
+                                                <?= $linked ? 'Disconnect' : 'Hubungkan Pembayaran' ?>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
                 </section>
 
                 <!-- DELIVERY ADDRESSES -->
@@ -300,7 +323,7 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
 
     <div class="mz-modal-dialog">
         <div class="mz-modal-head">
-            <h3 id="mzCardTitle">Add New Card</h3>
+            <h3 id="mzCardTitle">Add Demo Card</h3>
             <button type="button" class="mz-modal-close" aria-label="Close" data-close-card-modal>
                 <ion-icon name="close-outline"></ion-icon>
             </button>
@@ -310,6 +333,11 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
             <?= csrf_field() ?>
 
             <div class="mz-modal-body">
+                <p class="mz-inline-note" style="margin-bottom:14px">
+                    Simulation mode: do <strong>not</strong> enter a real card number or security code.
+                    Only the brand, last 4 digits, and expiry date are stored.
+                </p>
+
                 <div class="mz-field">
                     <label for="holder_name">Cardholder Name <b>*</b></label>
                     <input type="text" id="holder_name" name="holder_name" maxlength="120" autocomplete="cc-name"
@@ -319,33 +347,29 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
                 </div>
 
                 <div class="mz-field">
-                    <label for="card_number">Card Number <b>*</b></label>
-                    <div class="mz-card-number">
-                        <input type="text" id="card_number" name="card_number" inputmode="numeric" maxlength="23"
-                               autocomplete="cc-number" placeholder="Card number" class="<?= $bad($cardErrors, 'card_number') ?>" required>
-                        <span class="mz-brands" aria-hidden="true">
-                            <i class="mz-brand mz-brand-visa">VISA</i>
-                            <i class="mz-brand mz-brand-mc"></i>
-                            <i class="mz-brand mz-brand-jcb">JCB</i>
-                            <i class="mz-brand mz-brand-amex">AMEX</i>
-                        </span>
-                    </div>
-                    <?= $err($cardErrors, 'card_number') ?>
+                    <label for="brand">Card Brand <b>*</b></label>
+                    <select id="brand" name="brand" class="<?= $bad($cardErrors, 'brand') ?>" required>
+                        <?php foreach (\App\Models\PaymentCardModel::BRANDS as $b): ?>
+                            <option value="<?= esc($b) ?>" <?= ($cardOld['brand'] ?? 'Visa') === $b ? 'selected' : '' ?>><?= esc($b) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?= $err($cardErrors, 'brand') ?>
                 </div>
 
                 <div class="mz-field-row mz-field-row-2">
                     <div class="mz-field">
-                        <label for="expiry">Expiration Date <b>*</b></label>
-                        <input type="text" id="expiry" name="expiry" inputmode="numeric" maxlength="5"
-                               autocomplete="cc-exp" placeholder="MM/YY" class="<?= $bad($cardErrors, 'expiry') ?>"
-                               value="<?= esc($cardOld['expiry'] ?? '') ?>" required>
-                        <?= $err($cardErrors, 'expiry') ?>
+                        <label for="last4">Last 4 Digits <b>*</b></label>
+                        <input type="text" id="last4" name="last4" inputmode="numeric" maxlength="4" autocomplete="off"
+                               placeholder="4242" class="<?= $bad($cardErrors, 'last4') ?>"
+                               value="<?= esc($cardOld['last4'] ?? '') ?>" required>
+                        <?= $err($cardErrors, 'last4') ?>
                     </div>
                     <div class="mz-field">
-                        <label for="cvv">Security Code (CVV) <b>*</b></label>
-                        <input type="password" id="cvv" name="cvv" inputmode="numeric" maxlength="4"
-                               autocomplete="cc-csc" placeholder="123" class="<?= $bad($cardErrors, 'cvv') ?>" required>
-                        <?= $err($cardErrors, 'cvv') ?>
+                        <label for="expiry">Expiration Date <b>*</b></label>
+                        <input type="text" id="expiry" name="expiry" inputmode="numeric" maxlength="5" autocomplete="off"
+                               placeholder="MM/YY" class="<?= $bad($cardErrors, 'expiry') ?>"
+                               value="<?= esc($cardOld['expiry'] ?? '') ?>" required>
+                        <?= $err($cardErrors, 'expiry') ?>
                     </div>
                 </div>
 
@@ -392,24 +416,15 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
     document.querySelectorAll('[data-close-card-modal]').forEach(function (b) { b.addEventListener('click', closeModal); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
-    // Format nomor kartu (grup 4 digit) dan tanggal kedaluwarsa (MM/YY)
-    document.getElementById('card_number').addEventListener('input', function () {
-        var d = this.value.replace(/\D/g, '').slice(0, 19);
-        this.value = d.replace(/(.{4})/g, '$1 ').trim();
+    // 4 digit terakhir: angka saja; tanggal kedaluwarsa: format MM/YY
+    document.getElementById('last4').addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').slice(0, 4);
     });
 
     document.getElementById('expiry').addEventListener('input', function () {
         var d = this.value.replace(/\D/g, '').slice(0, 4);
         this.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
     });
-
-    document.getElementById('cvv').addEventListener('input', function () {
-        this.value = this.value.replace(/\D/g, '').slice(0, 4);
-    });
-
-    var connectBtn = document.querySelector('[data-connect-payment]');
-    var connectNote = document.querySelector('[data-connect-note]');
-    if (connectBtn) connectBtn.addEventListener('click', function () { connectNote.hidden = false; });
 
     <?php if ($openModal): ?>openModal();<?php endif; ?>
 })();

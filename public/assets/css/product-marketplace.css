@@ -1,0 +1,794 @@
+/* =========================================================
+   MUAZAGO PRODUCT DETAIL - MARKETPLACE REFERENCE LAYOUT
+   Loaded after product-detail.css to override its stacked layout.
+========================================================= */
+
+.mz-product-marketplace-page .mz-product-detail-container {
+    width: min(900px, calc(100% - 40px));
+    max-width: 900px;
+}
+
+.mz-product-marketplace-page .mz-product-breadcrumb {
+    margin-bottom: 18px;
+    font-size: 9px;
+}
+
+.mz-product-top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.mz-product-gallery-column,
+.mz-product-information {
+    min-width: 0;
+}
+
+.mz-product-marketplace-page .mz-product-gallery {
+    width: 100%;
+    margin: 0;
+}
+
+.mz-product-gallery-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+}
+
+.mz-product-gallery-layout.has-thumbnails {
+    grid-template-columns: 48px minmax(0, 1fr);
+}
+
+.mz-product-marketplace-page .mz-product-thumbnails {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 7px;
+    max-height: 350px;
+    margin: 0;
+    padding: 2px 3px 2px 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.mz-product-marketplace-page .mz-product-thumbnail {
+    width: 46px;
+    height: 49px;
+    flex: 0 0 49px;
+    border-radius: 6px;
+}
+
+.mz-product-marketplace-page .mz-product-main-image {
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 1 / 1;
+    margin: 0;
+    border-radius: 9px;
+    background: #f7f8f7;
+}
+
+.mz-product-marketplace-page .mz-product-main-image > img {
+    object-fit: contain;
+}
+
+.mz-product-marketplace-page .mz-gallery-fullscreen,
+.mz-product-marketplace-page .mz-gallery-wishlist {
+    top: 10px;
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+}
+
+.mz-product-marketplace-page .mz-gallery-fullscreen {
+    right: 10px;
+}
+
+.mz-product-marketplace-page .mz-gallery-wishlist {
+    right: 47px;
+}
+
+.mz-product-marketplace-page .mz-gallery-arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 15px;
+}
+
+.mz-product-marketplace-page .mz-gallery-prev {
+    left: 8px;
+}
+
+.mz-product-marketplace-page .mz-gallery-next {
+    right: 8px;
+}
+
+.mz-product-marketplace-page .mz-product-information {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.mz-product-marketplace-page .mz-product-price-block-top {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0 0 5px;
+    border: 0;
+}
+
+.mz-product-marketplace-page .mz-product-current-price {
+    color: #172033;
+    font-family: "Manrope", sans-serif;
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.mz-product-marketplace-page .mz-product-price-note {
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-product-title-row-marketplace {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 3px;
+}
+
+.mz-product-marketplace-page .mz-product-title-row h1 {
+    margin: 0 0 4px;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.mz-product-marketplace-page .mz-product-seller-link {
+    gap: 4px;
+    color: #455449;
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.mz-product-marketplace-page .mz-product-seller-link ion-icon {
+    font-size: 12px;
+}
+
+.mz-product-marketplace-page .mz-product-rating {
+    gap: 4px;
+    padding: 0;
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-product-rating ion-icon {
+    font-size: 12px;
+}
+
+.mz-product-marketplace-page .mz-product-condition-compact {
+    gap: 8px;
+    margin-top: 10px;
+    padding: 9px;
+    border-radius: 6px;
+}
+
+.mz-product-marketplace-page .mz-product-condition-icon {
+    width: 24px;
+    height: 24px;
+    flex-basis: 24px;
+    font-size: 13px;
+}
+
+.mz-product-marketplace-page .mz-product-condition strong {
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-product-condition p {
+    margin-top: 2px;
+    font-size: 8px;
+    line-height: 1.5;
+}
+
+.mz-product-marketplace-page .mz-product-option-section {
+    margin-top: 12px;
+}
+
+.mz-product-marketplace-page .mz-product-option-heading {
+    margin-bottom: 6px;
+}
+
+.mz-product-marketplace-page .mz-product-option-heading label,
+.mz-product-marketplace-page .mz-product-quantity-section > label {
+    font-size: 10px;
+}
+
+.mz-product-marketplace-page .mz-product-option-heading > span {
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-size-select-button {
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 5px;
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-product-option-hint {
+    margin-top: 4px;
+    font-size: 8px;
+}
+
+.mz-product-marketplace-page .mz-product-quantity-section {
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.mz-product-marketplace-page .mz-quantity-control {
+    height: 30px;
+    border-radius: 5px;
+}
+
+.mz-product-marketplace-page .mz-quantity-control button {
+    width: 27px;
+    height: 28px;
+    font-size: 13px;
+}
+
+.mz-product-marketplace-page .mz-quantity-control > span {
+    min-width: 24px;
+    font-size: 10px;
+}
+
+.mz-product-marketplace-page .mz-product-stock {
+    font-size: 8px;
+}
+
+.mz-product-marketplace-page .mz-product-shipping-marketplace {
+    margin-top: 13px;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.mz-product-marketplace-page .mz-shipping-heading {
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 10px;
+}
+
+.mz-product-marketplace-page .mz-shipping-heading ion-icon {
+    font-size: 14px;
+}
+
+.mz-product-marketplace-page .mz-product-shipping-section label {
+    margin-bottom: 5px;
+    font-size: 8px;
+}
+
+.mz-product-marketplace-page .mz-product-shipping-section select {
+    min-height: 32px;
+    padding: 0 8px;
+    border-radius: 5px;
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-product-shipping-section p {
+    margin-top: 5px;
+    font-size: 8px;
+    line-height: 1.45;
+}
+
+.mz-product-marketplace-page .mz-product-purchase-actions {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    margin-top: 13px;
+}
+
+.mz-product-marketplace-page .mz-product-purchase-actions button {
+    min-height: 36px;
+    gap: 4px;
+    padding: 0 5px;
+    border-radius: 5px;
+    font-size: 8px;
+}
+
+.mz-product-marketplace-page .mz-product-purchase-actions button ion-icon {
+    font-size: 12px;
+}
+
+.mz-product-marketplace-page .mz-sign-in-to-buy {
+    gap: 8px;
+    margin-top: 13px;
+    padding: 10px;
+    border-radius: 6px;
+}
+
+.mz-product-marketplace-page .mz-sign-in-icon {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    font-size: 13px;
+}
+
+.mz-product-marketplace-page .mz-sign-in-content strong {
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-sign-in-content p {
+    font-size: 8px;
+}
+
+.mz-product-marketplace-page .mz-sign-in-to-buy > button {
+    min-height: 30px;
+    padding: 0 8px;
+    font-size: 8px;
+}
+
+.mz-product-marketplace-page .mz-product-benefits {
+    gap: 7px;
+    margin-top: 13px;
+    padding: 10px 0;
+}
+
+.mz-product-marketplace-page .mz-product-benefits > div {
+    gap: 4px;
+    font-size: 8px;
+}
+
+.mz-product-marketplace-page .mz-product-benefits ion-icon {
+    font-size: 12px;
+}
+
+.mz-product-lower-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 225px;
+    align-items: start;
+    gap: 22px;
+    margin-top: 30px;
+}
+
+.mz-product-marketplace-page .mz-product-tabs-section {
+    min-width: 0;
+    margin: 0;
+}
+
+.mz-product-marketplace-page .mz-product-tabs {
+    gap: 16px;
+}
+
+.mz-product-marketplace-page .mz-product-tabs button {
+    padding: 11px 1px;
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-product-tab-panel {
+    padding: 16px 0;
+}
+
+.mz-product-marketplace-page .mz-product-tab-panel h3 {
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+
+.mz-product-marketplace-page .mz-product-description,
+.mz-product-marketplace-page .mz-product-empty-text {
+    font-size: 9px;
+    line-height: 1.7;
+}
+
+.mz-product-marketplace-page .mz-specification-list > div {
+    grid-template-columns: 145px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px 8px;
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-shipping-detail {
+    gap: 9px;
+    margin-bottom: 9px;
+    padding: 12px;
+}
+
+.mz-product-marketplace-page .mz-shipping-detail > ion-icon {
+    font-size: 17px;
+}
+
+.mz-product-marketplace-page .mz-shipping-detail strong {
+    font-size: 9px;
+}
+
+.mz-product-marketplace-page .mz-shipping-detail p {
+    font-size: 8px;
+    line-height: 1.6;
+}
+
+.mz-product-marketplace-page .mz-review-empty {
+    min-height: 140px;
+    padding: 16px;
+}
+
+.mz-product-marketplace-page .mz-review-empty > ion-icon {
+    margin-bottom: 7px;
+    font-size: 25px;
+}
+
+.mz-product-marketplace-page .mz-review-empty strong {
+    font-size: 10px;
+}
+
+.mz-product-marketplace-page .mz-review-empty p {
+    font-size: 8px;
+}
+
+.mz-product-marketplace-page .mz-product-seller-card {
+    display: block;
+    align-self: start;
+    margin: 27px 0 0;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+.mz-seller-card-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #edf0ec;
+}
+
+.mz-seller-card-avatar {
+    display: grid;
+    place-items: center;
+    width: 31px;
+    height: 31px;
+    flex: 0 0 31px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #101010;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.mz-seller-card-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mz-seller-card-avatar span {
+    color: #fff;
+}
+
+.mz-product-marketplace-page .mz-seller-card-information {
+    min-width: 0;
+    flex: 1;
+}
+
+.mz-product-marketplace-page .mz-seller-card-information > span {
+    display: none;
+}
+
+.mz-product-marketplace-page .mz-seller-card-information h3 {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    overflow: hidden;
+    margin: 0;
+    color: #34443a;
+    font-size: 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mz-product-marketplace-page .mz-seller-card-information h3 ion-icon {
+    flex: 0 0 auto;
+    font-size: 10px;
+}
+
+.mz-product-marketplace-page .mz-seller-card-information p {
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 7px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mz-seller-view-store {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 25px;
+    padding: 0 7px;
+    border: 1px solid #aab5ad;
+    border-radius: 5px;
+    color: #34443a;
+    font-size: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.mz-seller-view-store:hover {
+    border-color: #07865f;
+    color: #07865f;
+}
+
+.mz-seller-card-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 10px;
+}
+
+.mz-seller-card-stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mz-seller-card-stats strong {
+    color: #34443a;
+    font-size: 11px;
+}
+
+.mz-seller-card-stats span {
+    color: #8a958d;
+    font-size: 7px;
+}
+
+.mz-related-products-section {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid #e8ede9;
+}
+
+.mz-related-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.mz-related-heading h2 {
+    margin: 0;
+    color: #26362d;
+    font-family: "Manrope", sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.mz-related-heading p {
+    margin: 4px 0 0;
+    color: #87928a;
+    font-size: 8px;
+}
+
+.mz-related-heading > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #07865f;
+    font-size: 8px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.mz-related-product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.mz-related-product-grid-wide {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.mz-related-product-grid .mz-product-card {
+    border-radius: 9px;
+}
+
+.mz-related-product-grid .mz-product-image-wrap {
+    padding: 6px 6px 0;
+}
+
+.mz-related-product-grid .mz-product-image-link {
+    height: 125px;
+    border-radius: 6px;
+}
+
+.mz-related-product-grid .mz-product-content {
+    padding: 7px 7px 5px;
+}
+
+.mz-related-product-grid .mz-product-content h3 {
+    min-height: 27px;
+    font-size: 8px;
+}
+
+.mz-related-product-grid .mz-product-category {
+    font-size: 6px;
+}
+
+.mz-related-product-grid .mz-product-price {
+    font-size: 9px;
+}
+
+.mz-related-product-grid .mz-wishlist-button {
+    top: 8px;
+    right: 7px;
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+}
+
+.mz-related-product-grid .mz-product-actions {
+    top: 43px;
+    right: 7px;
+    gap: 5px;
+}
+
+.mz-related-product-grid .mz-product-actions button {
+    width: 23px;
+    height: 23px;
+    font-size: 12px;
+}
+
+@media (max-width: 900px) {
+    .mz-product-marketplace-page .mz-product-detail-container {
+        width: min(100% - 32px, 760px);
+    }
+
+    .mz-product-top-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .mz-product-lower-grid {
+        grid-template-columns: minmax(0, 1fr) 190px;
+        gap: 15px;
+    }
+
+    .mz-related-product-grid-wide {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 680px) {
+    .mz-product-marketplace-page .mz-product-detail-container {
+        width: min(100% - 24px, 540px);
+    }
+
+    .mz-product-top-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .mz-product-gallery-layout.has-thumbnails {
+        grid-template-columns: 1fr;
+    }
+
+    .mz-product-marketplace-page .mz-product-thumbnails {
+        order: 2;
+        flex-direction: row;
+        max-height: none;
+        padding: 2px 0 5px;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+
+    .mz-product-marketplace-page .mz-product-thumbnail {
+        width: 58px;
+        height: 58px;
+        flex-basis: 58px;
+    }
+
+    .mz-product-marketplace-page .mz-product-main-image {
+        aspect-ratio: 1 / 1;
+    }
+
+    .mz-product-lower-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 25px;
+    }
+
+    .mz-product-marketplace-page .mz-product-seller-card {
+        margin-top: 0;
+    }
+
+    .mz-product-purchase-actions {
+        grid-template-columns: 1fr 1fr !important;
+    }
+
+    .mz-product-marketplace-page .mz-product-purchase-actions .mz-product-chat-seller {
+        grid-column: 1 / -1;
+    }
+
+    .mz-related-product-grid,
+    .mz-related-product-grid-wide {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mz-related-product-grid .mz-product-image-link {
+        height: 145px;
+    }
+}
+
+@media (max-width: 380px) {
+    .mz-product-marketplace-page .mz-product-tabs {
+        gap: 12px;
+    }
+
+    .mz-product-marketplace-page .mz-product-tabs button {
+        font-size: 8px;
+    }
+
+    .mz-related-heading h2 {
+        font-size: 11px;
+    }
+}
+
+
+/* Related store product cards use the same heart/share/cart arrangement. */
+.mz-related-product-grid .mz-store-product-card .mz-product-share-button {
+    position: absolute;
+    top: 42px;
+    right: 7px;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    border: 1px solid #e8edf2;
+    border-radius: 50%;
+    background: #fff;
+    color: #718092;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.mz-related-product-grid .mz-store-product-card .mz-product-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 6px;
+}
+
+.mz-related-product-grid .mz-store-product-card .mz-product-actions {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    padding: 0;
+    transform: none;
+}
+
+.mz-related-product-grid .mz-store-product-card .mz-product-actions button {
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    font-size: 11px;
+}
+
+.mz-related-product-grid .mz-store-product-card .mz-catalog-store-name {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin: 6px 7px 7px;
+    color: #87938a;
+    font-size: 6px;
+}
+
+.mz-related-product-grid .mz-store-product-card .mz-catalog-store-name ion-icon {
+    color: #13a36e;
+    font-size: 9px;
+}

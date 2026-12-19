@@ -2,6 +2,20 @@
 
 $order = $order ?? [];
 $items = $items ?? [];
+$methods = $methods ?? [];
+$linkedIds = $linkedIds ?? [];
+// metode yang sudah dihubungkan di profil dipilih lebih dulu
+$preferred = $methods ? (int) $methods[0]['id'] : 0;
+foreach ($methods as $mm) {
+    if (in_array((int) $mm['id'], $linkedIds, true)) { $preferred = (int) $mm['id']; break; }
+}
+$cards = $cards ?? [];
+$payment = $payment ?? null;
+$methodHint = [
+    'qris' => 'Scan the QR code with any e-wallet or banking app.',
+    'credit_card' => 'Pay with one of your saved demo cards.',
+    'paypal' => 'Pay with your PayPal account.',
+];
 $usd = static fn ($v): string => '$' . number_format((float) $v, 2);
 $number = 'MZ-' . str_pad((string) ($order['id'] ?? 0), 6, '0', STR_PAD_LEFT);
 $status = (string) ($order['status'] ?? '');
@@ -161,6 +175,88 @@ $activeFound = false;
                     </div>
                 </dl>
             </section>
+
+            <?php if ($status === 'Awaiting Payment' && $hasShipping): ?>
+                <section class="mz-card" id="payment">
+                    <h3 class="mz-card-title">Payment</h3>
+
+                    <div class="mz-info-banner">
+                        <ion-icon name="flask-outline"></ion-icon>
+                        Simulation mode: no real money is charged.
+                    </div>
+
+                    <form method="post" action="<?= site_url('orders/' . (int) $order['id'] . '/pay') ?>" id="mzPayForm">
+                        <?= csrf_field() ?>
+
+                        <div class="mz-address-list">
+                            <?php foreach ($methods as $i => $m): ?>
+                                <label class="mz-address">
+                                    <input type="radio" name="payment_method_id" value="<?= (int) $m['id'] ?>"
+                                           data-code="<?= esc($m['code'], 'attr') ?>" <?= (int) $m['id'] === $preferred ? 'checked' : '' ?>>
+                                    <span class="mz-radio-custom"></span>
+                                    <div>
+                                        <strong><?= esc($m['name']) ?><?php if (in_array((int) $m['id'], $linkedIds, true)): ?> <span class="mz-tag mz-tag-green" style="font-size:10px;padding:2px 7px;border-radius:4px;background:#edf6f0;color:#168653">Connected</span><?php endif; ?></strong>
+                                        <p><?= esc($methodHint[$m['code']] ?? 'Pay with ' . $m['name'] . '.') ?></p>
+                                    </div>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+
+                        <div id="mzPayCards" hidden style="margin-top:14px">
+                            <?php if (empty($cards)): ?>
+                                <div class="mz-warn-box"><p>You have no demo cards yet. <a href="<?= site_url('profile') ?>#cards">Add one in your profile</a>, then come back.</p></div>
+                            <?php else: ?>
+                                <div class="mz-address-list">
+                                    <?php foreach ($cards as $i => $card): ?>
+                                        <label class="mz-address">
+                                            <input type="radio" name="card_id" value="<?= (int) $card['id'] ?>" <?= $i === 0 ? 'checked' : '' ?>>
+                                            <span class="mz-radio-custom"></span>
+                                            <div>
+                                                <strong><?= esc($card['brand']) ?> &bull;&bull;&bull;&bull; <?= esc($card['last4']) ?></strong>
+                                                <p><?= esc($card['holder_name']) ?> &middot; Expires <?= sprintf('%02d/%02d', (int) $card['exp_month'], (int) $card['exp_year'] % 100) ?></p>
+                                            </div>
+                                        </label>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <button type="submit" class="mz-btn" style="margin-top:18px" id="mzPayButton">
+                            Pay <?= $usd($grand) ?> USD
+                        </button>
+                    </form>
+                </section>
+
+                <script>
+                (function () {
+                    var form = document.getElementById('mzPayForm');
+                    var cards = document.getElementById('mzPayCards');
+                    function sync() {
+                        var picked = form.querySelector('input[name="payment_method_id"]:checked');
+                        cards.hidden = !(picked && picked.dataset.code === 'credit_card');
+                    }
+                    form.addEventListener('change', sync);
+                    form.addEventListener('submit', function () {
+                        var b = document.getElementById('mzPayButton');
+                        b.disabled = true;
+                        b.textContent = 'Processing…';
+                    });
+                    sync();
+                })();
+                </script>
+
+            <?php elseif ($payment): ?>
+                <div class="mz-card">
+                    <h3 class="mz-card-title">Payment</h3>
+                    <p class="mz-confirm-address">
+                        <?= esc($payment['methodName'] ?? 'Payment') ?> &middot;
+                        <?= $usd($payment['amount']) ?> <?= esc($payment['currency'] ?? 'USD') ?> &middot;
+                        <?= esc($payment['payment_status']) ?>
+                        <?php if (! empty($payment['paid_at'])): ?><br>Paid on <?= esc(date('d M Y, H:i', strtotime((string) $payment['paid_at']))) ?><?php endif; ?>
+                        <br><small style="color:#777">Simulation payment: no real money was charged.</small>
+                    </p>
+                </div>
+            <?php endif; ?>
 
             <div class="mz-card">
                 <h3 class="mz-card-title">Delivery address</h3>

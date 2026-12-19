@@ -91,11 +91,45 @@ class OrderController extends BaseController
     public function show(int $id)
     {
         $order = $this->findOwnOrder($id);
+        $db = db_connect();
+
+        $methods = [];
+        $cards = [];
+        $linkedIds = [];
+        $payment = null;
+
+        if ($order['status'] === 'Awaiting Payment') {
+            $methods = $db->table('payment_methods')->where('status', 1)->orderBy('id', 'ASC')->get()->getResultArray();
+
+            if ($db->tableExists('linked_payments')) {
+                $linkedIds = array_map('intval', array_column(
+                    $db->table('linked_payments')->select('payment_method_id')->where('user_id', $this->userId())->get()->getResultArray(),
+                    'payment_method_id'
+                ));
+            }
+
+            if ($db->tableExists('payment_cards')) {
+                $cards = (new \App\Models\PaymentCardModel())->forUser($this->userId());
+            }
+        }
+
+        if (in_array($order['status'], ['Paid', 'Shipped', 'Completed'], true)) {
+            $payment = $db->table('payments p')
+                ->select('p.amount, p.paid_at, p.payment_status, m.name AS methodName, c.code AS currency')
+                ->join('payment_methods m', 'm.id = p.payment_method_id', 'left')
+                ->join('currencies c', 'c.id = p.currency_id', 'left')
+                ->where('p.order_id', $id)->orderBy('p.id', 'DESC')
+                ->get()->getRowArray();
+        }
 
         return view('order/show', [
-            'title' => 'Order MZ-' . str_pad((string) $id, 6, '0', STR_PAD_LEFT) . ' - MuazaGo',
-            'order' => $order,
-            'items' => $this->itemsFor([$id]),
+            'title'   => 'Order MZ-' . str_pad((string) $id, 6, '0', STR_PAD_LEFT) . ' - MuazaGo',
+            'order'   => $order,
+            'items'   => $this->itemsFor([$id]),
+            'methods' => $methods,
+            'linkedIds' => $linkedIds,
+            'cards'   => $cards,
+            'payment' => $payment,
         ]);
     }
 
@@ -116,6 +150,81 @@ class OrderController extends BaseController
         return $db->affectedRows() === 1
             ? $redirect->with('success', 'Your order has been cancelled.')
             : $redirect->with('error', 'This order can no longer be cancelled.');
+    }
+
+    /**
+     * Pembayaran SIMULASI: tidak ada uang sungguhan yang berpindah.
+     * Hanya bisa dilakukan saat status 'Awaiting Payment' (seller sudah menyetujui dan mengisi ongkir).
+     */
+    public function pay(int $id)
+    {
+        $order = $this->findOwnOrder($id);
+        $back = redirect()->to(site_url('orders/' . $id));
+
+        if ($order['status'] !== 'Awaiting Payment' || ! isset($order['shipping_cost']) || $order['shipping_cost'] === null) {
+            return $back->with('error', 'This order is not ready for payment.');
+        }
+
+        $db = db_connect();
+
+        $method = $db->table('payment_methods')
+            ->where('id', (int) $this->request->getPost('payment_method_id'))
+            ->where('status', 1)->get()->getRowArray();
+
+        if (! $method) {
+            return $back->with('error', 'Please choose a payment method.');
+        }
+
+        // Kartu kredit: wajib memilih salah satu kartu demo milik sendiri
+        if ($method['code'] === 'credit_card') {
+            $card = $db->tableExists('payment_cards')
+                ? (new \App\Models\PaymentCardModel())->where('user_id', $this->userId())->find((int) $this->request->getPost('card_id'))
+                : null;
+
+            if (! $card) {
+                return $back->with('error', 'Choose a saved demo card, or add one in your profile first.');
+            }
+        }
+
+        $currency = $db->table('currencies')->where('code', 'USD')->get()->getRowArray();
+
+        if (! $currency) {
+            return $back->with('error', 'Payment is not available right now (currency missing).');
+        }
+
+        $amount = (float) $order['total_amount'] + (float) $order['shipping_cost'];
+        $now = date('Y-m-d H:i:s');
+
+        $db->transBegin();
+
+        try {
+            // pindah status hanya jika masih 'Awaiting Payment' (cegah bayar dua kali)
+            $db->table('orders')->where('id', $id)->where('buyer_id', $this->userId())->where('status', 'Awaiting Payment')
+                ->update(['status' => 'Paid', 'updated_at' => $now]);
+
+            if ($db->affectedRows() !== 1) {
+                throw new \RuntimeException('This order has already been paid.');
+            }
+
+            $db->table('payments')->insert([
+                'order_id'          => $id,
+                'payment_method_id' => (int) $method['id'],
+                'amount'            => $amount,
+                'currency_id'       => (int) $currency['id'],
+                'payment_status'    => 'Paid',
+                'paid_at'           => $now,
+                'created_at'        => $now,
+            ]);
+
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Payment failed: ' . $e->getMessage());
+
+            return $back->with('error', $e instanceof \RuntimeException ? $e->getMessage() : 'Payment could not be completed. Please try again.');
+        }
+
+        return $back->with('success', 'Payment received (simulation). Thank you!');
     }
 
     /** Halaman setelah Place order. */
