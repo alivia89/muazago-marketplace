@@ -71,4 +71,65 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         'seller/application',
         'SellerApplicationController::apply'
     );
+
+    // Seller - Product Management
+    $routes->group('seller', ['filter' => 'seller'], static function ($routes) {
+
+        // Get all seller products
+        $routes->get(
+            'products',
+            'Seller\SellerProductController::index'
+        );
+
+        // Get product creation options
+        $routes->get(
+            'products/create-options',
+            'Seller\SellerProductController::optionsForCreate'
+        );
+
+        // Get product detail
+        $routes->get(
+            'products/(:num)',
+            'Seller\SellerProductController::show/$1'
+        );
+
+        // Create product
+        $routes->post(
+            'products',
+            'Seller\SellerProductController::create',
+            ['filter' => 'csrf']
+        );
+
+        // Update product
+        $routes->post('products/(:num)', 'Seller\SellerProductController::update/$1', ['filter' => 'csrf']);
+
+        // Manage product images
+        $routes->post('products/(:num)/images', 'Seller\SellerProductController::addImages/$1', ['filter' => 'csrf']);
+        $routes->post('products/(:num)/images/(:num)/delete', 'Seller\SellerProductController::deleteImage/$1/$2', ['filter' => 'csrf']);
+
+    });
+
+    // Admin - Seller Approval
+    $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
+        $routes->get(
+            'sellers/pending',
+            'Admin\SellerApprovalController::index'
+        );
+
+        $routes->get(
+            'sellers/(:num)',
+            'Admin\SellerApprovalController::show/$1'
+        );
+
+        $routes->post(
+            'sellers/(:num)/approve',
+            'Admin\SellerApprovalController::approve/$1'
+        );
+
+        $routes->post(
+            'sellers/(:num)/reject',
+            'Admin\SellerApprovalController::reject/$1'
+        );
+    });
+
 });
