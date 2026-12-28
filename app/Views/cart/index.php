@@ -26,6 +26,12 @@ $storeCount = count($cartStores);
     <link rel="stylesheet" href="<?= base_url('assets/css/homepage.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/catalog.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/css/cart.css') ?>">
+    <style>
+        .mz-cart-alert { margin: 24px 0 0; padding: 14px 18px; border: 1px solid #f0c9c4; border-radius: 8px; background: #fdf3f2; color: #a3372b; font-size: 13px; }
+        .mz-chip-unavailable { background: #fdf3f2; color: #a3372b; }
+        .mz-cart-item[data-unavailable] :is(.mz-cart-item-image, h3, .mz-each, .mz-quantity-control, .mz-cart-item-price) { opacity: .45; }
+        .mz-cart-item[data-unavailable] .mz-quantity-control button { cursor: not-allowed; }
+    </style>
 </head>
 
 <body class="muazago-home mz-cart-body">
@@ -44,6 +50,10 @@ $storeCount = count($cartStores);
     ]) ?>
 
     <div class="mz-container mz-cart-container">
+
+        <?php if (session('error')): ?>
+            <p class="mz-cart-alert" role="alert"><?= esc(session('error')) ?></p>
+        <?php endif; ?>
 
         <?php if (empty($cartStores)): ?>
 
@@ -78,7 +88,7 @@ $storeCount = count($cartStores);
                     $storeSub = 0;
                     foreach ($store['items'] as $it) {
                         $storeQty += (int) $it['quantity'];
-                        $storeSub += $it['price'] * $it['quantity'];
+                        $storeSub += $it['available'] ? $it['price'] * $it['quantity'] : 0;
                     }
                     ?>
 
@@ -106,10 +116,10 @@ $storeCount = count($cartStores);
                         </header>
 
                         <?php foreach ($store['items'] as $item): ?>
-                            <article class="mz-cart-item" data-cart-item data-item-id="<?= (int) $item['id'] ?>" data-stock="<?= (int) $item['stock'] ?>" data-price="<?= esc((string) $item['price']) ?>" data-name="<?= esc($item['name']) ?>">
+                            <article class="mz-cart-item" data-cart-item data-item-id="<?= (int) $item['id'] ?>" data-stock="<?= (int) $item['stock'] ?>" data-price="<?= esc((string) $item['price']) ?>" data-name="<?= esc($item['name']) ?>" <?= $item['available'] ? '' : 'data-unavailable' ?>>
 
                                 <label class="mz-check">
-                                    <input type="checkbox" data-item-select value="<?= (int) $item['id'] ?>" <?= $isActive ? 'checked' : 'disabled' ?>>
+                                    <input type="checkbox" data-item-select value="<?= (int) $item['id'] ?>" <?= $isActive && $item['available'] ? 'checked' : 'disabled' ?>>
                                 </label>
 
                                 <div class="mz-cart-item-image">
@@ -122,14 +132,15 @@ $storeCount = count($cartStores);
                                         <span class="mz-each">$<?= number_format($item['price'], 2) ?> each</span>
                                         <?php if ($item['size'] !== ''): ?><span class="mz-chip"><?= esc($item['size']) ?></span><?php endif; ?>
                                         <span class="mz-chip mz-chip-soft"><?= esc($item['type']) ?></span>
+                                        <?php if (! $item['available']): ?><span class="mz-chip mz-chip-unavailable">No longer available</span><?php endif; ?>
                                     </p>
                                 </div>
 
                                 <div class="mz-cart-item-side">
                                     <div class="mz-quantity-control">
-                                        <button type="button" data-qty-change="-1" aria-label="Decrease quantity">&minus;</button>
+                                        <button type="button" data-qty-change="-1" aria-label="Decrease quantity" <?= $item['available'] ? '' : 'disabled' ?>>&minus;</button>
                                         <span data-quantity><?= (int) $item['quantity'] ?></span>
-                                        <button type="button" data-qty-change="1" aria-label="Increase quantity">+</button>
+                                        <button type="button" data-qty-change="1" aria-label="Increase quantity" <?= $item['available'] ? '' : 'disabled' ?>>+</button>
                                     </div>
 
                                     <strong class="mz-cart-item-price">$<?= number_format($item['price'] * $item['quantity'], 2) ?></strong>
@@ -260,6 +271,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const groups = () => $$('[data-store-group]');
     const activeGroup = () => groups().find(g => g.classList.contains('is-active'));
     const qtyOf = item => Number($('[data-quantity]', item).textContent);
+    // Item nonaktif/terhapus tidak bisa dipilih dan tidak ikut subtotal
+    const isAvailable = item => !item.hasAttribute('data-unavailable');
+    const selectable = g => $$('[data-item-select]', g).filter(c => isAvailable(c.closest('[data-cart-item]')));
 
     function refresh() {
         let total = 0;
@@ -268,7 +282,8 @@ document.addEventListener('DOMContentLoaded', function () {
             let n = 0, sub = 0;
             $$('[data-cart-item]', g).forEach(item => {
                 const q = qtyOf(item), line = q * Number(item.dataset.price);
-                n += q; sub += line;
+                n += q;
+                if (isAvailable(item)) sub += line;
                 $('.mz-cart-item-price', item).textContent = money(line);
             });
             total += n;
@@ -280,7 +295,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const g = activeGroup();
         if (!g) return;
 
-        const boxes = $$('[data-item-select]', g);
+        const boxes = selectable(g);
         const picked = boxes.filter(c => c.checked);
         let qty = 0, sub = 0;
 
@@ -296,6 +311,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $('#summary-count').textContent = qty;
         btn.disabled = picked.length === 0;
         allBox.checked = boxes.length > 0 && picked.length === boxes.length;
+        allBox.disabled = boxes.length === 0;
     }
 
     function activate(group, selectAll) {
@@ -303,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const on = g === group;
             g.classList.toggle('is-active', on);
             $('[data-store-radio]', g).checked = on;
-            $$('[data-item-select]', g).forEach(c => {
+            selectable(g).forEach(c => {
                 c.disabled = !on;
                 if (!on) c.checked = false;
                 else if (selectAll) c.checked = true;
@@ -319,7 +335,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     allBox.addEventListener('change', () => {
         const g = activeGroup();
-        if (g) $$('[data-item-select]', g).forEach(c => c.checked = allBox.checked);
+        if (g) selectable(g).forEach(c => c.checked = allBox.checked);
         refresh();
     });
 

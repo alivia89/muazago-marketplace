@@ -28,21 +28,6 @@ class WishlistController extends BaseController
             ], 400);
         }
 
-        $db = db_connect();
-        $product = $db->table('products')
-            ->select('id')
-            ->where('id', $productId)
-            ->get()
-            ->getRowArray();
-
-        if (!$product) {
-            return $this->jsonResponse([
-                'success' => false,
-                'message' => 'Produk tidak ditemukan.',
-                'csrfHash' => csrf_hash(),
-            ], 404);
-        }
-
         $wishlist = new WishlistModel();
 
         $existing = $wishlist
@@ -54,6 +39,23 @@ class WishlistController extends BaseController
             $wishlist->delete($existing['id']);
             $isWishlisted = false;
         } else {
+            // Hanya produk aktif yang boleh ditambahkan. Melepas produk nonaktif tetap boleh.
+            $product = db_connect()->table('products')
+                ->select('id')
+                ->where('id', $productId)
+                ->where('is_active', 1)
+                ->where('deleted_at', null)
+                ->get()
+                ->getRowArray();
+
+            if (!$product) {
+                return $this->jsonResponse([
+                    'success' => false,
+                    'message' => 'Produk tidak ditemukan.',
+                    'csrfHash' => csrf_hash(),
+                ], 404);
+            }
+
             $inserted = $wishlist->insert([
                 'user_id' => $userId,
                 'product_id' => $productId,

@@ -150,7 +150,7 @@ class SellerProductController extends BaseController
             // Kunci baris produk selama diedit; store_id mencegah akses produk toko lain.
             $current = $db->query(
                 'SELECT product_type FROM ' . $db->prefixTable('products')
-                . ' WHERE id = ? AND store_id = ? FOR UPDATE',
+                . ' WHERE id = ? AND store_id = ? AND deleted_at IS NULL FOR UPDATE',
                 [$id, $storeId]
             )->getRowArray();
             if (!$current) {
@@ -218,7 +218,7 @@ class SellerProductController extends BaseController
             $started = true;
             // Kunci produk agar dua upload bersamaan tidak melewati batas 5 foto.
             $product = $db->query(
-                'SELECT id FROM ' . $db->prefixTable('products') . ' WHERE id = ? AND store_id = ? FOR UPDATE',
+                'SELECT id FROM ' . $db->prefixTable('products') . ' WHERE id = ? AND store_id = ? AND deleted_at IS NULL FOR UPDATE',
                 [$id, $storeId]
             )->getRowArray();
             if (!$product) {
@@ -282,7 +282,7 @@ class SellerProductController extends BaseController
                 throw new \RuntimeException('Transaction unavailable.');
             }
             $product = $db->query(
-                'SELECT id FROM ' . $db->prefixTable('products') . ' WHERE id = ? AND store_id = ? FOR UPDATE',
+                'SELECT id FROM ' . $db->prefixTable('products') . ' WHERE id = ? AND store_id = ? AND deleted_at IS NULL FOR UPDATE',
                 [$id, $storeId]
             )->getRowArray();
             $image = $product ? $db->table('product_images')
@@ -313,6 +313,65 @@ class SellerProductController extends BaseController
 
         $left = $db->table('product_images')->where('product_id', $id)->countAllResults();
         return $this->reply(200, 'Image deleted.', ['product_id' => $id, 'total_images' => $left]);
+    }
+
+    /** Aktifkan (is_active=1) atau sembunyikan (is_active=0) produk milik toko sendiri. */
+    public function toggleActive(int $id)
+    {
+        $value = $this->request->getPost('is_active');
+        if ($value !== '0' && $value !== '1') {
+            return $this->reply(422, 'Send is_active as 0 or 1.');
+        }
+
+        return $this->changeStatus(
+            $id,
+            ['is_active' => (int) $value],
+            $value === '1' ? 'Product activated.' : 'Product deactivated.'
+        );
+    }
+
+    /** Soft delete: baris dan file foto tetap ada supaya riwayat pesanan utuh. */
+    public function delete(int $id)
+    {
+        return $this->changeStatus($id, ['deleted_at' => date('Y-m-d H:i:s')], 'Product deleted.');
+    }
+
+    private function changeStatus(int $id, array $change, string $message)
+    {
+        $storeId = (new SellerProductModel())->approvedStoreId((int) session()->get('user_id'));
+        if (!$storeId) {
+            return $this->reply(403, 'An approved store is required.');
+        }
+
+        $db = db_connect();
+        try {
+            if (!$db->transBegin()) {
+                throw new \RuntimeException('Transaction unavailable.');
+            }
+            // Produk toko lain dan produk yang sudah dihapus sama-sama dianggap tidak ada.
+            $product = $db->query(
+                'SELECT id FROM ' . $db->prefixTable('products')
+                . ' WHERE id = ? AND store_id = ? AND deleted_at IS NULL FOR UPDATE',
+                [$id, $storeId]
+            )->getRowArray();
+            if (!$product) {
+                $db->transRollback();
+                return $this->reply(404, 'Product not found.');
+            }
+            if (!$db->table('products')->where('id', $id)->where('store_id', $storeId)
+                ->update($change + ['updated_at' => date('Y-m-d H:i:s')])) {
+                throw new \RuntimeException('Product status update failed.');
+            }
+            if (!$db->transStatus() || !$db->transCommit()) {
+                throw new \RuntimeException('Commit failed.');
+            }
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Change product status failed: ' . $e->getMessage());
+            return $this->reply(500, 'Could not update product. Check server logs.');
+        }
+
+        return $this->reply(200, $message, ['product_id' => $id] + $change);
     }
 
     private function reply(int $status, string $message, array $data = [])

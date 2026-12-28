@@ -62,6 +62,16 @@ class CartController extends BaseController
     /** Daftar ukuran sebuah produk (publik) untuk pop-up pilih ukuran. */
     public function variants(int $id)
     {
+        $active = db_connect()->table('products')
+            ->where('id', $id)
+            ->where('is_active', 1)
+            ->where('deleted_at', null)
+            ->countAllResults() > 0;
+
+        if (! $active) {
+            return $this->json(['success' => false, 'message' => 'This product is no longer available.'], 404);
+        }
+
         $rows = db_connect()->table('product_variants')
             ->select('id, size, quantity')
             ->where('product_id', $id)
@@ -126,6 +136,10 @@ class CartController extends BaseController
             return $this->json(['success' => false, 'message' => 'Item not found.'], 404);
         }
 
+        if (! $item['available']) {
+            return $this->json(['success' => false, 'message' => 'This product is no longer available.', 'quantity' => $item['quantity']], 422);
+        }
+
         if ($quantity > $item['stock']) {
             return $this->json(['success' => false, 'message' => 'Only ' . $item['stock'] . ' available.', 'quantity' => $item['quantity']], 422);
         }
@@ -158,6 +172,12 @@ class CartController extends BaseController
 
         if ($items === [] || count($items) !== count($ids)) {
             return redirect()->to(site_url('cart'));
+        }
+
+        // Produk yang dinonaktifkan atau dihapus seller tidak boleh lanjut ke checkout.
+        if (in_array(false, array_column($items, 'available'), true)) {
+            return redirect()->to(site_url('cart'))
+                ->with('error', 'Some items are no longer available. Please remove them before checking out.');
         }
 
         if (count(array_unique(array_column($items, 'store_id'))) > 1) {

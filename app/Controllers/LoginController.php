@@ -70,10 +70,11 @@ class LoginController extends BaseController
     public function verify()
     {
         $token = (string) $this->request->getGet('token');
-        $fail = redirect()->to(site_url('login'))->with('error', 'This sign-in link is invalid or has expired. Please request a new one.');
+        // Dibungkus fungsi: with() langsung menyimpan pesan ke sesi, jadi hanya boleh jalan saat login gagal.
+        $fail = static fn () => redirect()->to(site_url('login'))->with('error', 'This sign-in link is invalid or has expired. Please request a new one.');
 
         if (! preg_match('/^[a-f0-9]{64}$/', $token)) {
-            return $fail;
+            return $fail();
         }
 
         $db = db_connect();
@@ -86,14 +87,14 @@ class LoginController extends BaseController
             ->get()->getRowArray();
 
         if (! $row) {
-            return $fail;
+            return $fail();
         }
 
         // Tandai terpakai secara atomik (link hanya bisa dipakai sekali)
         $db->table('login_tokens')->where('id', $row['id'])->where('used_at IS NULL', null, false)->update(['used_at' => $now]);
 
         if ($db->affectedRows() !== 1) {
-            return $fail;
+            return $fail();
         }
 
         $user = $db->table('users')->where('email', $row['email'])->get()->getRowArray();

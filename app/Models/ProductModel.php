@@ -86,6 +86,10 @@ class ProductModel extends Model
             'left'
         );
 
+        // Hanya produk aktif dan belum dihapus seller.
+        $builder->where('p.is_active', 1)
+            ->where('p.deleted_at', null);
+
         // Filter vintage / ready stock.
         if (array_key_exists('vintage', $filters)) {
             $builder->where(
@@ -144,6 +148,8 @@ class ProductModel extends Model
                 'left'
             )
             ->where('products.id', $productId)
+            ->where('products.is_active', 1)
+            ->where('products.deleted_at', null)
             ->first();
     }
 
@@ -199,6 +205,8 @@ class ProductModel extends Model
             ')
             ->join('categories', 'categories.id = products.category_id', 'left')
             ->join('stores', 'stores.id = products.store_id', 'left')
+            ->where('products.is_active', 1)
+            ->where('products.deleted_at', null)
             ->orderBy('products.id', 'ASC')
             ->findAll();
     }

@@ -33,6 +33,14 @@ class CheckoutController extends BaseController
             return redirect()->to(site_url('cart'));
         }
 
+        // Produk dinonaktifkan atau dihapus seller setelah pembeli masuk checkout.
+        if (in_array(false, array_column($items, 'available'), true)) {
+            session()->remove(['checkout_items', 'buy_now']);
+
+            return redirect()->to(site_url('cart'))
+                ->with('error', 'One or more items in your order are no longer available.');
+        }
+
         // Satu order per toko (cart/checkout sudah membatasi satu toko).
         $orders = [];
         $subtotal = 0;
@@ -94,6 +102,18 @@ class CheckoutController extends BaseController
         $db->transBegin();
 
         try {
+            // Cek ulang dengan baris terkunci, supaya seller tidak bisa menonaktifkan
+            // atau menghapus produk di tengah proses pembuatan pesanan.
+            $productIds = array_values(array_unique(array_map(static fn ($i) => (int) $i['product_id'], $items)));
+            $active = $db->query(
+                'SELECT id FROM products WHERE id IN ? AND is_active = 1 AND deleted_at IS NULL ORDER BY id FOR UPDATE',
+                [$productIds]
+            )->getResultArray();
+
+            if (count($active) !== count($productIds)) {
+                throw new \RuntimeException('One or more items in your order are no longer available.');
+            }
+
             foreach ($groups as $storeId => $groupItems) {
                 $total = 0;
 

@@ -80,6 +80,8 @@ class StorefrontModel extends Model
     {
         return (int) $this->db->table('products')
             ->where('store_id', $storeId)
+            ->where('is_active', 1)
+            ->where('deleted_at', null)
             ->countAllResults();
     }
 
@@ -89,6 +91,8 @@ class StorefrontModel extends Model
             ->select('c.id AS category_id, c.name AS category_name, COUNT(p.id) AS item_count')
             ->join('categories c', 'c.id = p.category_id', 'left')
             ->where('p.store_id', $storeId)
+            ->where('p.is_active', 1)
+            ->where('p.deleted_at', null)
             ->groupBy(['c.id', 'c.name'])
             ->orderBy('c.name', 'ASC')
             ->get()
@@ -131,7 +135,9 @@ class StorefrontModel extends Model
     ): int {
         $builder = $this->db->table('products p')
             ->join('categories c', 'c.id = p.category_id', 'left')
-            ->where('p.store_id', $storeId);
+            ->where('p.store_id', $storeId)
+            ->where('p.is_active', 1)
+            ->where('p.deleted_at', null);
 
         if ($excludeProductId !== null) {
             $builder->where('p.id !=', $excludeProductId);
@@ -204,7 +210,9 @@ class StorefrontModel extends Model
             ", false)
             ->join('categories c', 'c.id = p.category_id', 'left')
             ->join('stores s', 's.id = p.store_id', 'left')
-            ->where('p.store_id', $storeId);
+            ->where('p.store_id', $storeId)
+            ->where('p.is_active', 1)
+            ->where('p.deleted_at', null);
 
         if ($excludeProductId !== null) {
             $builder->where('p.id !=', $excludeProductId);

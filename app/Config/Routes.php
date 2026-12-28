@@ -103,6 +103,10 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         // Update product
         $routes->post('products/(:num)', 'Seller\SellerProductController::update/$1', ['filter' => 'csrf']);
 
+        // Activate/deactivate and soft delete product
+        $routes->post('products/(:num)/toggle-active', 'Seller\SellerProductController::toggleActive/$1', ['filter' => 'csrf']);
+        $routes->post('products/(:num)/delete', 'Seller\SellerProductController::delete/$1', ['filter' => 'csrf']);
+
         // Manage product images
         $routes->post('products/(:num)/images', 'Seller\SellerProductController::addImages/$1', ['filter' => 'csrf']);
         $routes->post('products/(:num)/images/(:num)/delete', 'Seller\SellerProductController::deleteImage/$1/$2', ['filter' => 'csrf']);

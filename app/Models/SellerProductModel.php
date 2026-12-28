@@ -27,23 +27,26 @@ class SellerProductModel extends Model
     {
         return $this->db->table('products p')
             ->select("p.id, p.store_id, p.name, p.description, p.category_id,
-                p.price, p.product_condition, p.product_type, p.stock,
+                p.price, p.product_condition, p.product_type, p.stock, p.is_active,
                 CASE
                     WHEN p.product_type = 'single' THEN p.stock
                     WHEN p.product_type = 'variant' THEN
                         (SELECT SUM(v.quantity) FROM product_variants v WHERE v.product_id = p.id)
                     ELSE NULL
                 END AS total_stock", false)
-            ->where('p.store_id', $storeId);
+            ->where('p.store_id', $storeId)
+            // Produk nonaktif tetap tampil untuk seller, yang terhapus tidak.
+            ->where('p.deleted_at', null);
     }
 
     private function formatRow(array $row): array
     {
-        foreach (['id', 'store_id', 'stock', 'total_stock'] as $field) {
+        foreach (['id', 'store_id', 'stock', 'total_stock', 'is_active'] as $field) {
             if ($row[$field] !== null) {
                 $row[$field] = (int) $row[$field];
             }
         }
+        $row['status'] = $row['is_active'] === 1 ? 'Active' : 'Inactive';
         $total = $row['total_stock'];
         $row['availability'] = $total === null || $total < 0
             ? 'Check inventory'
