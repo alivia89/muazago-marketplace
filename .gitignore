@@ -133,5 +133,4 @@ _modules/*
 # Catatan progres lokal
 progress.md
 CLAUDE.md
-docs/MuazaGo_*.md
 .claude/
