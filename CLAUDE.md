@@ -37,7 +37,7 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.3C | Edit produk | Lulus 27 Des 2026 |
 | 3B.3D | Kelola foto produk | Lulus 28 Des 2026 |
 | 3B.3E | Nonaktifkan dan hapus produk (soft delete) | Lulus 29 Des 2026 (catatan soal `cartdeleted` ada di file progress) |
-| Mendesak | Cegah hapus kategori merusak riwayat pesanan | Belum |
+| 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
 Semua endpoint seller dilindungi filter `auth`, `seller`, `csrf`, dicek dengan `php spark filter:check`.
@@ -62,14 +62,21 @@ Maksimal 5 per produk, JPEG atau PNG, maks 2 MiB dan 3000 x 3000 piksel.
 
 ## Bahaya di skema database
 
-### 1. Hapus kategori menghancurkan riwayat pesanan (PALING MENDESAK)
-`products.category_id` ke `categories` memakai ON DELETE CASCADE. Rantainya:
-`hapus kategori -> hapus produknya -> hapus order_items -> riwayat pesanan hilang`
-Rantai serupa lewat `users -> stores -> products -> order_items`.
-Menu Categories belum dibuat. **Tangani sebelum membangun menu admin.**
+### 1. Hapus kategori menghancurkan riwayat pesanan (SUDAH DITANGANI, 3B.4)
+Dulu semua relasi memakai ON DELETE CASCADE, jadi hapus kategori ikut menghapus produk dan `order_items`.
+**Keputusan 29 Des 2026:** migration `ProtectOrderHistoryForeignKeys` mengubah 7 relasi menjadi ON DELETE RESTRICT: `products.category_id`, `products.store_id`, `order_items.product_id`, `order_items.variant_id`, `orders.store_id`, `orders.buyer_id`, `stores.user_id`.
 
-### 2. Hapus produk juga mencascade
-`order_items.product_id` dan `variant_id` dua-duanya ON DELETE CASCADE, dan `order_items` tidak menyimpan nama produk.
+Aturan untuk kode baru:
+- Menghapus kategori, produk, ukuran, toko, atau user yang masih dipakai ditolak MySQL (error 1451). Menu admin harus mengecek dulu dan menampilkan pesan yang jelas.
+- Kategori yang isinya hanya produk soft delete tetap tidak bisa dihapus. Hitung produknya **tanpa** filter `deleted_at`.
+- **Masih CASCADE:** `order_items` dan `payments` ke `orders`, `payments` ke `payment_methods` dan `currencies`, `approval_logs` ke `users`. Jangan hapus baris induknya. Tinjau di tahap pembayaran dan admin.
+- Urutan argumen `addForeignKey()` di CI4: `onUpdate` dulu, baru `onDelete`.
+- Rollback migration ini mengembalikan CASCADE.
+
+Hasil uji ada di `docs/MuazaGo_3B4_Progress.md`.
+
+### 2. Hapus produk memakai soft delete
+Saat keputusan ini dibuat, `order_items.product_id` dan `variant_id` masih ON DELETE CASCADE (sejak 3B.4 sudah RESTRICT), dan `order_items` tidak menyimpan nama produk.
 **Keputusan 28 Des 2026: pakai soft delete.** Produk tidak pernah benar-benar dihapus dari database. Dua kolom baru di `products`: `is_active` (tombol aktif/nonaktif, sekaligus menggantikan Draft) dan `deleted_at` (hapus).
 Keputusan turunan: produk terhapus **tidak bisa dikembalikan** (tidak ada Trash atau restore); produk nonaktif atau terhapus yang sudah ada di keranjang **ditandai dan tidak bisa lanjut checkout**; admin **tidak perlu** melihat produk terhapus.
 Rinciannya di `docs/MuazaGo_3B3E_Rencana.md`, hasil uji dan sisa pekerjaannya di `docs/MuazaGo_3B3E_Progress.md`.
@@ -101,7 +108,9 @@ Keduanya CASCADE ke produk, dan itu memang benar. Tidak perlu diubah. Tapi denga
 - Tidak ada kolom seller. Komisi per seller harus lewat join `order_items -> products -> stores`.
 - Tidak ada snapshot nama produk.
 
-Belum diperiksa: `categories`, `orders`, `carts`, `product_images`, `product_variants`, `users`.
+`categories`: `id`, `name` (tidak UNIQUE), `created_at`, `updated_at`. Tidak ada kolom status aktif.
+
+Belum diperiksa: `orders`, `carts`, `product_images`, `product_variants`, `users`.
 
 ## Keputusan desain
 
