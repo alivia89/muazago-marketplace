@@ -73,6 +73,11 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         'SellerApplicationController::apply'
     );
 
+    // Seller - Halaman (penolakan tampil sebagai halaman, bukan JSON)
+    $routes->group('seller', ['filter' => 'seller:page'], static function ($routes) {
+        $routes->get('listings', 'Seller\SellerListingController::index');
+    });
+
     // Seller - Product Management
     $routes->group('seller', ['filter' => 'seller'], static function ($routes) {
 

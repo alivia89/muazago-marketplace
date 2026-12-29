@@ -6,10 +6,17 @@ use CodeIgniter\Filters\FilterInterface;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 
+/**
+ * 'seller'      untuk endpoint data, penolakan dibalas JSON.
+ * 'seller:page' untuk halaman, penolakan tampil sebagai halaman biasa.
+ */
 class SellerFilter implements FilterInterface
 {
+    private bool $isPage = false;
+
     public function before(RequestInterface $request, $arguments = null)
     {
+        $this->isPage = in_array('page', $arguments ?? [], true);
         $userId = (int) session()->get('user_id');
 
         if ($userId <= 0) {
@@ -27,7 +34,7 @@ class SellerFilter implements FilterInterface
             ->getRowArray();
 
         if (!$user) {
-            session()->destroy();
+            $this->endSession();
 
             return $this->deny(
                 'User account not found.',
@@ -38,7 +45,7 @@ class SellerFilter implements FilterInterface
         if (
             strtolower((string) $user['account_status']) !== 'active'
         ) {
-            session()->destroy();
+            $this->endSession();
 
             return $this->deny(
                 'Your account is inactive.',
@@ -86,13 +93,48 @@ class SellerFilter implements FilterInterface
     ) {
     }
 
+    /** Halaman dialihkan ke login dengan pesan, jadi sesinya dikosongkan saja, tidak dihancurkan. */
+    private function endSession(): void
+    {
+        if ($this->isPage) {
+            session()->remove(['user_id', 'username', 'email', 'full_name', 'role']);
+            session()->regenerate(true);
+
+            return;
+        }
+
+        session()->destroy();
+    }
+
     private function deny(string $message, int $status)
     {
+        if ($this->isPage) {
+            return $this->denyPage($status);
+        }
+
         return service('response')
             ->setStatusCode($status)
             ->setJSON([
                 'success' => false,
                 'message' => $message,
             ]);
+    }
+
+    private function denyPage(int $status)
+    {
+        $userId = (int) session()->get('user_id');
+
+        if ($userId <= 0) {
+            return redirect()->to(site_url('login'))->with('error', 'This account cannot sign in right now.');
+        }
+
+        $store = db_connect()->table('stores')
+            ->select('approval_status, rejection_reason')
+            ->where('user_id', $userId)
+            ->get()->getRowArray();
+
+        return service('response')
+            ->setStatusCode($status)
+            ->setBody(view('seller/denied', ['store' => $store]));
     }
 }

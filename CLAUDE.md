@@ -31,7 +31,7 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 ### Hak akses
 - Login memakai kode sendiri (`LoginController`, tabel `login_tokens`). Shield ada di `composer.json` tetapi tidak dipakai. Isi sesi: `user_id`, `username`, `email`, `full_name`, `role`.
 - `auth` hanya mengecek sesi. Yang belum login dialihkan ke login, atau dibalas JSON 401 berisi `loginUrl` kalau AJAX.
-- `seller` dan `admin` membaca ulang role dan status akun dari database, dan selalu membalas JSON. `seller` juga mensyaratkan toko Approved.
+- `seller` dan `admin` membaca ulang role dan status akun dari database, dan membalas JSON. `seller` juga mensyaratkan toko Approved. Route halaman seller memakai `seller:page`, supaya penolakan tampil sebagai halaman (`seller/denied`).
 - Grup `seller` dan `admin` bersarang di dalam grup `auth`. `csrf` dipasang per route, tidak global.
 - ID pemilik selalu diambil dari sesi, bukan dari input. Data milik orang lain dibalas 404, kecuali hapus dan jadikan utama untuk kartu (`ProfileController`) dan alamat (`AddressController`): data orang lain tidak berubah, tetapi tetap redirect dengan pesan sukses. Toko seller diambil lewat `SellerProductModel::approvedStoreId()`.
 
@@ -53,6 +53,8 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 - `cart-actions.js` menangani tombol `data-cart-action` di semua kartu produk, `wishlist.js` menangani `data-wishlist-toggle`. Alamat server dibaca dari `window.MZ`, dicetak di `components/header.php`.
 - Halaman keranjang dan wishlist punya skrip inline sendiri dan tidak memuat dua file itu.
 - `public/src/` tidak dimuat view mana pun.
+- Halaman seller punya tampilan sendiri, tanpa `components/header` dan `components/footer`: `components/seller-sidebar`, `components/seller-topbar`, dan `components/page-scripts`, gayanya di `seller.css`. Menu baru ditambahkan di sidebar hanya kalau halamannya sudah ada. Halaman ini tidak punya `window.MZ`.
+- `components/account-menu` (menu akun) dan `components/page-scripts` (dropdown dan kunci form POST) dipakai bersama oleh header marketplace dan halaman seller. `header.php` sudah memanggil keduanya, jadi jangan dipanggil dua kali.
 - Nama view di `view()` harus sama persis dengan nama folder dan filenya, termasuk huruf besar (`Auth/login`). Windows tidak membedakannya, server Linux membedakan.
 - Harga di view katalog sudah berupa teks `$1,234.00`. Data dari pengguna ditampilkan dengan `esc()`, di JavaScript dengan `textContent`.
 
@@ -62,7 +64,7 @@ Token disimpan di sesi dan **berganti setiap POST yang lolos filter `csrf`** (`$
 2. Simpan `csrfHash` dari respons **sebelum** mengecek berhasil atau tidak.
 3. Status 403 menampilkan "This page is out of date. Please reload it and try again."
 
-Keempat file itu sudah mengikuti aturan ini dan lulus uji di Edge (4.0b bagian 1, 29 Des 2026). Filter `csrf` sudah terpasang di semua route POST pembeli sejak 30 Des 2026 (kecuali `login` dan `logout`). Route POST baru wajib memakainya. Form POST biasa dikunci setelah kiriman pertama oleh skrip di `components/header.php`, berlaku untuk seluruh halaman. Alias `csrf` memakai `App\Filters\CsrfFilter`: form biasa dengan token lama dikembalikan ke halaman asalnya (Referer) dengan flash `error`, sedangkan AJAX dan fetch tetap 403. Halaman yang punya form POST harus menampilkan `session('error')`. Tahap 4.0b selesai 30 Des 2026.
+Keempat file itu sudah mengikuti aturan ini dan lulus uji di Edge (4.0b bagian 1, 29 Des 2026). Filter `csrf` sudah terpasang di semua route POST pembeli sejak 30 Des 2026 (kecuali `login` dan `logout`). Route POST baru wajib memakainya. Form POST biasa dikunci setelah kiriman pertama oleh skrip di `components/page-scripts.php`, berlaku untuk seluruh halaman. Alias `csrf` memakai `App\Filters\CsrfFilter`: form biasa dengan token lama dikembalikan ke halaman asalnya (Referer) dengan flash `error`, sedangkan AJAX dan fetch tetap 403. Halaman yang punya form POST harus menampilkan `session('error')`. Tahap 4.0b selesai 30 Des 2026.
 
 Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `SellerProductController::reply()` belum mengirimnya, dikerjakan di tahap 4.
 
@@ -98,7 +100,8 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.3E | Nonaktifkan dan hapus produk (soft delete) | Lulus 29 Des 2026 (catatan soal `cartdeleted` ada di file progress) |
 | 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
-| 4 sampai 9 | Halaman seller, pendaftaran, admin, pesanan, pembayaran, komisi | Belum |
+| 4 | Halaman dan form Listings seller | Berjalan, 4.1 selesai 30 Des 2026 |
+| 5 sampai 9 | Pendaftaran, admin, pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
 Semua endpoint `seller/products` dilindungi filter `auth` dan `seller`, yang POST juga `csrf`. `POST seller/application` baru dilindungi `auth`.
@@ -223,4 +226,4 @@ Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Ren
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok selesai di tahap 8.
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
 - CSRF belum aktif untuk pendaftaran seller (tahap 5) dan persetujuan admin (tahap 6).
-- Halaman seller dan admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
+- Halaman seller baru kerangka Listings (4.1), halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.

@@ -99,7 +99,7 @@ K4, K10, dan K12 sudah disetujui 29 Desember 2026. Yang lain masih berupa saran.
 - Uji negatif dulu, baru uji positif. Uji yang mengubah data dijalankan di salinan database.
 - Backup database sebelum migration. Rollback juga diuji.
 - `OrderController` tidak boleh menyaring produk nonaktif atau terhapus.
-- Antarmuka berbahasa Inggris, memakai header, breadcrumb, dan variabel warna yang sudah ada.
+- Antarmuka berbahasa Inggris dan memakai component serta variabel warna yang sudah ada. Halaman pembeli memakai header marketplace, halaman seller memakai kerangka sendiri (bagian 6).
 - Semua data dari pengguna ditampilkan dengan `esc()`. Di JavaScript memakai `textContent`, bukan `innerHTML`.
 
 ---
@@ -177,12 +177,14 @@ Alamat `seller/products` tetap untuk data JSON. Halaman memakai alamat lain supa
 | `app/Models/SellerProductModel.php` | Tambah nama kategori dan foto utama |
 | `app/Views/seller/` | Baru: kerangka halaman, daftar, dan form |
 | `public/assets/css/seller.css`, `public/assets/js/seller-listings.js` | Baru |
-| `app/Views/components/header.php` | Link ke Listings untuk seller |
+| `app/Views/components/seller-sidebar.php`, `seller-topbar.php` | Baru: kerangka halaman seller |
+| `app/Views/components/account-menu.php`, `page-scripts.php` | Baru, dipindah dari `header.php`: menu akun, skrip dropdown, dan kunci form. Dipakai bersama marketplace dan seller |
+| `app/Views/components/header.php` | Memanggil dua component bersama itu. Link Shop Manager untuk seller ada di `account-menu.php` |
 
 ### Langkah
 | Langkah | Isi | Selesai kalau |
 |---|---|---|
-| 4.1 | Kerangka halaman, menu seller, dan penolakan akses | Seller bisa membuka halaman, akun lain ditolak dengan rapi |
+| 4.1 | Kerangka halaman terpisah, menu seller, dan penolakan akses | Seller bisa membuka halaman, akun lain ditolak dengan rapi |
 | 4.2 | Daftar produk | Produk, stok, dan status sesuai database |
 | 4.3 | Form tambah | Produk `single` dan `variant` tersimpan |
 | 4.4 | Form edit | Data berubah, kondisi, tipe, dan nama ukuran lama terkunci |
@@ -191,6 +193,20 @@ Alamat `seller/products` tetap untuk data JSON. Halaman memakai alamat lain supa
 | 4.7 | Uji menyeluruh | Semua uji di bawah lulus |
 
 Menu yang belum dibuat (Dashboard, Orders & Delivery, Shop Profile) tidak ditampilkan dulu supaya tidak ada link mati.
+
+### Tampilan terpisah (disetujui 30 Des 2026)
+Acuannya tangkapan layar halaman seller versi dev MuazaGo.
+- Halaman seller tidak memakai header, menu kategori, dan footer marketplace. Aplikasi, login, dan alamatnya tetap satu, tanpa subdomain.
+- Sidebar kiri setinggi layar: nama toko, View my shop, menu, dan **Back to MuazaGo** di paling bawah. Di layar kecil dibuka-tutup lewat tombol Menu.
+- Bar atas: judul halaman dan menu akun (My Profile, Sign Out).
+- **Back to MuazaGo** hanya pindah halaman, akun tetap login. **Sign Out** mengakhiri sesi, dan hanya ada di menu akun supaya tidak tertukar.
+- Halaman penolakan tetap memakai header marketplace, karena yang melihatnya bukan seller aktif.
+- Halaman seller berikutnya (7A, 7B, 7D) memakai kerangka ini. Halaman admin (6.2) bisa memakai pola yang sama.
+
+### Yang dipakai dan dilewati dari acuan
+- Dipakai: menu Listings, Orders & Delivery (7A), Dashboard (7D). Settings diganti Shop Profile (7D).
+- Form memakai tiga bagian: Photos, Item Details, Price & Stock.
+- Dilewati: Save draft (digantikan aktif/nonaktif), video, tags, brand, item specifics, varian selain ukuran, size chart, custom options, SKU, offers, discount, return policy, ongkir per wilayah, pencarian menu, dan mode gelap.
 
 ### Perilaku form
 - Memilih Preloved mengunci tipe ke `single`. Pilihan kondisi dan tipe menentukan apakah yang muncul kolom stok atau daftar ukuran.
@@ -238,7 +254,7 @@ Menu yang belum dibuat (Dashboard, Orders & Delivery, Shop Profile) tidak ditamp
 | 5.2 | `apply()` memvalidasi kolom baru. Role baru diubah ke `seller` saat disetujui admin | M13 |
 | 5.3 | Pasang `csrf` di `POST seller/application` | M1 |
 | 5.4 | Halaman form dan status pengajuan | |
-| 5.5 | Tampilkan tombol Sell Now. Link-nya sudah ada di header, tetapi disembunyikan | |
+| 5.5 | Tampilkan tombol Sell Now. Link-nya sudah ada di `account-menu.php`, tetapi disembunyikan | |
 
 Catatan 5.2: perubahan role menyentuh `apply()` dan `approve()`. Akun yang tokonya sekarang Rejected sudah ber-role seller, jadi perlu diputuskan mau dikembalikan ke buyer atau dibiarkan.
 
@@ -265,7 +281,7 @@ Catatan 5.2: perubahan role menyentuh `apply()` dan `approve()`. Akun yang tokon
 | Langkah | Isi | Masalah |
 |---|---|---|
 | 6.1 | Login admin dengan password, pembatasan percobaan, magic link ditolak untuk admin | M15 |
-| 6.2 | Kerangka halaman admin, `AdminFilter` untuk halaman, dan `csrf` | M9, M1 |
+| 6.2 | Kerangka halaman admin (pola halaman seller), `AdminFilter` untuk halaman, dan `csrf` | M9, M1 |
 | 6.3 | Seller Applications: daftar, detail, setujui, tolak | |
 | 6.4 | Seller Management: daftar, cari, aktifkan, nonaktifkan | |
 | 6.5 | Produk toko yang tidak aktif disembunyikan dari pembeli, dan ditolak di keranjang serta checkout. `AuthFilter` mengecek status akun | M14, M16 |

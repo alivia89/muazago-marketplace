@@ -19,12 +19,6 @@ if ($headerUserId > 0) {
     $cartCount = (new \App\Libraries\CartService())->count($headerUserId);
 }
 
-$headerUsername = (string) session()->get('username');
-$headerEmail = (string) session()->get('email');
-$headerFullName = trim((string) session()->get('full_name'));
-$headerQuery = service('request')->getUri()->getQuery();
-$headerHere = '/' . ltrim(uri_string(), '/') . ($headerQuery !== '' ? '?' . $headerQuery : '');
-
 $wishlistImage = static function (?string $path): string {
     $path = (string) $path;
     if ($path === '') {
@@ -146,76 +140,7 @@ $wishlistImage = static function (?string $path): string {
                 </a>
 
                 <!-- ACCOUNT MENU -->
-                <div class="mz-account-menu" data-account-menu>
-
-                    <button type="button"
-                        class="mz-icon-button <?= $headerUserId > 0 ? 'mz-account-pill' : '' ?>"
-                        aria-label="Account"
-                        aria-haspopup="true"
-                        aria-expanded="false"
-                        data-account-trigger>
-                        <?php if ($headerUserId > 0): ?>
-                            <span class="mz-account-avatar"><?= esc(strtoupper(mb_substr($headerUsername !== '' ? $headerUsername : 'U', 0, 1))) ?></span>
-                            <span class="mz-account-name"><?= esc($headerUsername) ?></span>
-                            <ion-icon name="chevron-down-outline" class="mz-account-caret"></ion-icon>
-                        <?php else: ?>
-                            <ion-icon name="person-outline"></ion-icon>
-                        <?php endif; ?>
-                    </button>
-
-                    <div class="mz-account-dropdown" data-account-dropdown hidden>
-
-                        <?php if ($headerUserId > 0): ?>
-
-                            <div class="mz-account-head">
-                                <strong><?= esc($headerFullName !== '' ? $headerFullName : ($headerUsername !== '' ? $headerUsername : 'My account')) ?></strong>
-                                <?php if ($headerUsername !== ''): ?><small>@<?= esc($headerUsername) ?></small><?php endif; ?>
-                            </div>
-
-                            <a href="<?= site_url('profile') ?>">
-                                <ion-icon name="person-outline"></ion-icon> My Profile
-                            </a>
-
-<?php if ($headerShowSoon): ?>
-                            <a href="#messages">
-                                <ion-icon name="chatbubble-outline"></ion-icon> Messages
-                            </a>
-<?php endif; ?>
-
-                            <a href="<?= site_url('orders') ?>">
-                                <ion-icon name="bag-handle-outline"></ion-icon> My Orders
-                            </a>
-
-<?php if ($headerShowSoon): ?>
-                            <a href="#sell-now">
-                                <ion-icon name="storefront-outline"></ion-icon> Sell now
-                            </a>
-<?php endif; ?>
-
-                            <div class="mz-account-divider"></div>
-
-                            <form method="post" action="<?= site_url('logout') ?>">
-                                <?= csrf_field() ?>
-                                <button type="submit">
-                                    <ion-icon name="log-out-outline"></ion-icon> Sign Out
-                                </button>
-                            </form>
-
-                        <?php else: ?>
-
-                            <div class="mz-account-head">
-                                <strong>Welcome to MuazaGo</strong>
-                                <small>Sign in to check out faster and save your favorites.</small>
-                            </div>
-
-                            <a href="<?= site_url('login') . '?redirect=' . rawurlencode($headerHere) ?>">
-                                <ion-icon name="log-in-outline"></ion-icon> Sign in / Register
-                            </a>
-
-                        <?php endif; ?>
-
-                    </div>
-                </div>
+                <?= view('components/account-menu', ['showSoon' => $headerShowSoon]) ?>
 
             </div>
         </div>
@@ -537,67 +462,4 @@ window.MZ = {
 };
 </script>
 
-<script>
-// Dropdown header (wishlist & akun): satu terbuka pada satu waktu
-(function () {
-    const menus = ['wishlist', 'account'].map(function (name) {
-        const root = document.querySelector('[data-' + name + '-menu]');
-        if (!root) return null;
-        return {
-            root: root,
-            trigger: root.querySelector('[data-' + name + '-trigger]'),
-            panel: root.querySelector('[data-' + name + '-dropdown]')
-        };
-    }).filter(Boolean);
-
-    function setOpen(menu, open) {
-        menu.panel.hidden = !open;
-        menu.trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-
-    menus.forEach(function (menu) {
-        menu.trigger.addEventListener('click', function (e) {
-            e.stopPropagation();
-            const willOpen = menu.panel.hidden;
-            menus.forEach(function (m) { setOpen(m, false); });
-            setOpen(menu, willOpen);
-        });
-    });
-
-    document.addEventListener('click', function (e) {
-        menus.forEach(function (m) { if (!m.root.contains(e.target)) setOpen(m, false); });
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key !== 'Escape') return;
-        menus.forEach(function (m) {
-            if (!m.panel.hidden) { setOpen(m, false); m.trigger.focus(); }
-        });
-    });
-})();
-</script>
-
-<script>
-// Kunci form POST setelah kiriman pertama. Semua form di satu halaman memakai token CSRF
-// yang sama, jadi kiriman kedua (klik dobel, Enter, atau form lain) pasti ditolak 403.
-(function () {
-    let sending = false;
-
-    document.addEventListener('submit', function (e) {
-        if (e.defaultPrevented || e.target.method !== 'post') return; // misalnya konfirmasi dibatalkan
-
-        if (sending) {
-            e.preventDefault();
-            return;
-        }
-
-        sending = true;
-        if (e.submitter) e.submitter.disabled = true;
-    });
-
-    // Halaman yang dipulihkan lewat tombol Back masih terkunci dan memakai token lama
-    window.addEventListener('pageshow', function (e) {
-        if (e.persisted && sending) window.location.reload();
-    });
-})();
-</script>
+<?= $this->include('components/page-scripts') ?>

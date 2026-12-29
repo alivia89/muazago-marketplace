@@ -1,0 +1,61 @@
+/* =========================================
+   MUAZAGO - HALAMAN SELLER (terpisah dari header dan footer marketplace)
+   Menu memakai profile.css (.mz-hub, .mz-avatar), menu akun memakai style.css,
+   tampilan kosong memakai orders.css (.mz-orders-empty). Di sini hanya kerangkanya.
+========================================= */
+
+.mz-seller-app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; background: #fff; }
+
+/* SIDEBAR */
+.mz-seller-side {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column;
+    padding: 16px 12px; border-right: 1px solid var(--mz-border); background: #fff;
+}
+.mz-seller-shop { display: flex; align-items: center; gap: 12px; padding: 0 8px 18px; }
+.mz-seller-shop .mz-avatar { width: 38px; height: 38px; margin: 0; flex-shrink: 0; font-size: 15px; box-shadow: none; }
+.mz-seller-shop > div { flex: 1; min-width: 0; }
+.mz-seller-shop strong { display: block; color: var(--mz-black); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.mz-seller-shop a { color: var(--mz-brand-green); font-size: 11px; text-decoration: none; }
+.mz-seller-shop a:hover { text-decoration: underline; }
+
+.mz-seller-menu { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; overflow-y: auto; }
+.mz-seller-menu .mz-hub a.is-active { background: var(--mz-brand-green); }
+.mz-seller-menu .mz-hub a.is-active strong { color: #fff; }
+
+.mz-seller-back {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 8px 4px; border-top: 1px solid var(--mz-border);
+    color: #333; font-size: 12px; font-weight: 600; text-decoration: none;
+}
+.mz-seller-back:hover { color: var(--mz-brand-green); }
+.mz-seller-back ion-icon { font-size: 16px; }
+
+.mz-seller-shop .mz-seller-toggle {
+    display: none; align-items: center; gap: 6px;
+    min-height: 38px; padding: 0 12px;
+    border: 1px solid var(--mz-border); border-radius: 8px; background: #fff;
+    color: #333; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+
+/* ISI */
+.mz-seller-main { display: flex; flex-direction: column; min-width: 0; }
+.mz-seller-top {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 64px; padding: 10px 28px; border-bottom: 1px solid var(--mz-border); background: #fff;
+}
+.mz-seller-top h1 { color: var(--mz-black); font-size: 20px; font-weight: 700; }
+.mz-seller-content { flex: 1; padding: 28px; }
+.mz-seller-content > .mz-orders-empty { width: 100%; max-width: none; margin-top: 0; }
+.mz-seller-foot { padding: 16px 28px; background: #fff; border-top: 1px solid var(--mz-border); color: var(--mz-grey); font-size: 11px; }
+
+@media (max-width: 960px) {
+    .mz-seller-app { display: block; }
+    .mz-seller-side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--mz-border); }
+    .mz-seller-shop { padding-bottom: 0; }
+    .mz-seller-shop .mz-seller-toggle { display: inline-flex; }
+    .mz-seller-menu { display: none; }
+    .mz-seller-menu.is-open { display: flex; margin-top: 14px; }
+    .mz-seller-top, .mz-seller-content, .mz-seller-foot { padding-left: 18px; padding-right: 18px; }
+}
