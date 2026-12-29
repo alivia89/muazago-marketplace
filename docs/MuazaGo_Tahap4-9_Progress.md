@@ -1,0 +1,432 @@
+# MuazaGo: progress tahap 4 sampai 9
+
+Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
+**Posisi sekarang:** tahap 4.0 berjalan. 4.0a dan 4.0f selesai. 4.0b bagian 1 berjalan: `wishlist.js`, `cart-actions.js`, dan `app/Views/cart/index.php` selesai, berikutnya `app/Views/wishlist/index.php`.
+
+## Cara mengisi
+- Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
+- Kolom "Hasil asli" diisi dengan hasil yang benar-benar terlihat, bukan salinan target.
+- Kolom "Di mana" diisi Asli atau Salinan (database).
+- Bagian Perubahan diisi setiap kali satu file selesai, bukan di akhir tahap, supaya bisa dilanjutkan di sesi lain.
+- Tahap baru Lulus kalau semua ujinya lulus. Uji yang dilewati ditulis alasannya.
+
+## Ringkasan
+| Urutan | Tahap | Isi | Uji negatif | Uji positif | Status |
+|---|---|---|---|---|---|
+| 1 | 4.0 | Perbaikan kecil | 1 / 6 | 1 / 7 | Berjalan |
+| 2 | 4 | Halaman dan form Listings seller | 0 / 12 | 0 / 8 | Belum |
+| 3 | 5 | Pendaftaran seller | 0 / 8 | 0 / 3 | Belum |
+| 4 | 6 | Menu admin tanpa komisi | 0 / 8 | 0 / 5 | Belum |
+| 5 | 7A | Seller menyetujui pesanan | 0 / 5 | 0 / 3 | Belum |
+| 6 | 8 | Stok dan pembayaran | 0 / 9 | 0 / 3 | Belum |
+| 7 | 7B | Pengiriman | 0 / 4 | 0 / 3 | Belum |
+| 8 | 7C | Komisi | 0 / 4 | 0 / 5 | Belum |
+| 9 | 7D | Dashboard dan Shop Profile seller | 0 / 2 | 0 / 2 | Belum |
+| 10 | 9 | Pengujian menyeluruh | lihat bagian Tahap 9 | | Belum |
+
+Total uji tahap 4.0 sampai 7D: 97 (58 negatif, 39 positif).
+
+## Keputusan
+| No | Pertanyaan | Dibutuhkan sebelum tahap | Keputusan | Tanggal |
+|---|---|---|---|---|
+| K1 | Boleh seller membeli? | 8 | Belum | |
+| K2 | Isi form pendaftaran | 5 | Belum | |
+| K3 | Status Delivered | 7B | Belum | |
+| K4 | Login admin | 6 | Disetujui: email dan password, magic link ditolak untuk admin | 29 Des 2026 |
+| K5 | Cara menonaktifkan seller | 6 | Belum | |
+| K6 | Kategori bisa dinonaktifkan? | 6 | Belum | |
+| K7 | Status saat seller menolak pesanan | 7A | Belum | |
+| K8 | Kapan tarif komisi disimpan | 7C | Belum | |
+| K9 | Produk dinonaktifkan setelah pesanan disetujui | 8 | Belum | |
+| K10 | Foto terakhir boleh dihapus? | 4 | Disetujui: tidak boleh, minimal 1 foto. Peninjauan ulang keputusan 3B.3D | 29 Des 2026 |
+| K11 | Pembeli boleh batal saat Awaiting Payment? | 7A | Belum | |
+| K12 | Produk perlu persetujuan admin satu per satu? | 6 | Disetujui: tidak, produk terbit langsung. Yang dicek status tokonya | 29 Des 2026 |
+
+## Masalah
+| No | Tingkat | Diperbaiki di | Status |
+|---|---|---|---|
+| M1 | Tinggi | 4.0, 5, 6 | Belum |
+| M2 | Tinggi | 8 | Belum |
+| M3 | Tinggi | 8 | Belum |
+| M4 | Sedang | 8 | Belum |
+| M5 | Rendah | 4.0 | Belum |
+| M6 | Rendah | 4.0 | Selesai 29 Des 2026 |
+| M7 | Rendah | 4.0 | Belum |
+| M8 | Sedang | 8, menunggu K1 | Belum |
+| M9 | Sedang | 4, 6 | Belum |
+| M10 | Sedang | 4.0 (pembeli), 4 (seller) | Belum |
+| M11 | Rendah | 4 | Belum |
+| M12 | Rendah | 4 | Belum |
+| M13 | Sedang | 5 | Belum |
+| M14 | Tinggi | 6 | Belum. Tetap di tahap 6, tidak ditarik lebih awal |
+| M15 | Tinggi | 6 | Belum |
+| M16 | Sedang | 6 | Belum |
+| M17 | Sedang | 6 | Belum |
+| M18 | Sedang | 7A | Belum |
+| M19 | Rendah | 8 | Belum |
+| M20 | Rendah | 4.0 | Belum |
+| M21 | Sedang | 4.0f, 9 | Sementara tertangani lewat database/schema.sql. Migration yang benar dan data awal tetap dikerjakan di tahap 9. |
+
+Penjelasan tiap nomor ada di bagian 2 rencana.
+
+---
+
+## Tahap 4.0: Perbaikan kecil
+Status: **Berjalan**
+
+### Langkah
+- [x] 4.0a Hapus dua route foto dari grup admin (M6)
+- [ ] 4.0b bagian 1: token baru di respons dan JavaScript sisi pembeli (M10)
+  - [x] `public/assets/js/wishlist.js`
+  - [x] `public/assets/js/cart-actions.js` (satu antrean dengan `wishlist.js`)
+  - [x] `app/Views/cart/index.php` (ubah jumlah, hapus, dan checkout lewat satu antrean)
+  - [ ] `app/Views/wishlist/index.php`: pesan 403 dan klik beruntun
+- [ ] 4.0b bagian 2: pasang filter CSRF (M1)
+- [ ] 4.0c Route kartu utama (M5)
+- [ ] 4.0d Link produk di detail pesanan (M7)
+- [ ] 4.0e Folder view login (M20)
+- [x] 4.0f Export struktur database (M21), manual, versi pertama di-commit
+- [x] 4.0f lanjutan: simpan ulang `database/schema.sql` sebagai UTF-8, belum di-commit
+
+### Perubahan
+- File diubah: `app/Config/Routes.php` (4.0a), `public/assets/js/wishlist.js` (4.0b), `public/assets/js/cart-actions.js` (4.0b), `app/Views/cart/index.php` (4.0b)
+- File baru: `database/schema.sql` (4.0f)
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | POST ke tiap route di 4.0b tanpa token | 403, data tetap | | | |
+| 2 | Negatif | POST foto lewat alamat `admin/products/...` | 404 | 404, jumlah foto tetap. Alamat `seller/products/...` tetap jalan | Salinan | Ya |
+| 3 | Negatif | Jadikan utama kartu milik user lain | Kartu user lain tidak berubah | | | |
+| 4 | Negatif | Wishlist ditolak server (produk nonaktif), lalu aksi lain di halaman yang sama | Aksi kedua berhasil, bukan 403 | Aksi kedua berhasil. Versi lama: 403 | Salinan, filter dipasang khusus uji | Ya untuk `wishlist.js` dan `cart-actions.js`, ulangi setelah bagian 2 |
+| 5 | Negatif | Aksi dari tab lama setelah tab lain mengirim POST | 403, data tetap, ada pesan untuk memuat ulang | Sesuai | Salinan, filter dipasang khusus uji | Ya untuk `wishlist.js` dan `cart-actions.js`, ulangi setelah bagian 2 |
+| 6 | Negatif | Dua tombol wishlist diklik hampir bersamaan | Tidak ada yang gagal diam-diam | Dua-duanya tersimpan. Versi lama: hanya 1 dari 2 | Salinan, filter dipasang khusus uji | Ya untuk `wishlist.js`, ulangi setelah bagian 2 |
+| 7 | Positif | Tambah, ubah, dan hapus isi keranjang berturut-turut tanpa memuat ulang halaman | Semua berhasil | Ubah jumlah dan hapus di halaman keranjang berhasil, termasuk klik cepat | Salinan, filter dipasang khusus uji | Sebagian. Ulangi lengkap setelah bagian 2 |
+| 8 | Positif | Tambah lalu lepas wishlist, lalu tambah ke keranjang, di halaman yang sama | Semua berhasil | | | |
+| 9 | Positif | Wishlist, alamat, profil, checkout, dan batal pesanan lewat browser | Semua tetap jalan | | | |
+| 10 | Positif | Ganti kartu utama | Kartu utama berpindah | | | |
+| 11 | Positif | Buka pesanan 4 (produk 6 terhapus) | Nama produk tampil, tidak ada link mati | | | |
+| 12 | Positif | Buka halaman login | Tampil | | | |
+| 13 | Positif | Impor `database/schema.sql` ke database kosong | 21 tabel, 7 relasi RESTRICT dan 13 CASCADE | Export pertama gagal (UTF-16). Export ulang berhasil: 21 tabel, 7 RESTRICT, 13 CASCADE, struktur sama dengan database asli | Database sementara | Ya |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 4: Halaman dan form Listings seller
+Status: **Belum**
+
+### Langkah
+- [ ] 4.1 Kerangka halaman dan penolakan akses (M9)
+- [ ] 4.2 Daftar produk (M11)
+- [ ] 4.3 Form tambah
+- [ ] 4.4 Form edit
+- [ ] 4.5 Kelola foto (M10 sisi seller, M12)
+- [ ] 4.6 Aktif/nonaktif dan hapus
+- [ ] 4.7 Uji menyeluruh
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | Buka halaman tanpa login | Diarahkan ke login, lalu kembali ke halaman tujuan | | | |
+| 2 | Negatif | Pembeli membuka halaman seller | Ditolak dengan halaman biasa, bukan teks JSON | | | |
+| 3 | Negatif | Seller dengan toko Pending atau Rejected | Ditolak, statusnya dijelaskan | | | |
+| 4 | Negatif | Buka edit produk 1 (toko lain) | 404 | | | |
+| 5 | Negatif | Buka edit produk 6 (terhapus) | 404 | | | |
+| 6 | Negatif | Simpan tanpa nama, harga 0, atau stok negatif | Pesan tampil, tidak ada produk baru | | | |
+| 7 | Negatif | Tambah tanpa foto, 6 foto, file bukan gambar, atau lebih dari 2 MiB | Ditolak, tidak ada file tersisa | | | |
+| 8 | Negatif | Ukuran sama dua kali | Ditolak | | | |
+| 9 | Negatif | Nama produk berisi `<script>` | Tampil sebagai teks, tidak dijalankan | | | |
+| 10 | Negatif | Klik simpan dua kali cepat | Hanya satu produk | | | |
+| 11 | Negatif | Hapus foto terakhir | 422, foto tetap 1 | | | |
+| 12 | Negatif | Batalkan konfirmasi hapus | Produk tetap ada | | | |
+| 13 | Positif | Daftar produk | Produk 7 dan 8 tampil, stok 8 dan 3, produk 6 tidak ada | | | |
+| 14 | Positif | Tambah produk `single` dan `variant` | Tersimpan, tampil di daftar dan katalog | | | |
+| 15 | Positif | Edit nama, harga, kategori, dan stok | Berubah di database dan katalog | | | |
+| 16 | Positif | Tambah ukuran baru | Bertambah, ID ukuran lama tetap | | | |
+| 17 | Positif | Tambah lalu hapus foto tanpa memuat ulang halaman | Keduanya berhasil (bukti M10 sisi seller beres) | | | |
+| 18 | Positif | Nonaktifkan, aktifkan, lalu hapus | Sesuai aturan 3B.3E | | | |
+| 19 | Positif | Jalankan ulang uji 3B.3E | Tetap lulus | | | |
+| 20 | Positif | Tampilan ponsel dan keyboard | Bisa dipakai, setiap isian punya label | | | |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 5: Pendaftaran seller
+Status: **Belum**
+
+### Langkah
+- [ ] 5.1 Migration kolom toko
+- [ ] 5.2 Validasi dan role (M13)
+- [ ] 5.3 CSRF pengajuan (M1)
+- [ ] 5.4 Halaman form dan status
+- [ ] 5.5 Tombol Sell Now
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | Buka form tanpa login | Diarahkan ke login | | | |
+| 2 | Negatif | Data kosong atau URL toko tidak valid | 422, tidak ada toko baru | | | |
+| 3 | Negatif | URL toko sudah dipakai | 409 | | | |
+| 4 | Negatif | Mendaftar saat Pending atau Approved | 409 | | | |
+| 5 | Negatif | Akun admin mendaftar | 403 | | | |
+| 6 | Negatif | Kirim `approval_status=Approved` | Diabaikan, tetap Pending | | | |
+| 7 | Negatif | Kirim tanpa token | 403 | | | |
+| 8 | Negatif | Buka Listings saat masih Pending | Ditolak | | | |
+| 9 | Positif | Pembeli mendaftar | Tersimpan Pending, role masih buyer | | | |
+| 10 | Positif | Seller yang ditolak mendaftar ulang | Pending lagi, alasan lama masih ada di `approval_logs` | | | |
+| 11 | Positif | Migration lalu rollback | Data toko lama tetap | | | |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 6: Menu admin tanpa komisi
+Status: **Belum**
+
+### Langkah
+- [ ] 6.1 Login admin (M15)
+- [ ] 6.2 Kerangka halaman dan CSRF (M9, M1)
+- [ ] 6.3 Seller Applications
+- [ ] 6.4 Seller Management
+- [ ] 6.5 Toko nonaktif dan status akun (M14, M16)
+- [ ] 6.6 Categories
+- [ ] 6.7 Dashboard dan My Profile
+- [ ] 6.8 Relasi approval_logs (M17)
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | Pembeli dan seller membuka halaman admin | Ditolak | | | |
+| 2 | Negatif | Password salah berulang kali | Ditolak, lalu dibatasi sementara | | | |
+| 3 | Negatif | Admin meminta magic link | Tidak bisa masuk. Pesannya tidak membocorkan bahwa akun itu admin | | | |
+| 4 | Negatif | Setujui pengajuan yang sudah diputuskan | 409 | | | |
+| 5 | Negatif | Tolak tanpa alasan | 422 | | | |
+| 6 | Negatif | Hapus kategori yang dipakai, termasuk yang isinya hanya produk terhapus | Ditolak dengan pesan jelas | | | |
+| 7 | Negatif | Kategori kosong namanya atau sudah ada | 422 | | | |
+| 8 | Negatif | Checkout produk dari toko yang dinonaktifkan | Ditolak, pesanan baru 0 | | | |
+| 9 | Positif | Setujui dan tolak pengajuan | Status berubah, tercatat di `approval_logs` | | | |
+| 10 | Positif | Nonaktifkan seller | Produk hilang dari katalog, akses seller ditolak, riwayat pesanan tetap utuh | | | |
+| 11 | Positif | Aktifkan kembali | Semua kembali | | | |
+| 12 | Positif | Tambah, ubah, dan hapus kategori kosong | Berhasil | | | |
+| 13 | Positif | Angka dashboard | Sama dengan hitungan database | | | |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 7A: Seller menyetujui pesanan
+Status: **Belum**
+
+### Langkah
+- [ ] 7A.1 Daftar dan detail pesanan toko (M18)
+- [ ] 7A.2 Setujui dan isi ongkir
+- [ ] 7A.3 Tolak dengan alasan
+- [ ] 7A.4 Pembatalan saat Awaiting Payment
+- [ ] 7A.5 Halaman Orders & Delivery
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | Buka atau setujui pesanan toko lain | 404, data tetap | | | |
+| 2 | Negatif | Ongkir kosong, negatif, atau bukan angka | 422 | | | |
+| 3 | Negatif | Setujui dua kali | Yang kedua ditolak | | | |
+| 4 | Negatif | Setujui pesanan yang sudah dibatalkan | Ditolak | | | |
+| 5 | Negatif | Setujui saat stok kurang | Ditolak dengan pesan jelas | | | |
+| 6 | Positif | Setujui dengan ongkir, termasuk ongkir 0 | Awaiting Payment, ongkir tersimpan, stok tetap | | | |
+| 7 | Positif | Tolak pesanan | Status dan alasan terlihat pembeli | | | |
+| 8 | Positif | Pesanan berisi produk terhapus | Nama tetap tampil di sisi seller | | | |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 8: Stok dan pembayaran
+Status: **Belum**
+
+### Langkah
+- [ ] 8.1 CartService membaca stok asli (M2)
+- [ ] 8.2 Tampilan stok dan Sold Out (M2)
+- [ ] 8.3 Cek stok di place() (M2, M19)
+- [ ] 8.4 Pengurangan stok di pay() (M3)
+- [ ] 8.5 Tolak pembelian produk sendiri (M8)
+- [ ] 8.6 Route pay (M4), paling akhir
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | Masukkan `single` melebihi stok | 422 | | | |
+| 2 | Negatif | Beli produk `single` dengan stok 0 | Ditolak, tampil Sold Out | | | |
+| 3 | Negatif | Bayar pesanan orang lain | 404 | | | |
+| 4 | Negatif | Bayar sebelum disetujui | Ditolak | | | |
+| 5 | Negatif | Bayar tanpa token | 403 | | | |
+| 6 | Negatif | Bayar dua kali bersamaan | Satu berhasil, satu baris `payments`, stok berkurang sekali | | | |
+| 7 | Negatif | Dua pembeli berebut satu unit terakhir | Satu berhasil, satu ditolak, stok 0 dan tidak minus | | | |
+| 8 | Negatif | Pesanan dua item, satu stoknya kurang | Semua dibatalkan | | | |
+| 9 | Negatif | Seller membeli produknya sendiri lewat keranjang dan Buy Now | Ditolak, kalau K1 disetujui | | | |
+| 10 | Positif | Bayar produk `single` | Paid, stok `products` berkurang sesuai jumlah | | | |
+| 11 | Positif | Bayar produk `variant` | Hanya ukuran yang dibeli yang berkurang | | | |
+| 12 | Positif | Jumlah bayar | Harga item ditambah ongkir | | | |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 7B: Pengiriman
+Status: **Belum**
+
+### Langkah
+- [ ] Migration nomor resi
+- [ ] Seller: Paid ke Shipped
+- [ ] Pembeli: Shipped ke Completed
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | Kirim pesanan yang belum dibayar | Ditolak | | | |
+| 2 | Negatif | Kirim pesanan toko lain | 404 | | | |
+| 3 | Negatif | Pembeli lain menekan pesanan diterima | 404 | | | |
+| 4 | Negatif | Seller menyelesaikan pesanan sendiri | Ditolak | | | |
+| 5 | Positif | Kirim dengan dan tanpa resi | Shipped, resi terlihat pembeli | | | |
+| 6 | Positif | Pembeli konfirmasi | Completed, stok tidak berubah lagi | | | |
+| 7 | Positif | Migration, rollback, lalu migrate lagi | Kolom resi hilang lalu ada lagi, jumlah dan status pesanan tetap | | | |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 7C: Komisi
+Status: **Belum**
+
+### Langkah
+- [ ] Aturan pembulatan
+- [ ] Migration komisi
+- [ ] Simpan tarif ke item
+- [ ] Menu Commission admin
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | Selain admin mengubah tarif | Ditolak | | | |
+| 2 | Negatif | Tarif di bawah 0 atau di atas 100 | 422 | | | |
+| 3 | Negatif | Pesanan belum Completed atau dibatalkan | Tidak masuk komisi final | | | |
+| 4 | Negatif | Seller melihat komisi toko lain | Ditolak | | | |
+| 5 | Positif | Item USD 100, tarif 10% | Komisi 10, Seller Earnings 90 | | | |
+| 6 | Positif | Ongkir USD 20 | Tidak ikut dihitung | | | |
+| 7 | Positif | Tarif diubah setelah transaksi | Transaksi lama tetap | | | |
+| 8 | Positif | Harga dengan pembulatan | Komisi ditambah pendapatan sama persis dengan nilai penjualan | | | |
+| 9 | Positif | Migration, rollback, lalu migrate lagi | Tabel dan kolom komisi hilang lalu ada lagi, `order_items` lama tetap, tarif awal 10% | | | |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 7D: Dashboard dan Shop Profile seller
+Status: **Belum**
+
+### Langkah
+- [ ] Dashboard
+- [ ] Shop Profile
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+### Hasil uji
+| No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
+|---|---|---|---|---|---|---|
+| 1 | Negatif | Kirim `store_id` toko lain | Diabaikan, toko lain tetap | | | |
+| 2 | Negatif | URL toko milik orang lain | Ditolak | | | |
+| 3 | Positif | Angka dashboard | Sama dengan hitungan database | | | |
+| 4 | Positif | Ubah profil | Tampil di halaman toko | | | |
+
+### Catatan
+Belum ada.
+
+---
+
+## Tahap 9: Pengujian menyeluruh
+Status: **Belum**
+
+- [ ] Alur penuh dari daftar seller sampai komisi
+- [ ] 29 skenario di dokumen v2
+- [ ] Hak akses untuk setiap peran
+- [ ] CSRF untuk setiap route POST
+- [ ] Tampilan di Chrome, Edge, dan ukuran ponsel
+- [ ] Sisa data
+- [ ] Database bisa dibuat dari nol lewat migration dan data awal (M21)
+- [ ] Sisa uji 3B.3E: keranjang di ponsel, pop-up ukuran, balapan Place Order dengan hapus
+
+### Perubahan
+- File diubah:
+- File baru:
+- Kolom atau tabel baru:
+- Endpoint baru:
+
+---
+
+## Riwayat
+| Tanggal | Yang dikerjakan |
+|---|---|
+| 29 Des 2026 | Rencana dan file progress dibuat. Belum ada kode |
+| 29 Des 2026 | K4, K10, K12 disetujui. M14 tetap di tahap 6. 4.0b diperluas ke token sisi pembeli, 4.0f ditambahkan, uji rollback ditambah di 7B dan 7C |
+| 29 Des 2026 | 4.0f: `schema.sql` diekspor ulang dalam UTF-8 dan lolos uji impor. 4.0a selesai |
+| 29 Des 2026 | 4.0b bagian 1: `wishlist.js` diperbaiki dan diuji di Edge. Filter CSRF belum dipasang di aplikasi |
+| 29 Des 2026 | 4.0b bagian 1: `cart-actions.js` diperbaiki. Di Edge, dua Add to Cart bersamaan dan hati bersama Add to Cart gagal di versi lama, berhasil di versi baru |
+| 29 Des 2026 | 4.0b bagian 1: `cart/index.php` diperbaiki dan lulus 9 uji di Edge. Di versi lama, klik + tiga kali cepat hanya menambah 1, dan checkout tepat setelah + gagal |
+| 29 Des 2026 | 4.0b bagian 1: tombol Back dari checkout ke keranjang diuji di Edge (salinan), lulus. Edge memuat halaman dari server, jadi pemulihan dari ingatan browser hanya diuji lewat simulasi |

@@ -233,6 +233,14 @@ document.addEventListener('DOMContentLoaded', function () {
         checkout: <?= json_encode(site_url('cart/checkout')) ?>
     };
 
+    // Token CSRF berganti tiap POST, jadi setiap aksi menunggu aksi sebelumnya selesai.
+    let queue = Promise.resolve();
+    const inTurn = job => {
+        const run = queue.then(job);
+        queue = run.catch(() => {});
+        return run;
+    };
+
     async function post(url, values) {
         const body = new URLSearchParams(values);
         body.set(csrf.name, csrf.hash);
@@ -251,6 +259,8 @@ document.addEventListener('DOMContentLoaded', function () {
             window.location.href = data.loginUrl;
             return new Promise(() => {});
         }
+        // Ditolak filter CSRF, misalnya token sudah berganti di tab lain
+        if (res.status === 403) throw new Error('This page is out of date. Please reload it and try again.');
         if (!res.ok || !data.success) throw new Error(data.message || 'Something went wrong. Please try again.');
 
         return data;
@@ -346,14 +356,18 @@ document.addEventListener('DOMContentLoaded', function () {
         if (q) {
             const item = q.closest('[data-cart-item]');
             const el = $('[data-quantity]', item);
-            const next = Number(el.textContent) + Number(q.dataset.qtyChange);
-            if (next < 1 || next > Number(item.dataset.stock)) return;
 
             try {
-                const res = await post(urls.update, { item_id: item.dataset.itemId, quantity: next });
-                el.textContent = res.quantity;
-                setCartCount(res.count);
-                refresh();
+                await inTurn(async () => {
+                    // Dihitung saat gilirannya, supaya klik cepat tidak memakai jumlah lama
+                    const next = Number(el.textContent) + Number(q.dataset.qtyChange);
+                    if (!item.isConnected || next < 1 || next > Number(item.dataset.stock)) return;
+
+                    const res = await post(urls.update, { item_id: item.dataset.itemId, quantity: next });
+                    el.textContent = res.quantity;
+                    setCartCount(res.count);
+                    refresh();
+                });
             } catch (err) {
                 alert(err.message);
             }
@@ -376,35 +390,38 @@ document.addEventListener('DOMContentLoaded', function () {
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
     $('#mzRemoveConfirm').addEventListener('click', async () => {
-        if (!pendingItem) return;
+        const item = pendingItem;
+        if (!item) return;
 
-        let res;
         try {
-            res = await post(urls.remove, { item_id: pendingItem.dataset.itemId });
+            await inTurn(async () => {
+                if (!item.isConnected) return; // klik kedua, item sudah terhapus
+
+                const res = await post(urls.remove, { item_id: item.dataset.itemId });
+
+                setCartCount(res.count);
+                const group = item.closest('[data-store-group]');
+                item.remove();
+                if (!$('[data-cart-item]', group)) group.remove();
+                if (pendingItem === item) closeModal();
+
+                if (groups().length === 0) {
+                    layout.outerHTML = `<div class="mz-cart-empty">
+                        <div class="mz-cart-empty-icon"><ion-icon name="bag-handle-outline"></ion-icon></div>
+                        <h2>Your cart is empty</h2>
+                        <p>Items you add will show up here, grouped by seller.</p>
+                        <a href="<?= site_url('catalog') ?>">Browse catalog</a></div>`;
+                    return;
+                }
+                activeGroup() ? refresh() : activate(groups()[0], true);
+            });
         } catch (err) {
             alert(err.message);
-            return;
         }
-
-        setCartCount(res.count);
-        const group = pendingItem.closest('[data-store-group]');
-        pendingItem.remove();
-        if (!$('[data-cart-item]', group)) group.remove();
-        closeModal();
-
-        if (groups().length === 0) {
-            layout.outerHTML = `<div class="mz-cart-empty">
-                <div class="mz-cart-empty-icon"><ion-icon name="bag-handle-outline"></ion-icon></div>
-                <h2>Your cart is empty</h2>
-                <p>Items you add will show up here, grouped by seller.</p>
-                <a href="<?= site_url('catalog') ?>">Browse catalog</a></div>`;
-            return;
-        }
-        activeGroup() ? refresh() : activate(groups()[0], true);
     });
 
     // Kirim item terpilih ke server, lalu lanjut ke checkout
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', () => inTurn(() => {
         const g = activeGroup();
         if (btn.disabled || !g) return;
 
@@ -423,7 +440,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         document.body.appendChild(form);
         form.submit();
-    });
+
+        return new Promise(() => {}); // halaman berpindah, aksi berikutnya tidak dikirim
+    }));
+
+    // Halaman yang dipulihkan lewat tombol Back memakai token lama
+    window.addEventListener('pageshow', e => { if (e.persisted) window.location.reload(); });
 
     activate(activeGroup() || groups()[0], false);
 });

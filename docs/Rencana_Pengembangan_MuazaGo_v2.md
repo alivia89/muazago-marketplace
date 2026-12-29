@@ -5,7 +5,7 @@
 **Jenis kegiatan:** Praktik Kerja Lapangan (PKL)
 **Jenjang:** Diploma 3 (D3)
 **Framework:** CodeIgniter 4
-**Versi dokumen:** 2, disusun 28 Desember 2026
+**Versi dokumen:** 2, disusun 28 Desember 2026, diperbarui 29 Desember 2026 (hasil tahap 3B.3E dan 3B.4)
 
 ---
 
@@ -24,7 +24,7 @@ Yang berubah dari versi 1:
 | Tabel pengajuan | `seller_applications` | **Tidak ada**, menyatu di `stores` |
 | Alur pesanan | New → Shipped → Delivered → Completed | **Ditambah Pending Approval dan Awaiting Payment** |
 | Ongkos kirim | Di luar ruang lingkup | **Diisi manual seller per pesanan** |
-| Fitur Draft | Ada | **Dihapus**, database tidak mendukung |
+| Fitur Draft | Ada | **Dihapus**, digantikan tombol aktif/nonaktif (`is_active`) |
 | Hapus produk | Hapus permanen | **Soft delete** |
 | Rencana pengujian | Hanya uji tampilan | **Dua lapis**, backend dan tampilan |
 
@@ -100,13 +100,15 @@ Menampilkan penjual yang sudah disetujui, pencarian, detail akun dan toko, serta
 ### 4.4 Categories
 Melihat, menambah, dan mengubah kategori.
 
-**PERINGATAN PENTING.** Kolom `products.category_id` berelasi ke `categories` dengan ON DELETE CASCADE. Artinya:
+**Sudah ditangani di tahap 3B.4 (29 Desember 2026).** Sebelumnya `products.category_id` berelasi ke `categories` dengan ON DELETE CASCADE, sehingga:
 
 ```
 hapus kategori -> hapus semua produk kategori itu -> hapus order_items -> riwayat pesanan hilang
 ```
 
-Menu ini **tidak boleh** menyediakan tombol hapus permanen sebelum masalah itu ditangani. Kategori hanya boleh dinonaktifkan. Ini harus dikerjakan sebelum menu Categories dibuat.
+Relasinya sekarang ON DELETE RESTRICT. Database menolak penghapusan kategori yang masih dipakai, termasuk kategori yang isinya hanya produk soft delete. Kategori kosong bisa dihapus.
+
+Kalau menu ini nanti menyediakan tombol hapus, server harus menghitung produknya lebih dulu, **termasuk yang soft delete**, lalu menampilkan pesan yang jelas. Pilihan menonaktifkan kategori belum bisa dibuat karena `categories` tidak punya kolom status, lihat bagian 16.
 
 ### 4.5 Commission Management
 **A. Commission Settings** — menampilkan dan mengubah tarif komisi, serta tanggal mulai berlaku.
@@ -192,7 +194,7 @@ Tidak boleh diubah: kondisi, tipe produk, toko, dan nama ukuran lama.
 Ukuran tidak bisa dihapus. Ukuran yang habis diisi 0, supaya ID varian tetap, karena ID itu dipakai di riwayat pesanan.
 
 **Menonaktifkan dan menghapus produk:**
-Memakai soft delete. Dua kolom baru di `products`:
+Memakai soft delete, selesai di tahap 3B.3E. Dua kolom di `products`:
 - `is_active` — 1 aktif, 0 nonaktif. Sekaligus menggantikan fitur Draft
 - `deleted_at` — terisi berarti sudah dihapus penjual
 
@@ -204,7 +206,7 @@ Memakai soft delete. Dua kolom baru di `products`:
 
 Produk yang dihapus **tidak bisa dikembalikan** lewat aplikasi. Tidak ada halaman Trash. Barisnya tetap di database murni demi menjaga riwayat pesanan.
 
-Produk nonaktif atau terhapus yang sudah berada di keranjang pembeli **ditandai** dan **tidak bisa dilanjutkan ke checkout**.
+Produk nonaktif atau terhapus yang sudah berada di keranjang pembeli **ditandai** dengan label "No longer available" dan **tidak bisa dilanjutkan ke checkout**. Item itu tidak bisa dipilih dan tidak masuk subtotal, sedangkan item lain tetap bisa dibeli. Kalau produknya berubah saat pembeli sudah di halaman checkout, server menolak seluruh checkout itu dan mengembalikan pembeli ke keranjang.
 
 Foto produk tidak ikut dihapus dari folder.
 
@@ -304,37 +306,41 @@ Tidak termasuk ruang lingkup: KYC, verifikasi bank, PayPal, withdrawal, laporan 
 
 ## 11. Struktur Data Aktual
 
-Bagian ini **bukan rancangan**, melainkan hasil pemeriksaan database tanggal 28 Desember 2026.
+Bagian ini **bukan rancangan**, melainkan hasil pemeriksaan database tanggal 28 Desember 2026. Kolom `products`, aturan relasi, dan tabel `categories` diperbarui 29 Desember 2026 setelah tahap 3B.3E dan 3B.4.
 
 ### 11.1 Tabel yang sudah diperiksa
 
 **`stores`**
 `id`, `user_id` (UNIQUE), `store_name`, `store_username` (UNIQUE), `created_at`, `updated_at`, `approval_status` (default Pending), `show_sold_items`, `approved_by`, `approved_at`, `rejection_reason`.
-Relasi `user_id` ke `users` dengan ON DELETE CASCADE.
+Relasi `user_id` ke `users` dengan ON DELETE RESTRICT.
 **Tidak ada tabel `seller_applications`.** Data pengajuan menyatu di sini.
 
 **`products`**
-`id`, `store_id`, `category_id`, `name`, `description`, `price`, `product_type`, `product_condition`, `stock`, `is_vintage`, `is_featured`, timestamps.
-Relasi `store_id` ke `stores` dan `category_id` ke `categories`, dua-duanya ON DELETE CASCADE.
-**Tidak ada kolom status atau draft.**
+`id`, `store_id`, `category_id`, `name`, `description`, `price`, `product_type`, `product_condition`, `stock`, `is_active`, `is_vintage`, `is_featured`, timestamps, `deleted_at`.
+Relasi `store_id` ke `stores` dan `category_id` ke `categories`, dua-duanya ON DELETE RESTRICT.
+`is_active` (default 1) dan `deleted_at` (default NULL) ditambahkan di tahap 3B.3E. **Tidak ada kolom draft**, fungsinya digantikan `is_active`.
 
 **`order_items`**
 `id`, `order_id`, `product_id`, `variant_id`, `quantity`, `price`, `created_at`.
-Relasi `product_id` dan `variant_id` dua-duanya ON DELETE CASCADE.
+Relasi `product_id` dan `variant_id` dua-duanya ON DELETE RESTRICT. Relasi `order_id` ke `orders` masih ON DELETE CASCADE.
 **Tidak menyimpan nama produk maupun penjual.**
 **Tidak ada kolom komisi.**
 
 **`cart_items`** dan **`wishlists`**
 Dua-duanya ON DELETE CASCADE ke produk. Perilaku ini sudah benar dan tidak perlu diubah.
 
-Belum diperiksa: `categories`, `orders`, `carts`, `product_images`, `product_variants`, `users`.
+**`categories`**
+`id`, `name` (tidak UNIQUE), `created_at`, `updated_at`.
+**Tidak ada kolom status aktif.**
+
+Belum diperiksa lengkap: `orders`, `carts`, `product_images`, `product_variants`, `users`. Untuk `orders`, yang sudah diketahui: relasi `store_id` ke `stores` dan `buyer_id` ke `users` dua-duanya ON DELETE RESTRICT.
 
 ### 11.2 Perubahan database yang dibutuhkan
 
 | Keperluan | Perubahan | Untuk tahap |
 |---|---|---|
-| Nonaktifkan dan hapus produk | Kolom `is_active` dan `deleted_at` di `products` | 3B.3E |
-| Cegah hapus kategori merusak pesanan | Ubah relasi, atau kolom penanda di `categories` | Sebelum menu admin |
+| Nonaktifkan dan hapus produk | **Selesai.** Kolom `is_active` dan `deleted_at` di `products` lewat migration `AddProductActiveAndSoftDelete` | 3B.3E |
+| Cegah hapus kategori merusak pesanan | **Selesai.** 7 relasi diubah ke ON DELETE RESTRICT lewat migration `ProtectOrderHistoryForeignKeys` | 3B.4 |
 | Formulir pendaftaran | Kolom negara, alamat, deskripsi, telepon di `stores` | Pendaftaran penjual |
 | Komisi | Kolom `commission_rate`, `commission_amount`, `seller_earnings` di `order_items`, dan tabel `commission_settings` | Komisi |
 
@@ -346,6 +352,8 @@ order_items -> products -> stores
 ```
 
 Jangan menambah kolom penjual di `order_items` hanya untuk ini.
+
+Setelah 3B.4, relasi berikut **masih** ON DELETE CASCADE dan perlu ditinjau di tahap pembayaran dan admin: `order_items` dan `payments` ke `orders`, `payments` ke `payment_methods` dan `currencies`, serta `approval_logs` ke `users`. Selama itu, baris `orders` jangan dihapus, karena item dan pembayarannya ikut hilang.
 
 ## 12. Aturan Akses dan Keamanan
 
@@ -385,8 +393,8 @@ Alasannya:
 | 3B.3B | Tambah produk dan foto | **Lulus** |
 | 3B.3C | Edit produk | **Lulus** 27 Des 2026 |
 | 3B.3D | Kelola foto produk | **Lulus** 28 Des 2026 |
-| 3B.3E | Nonaktifkan dan hapus produk | Rencana, belum ada kode |
-| 3B.4 | Cegah hapus kategori merusak pesanan | Belum, mendesak |
+| 3B.3E | Nonaktifkan dan hapus produk | **Lulus** 29 Des 2026 |
+| 3B.4 | Cegah hapus kategori merusak pesanan | **Lulus** 29 Des 2026 |
 | 4 | Form dan halaman Listings | Belum |
 | 5 | Pendaftaran penjual | Belum, butuh migration |
 | 6 | Menu admin | Belum |
@@ -423,8 +431,10 @@ Aturan: uji negatif selalu sebelum uji positif; lulus sintaks bukan berarti lulu
 | 3B.3B | 5 lulus | Lulus |
 | 3B.3C | 6 lulus | 4 lulus |
 | 3B.3D | 4 lulus | 2 lulus |
+| 3B.3E | 19 lulus | 21 lulus |
+| 3B.4 | 10 lulus | 10 lulus |
 
-Rincian tiap uji ada di file progress masing-masing tahap.
+Rincian tiap uji ada di file progress masing-masing tahap. Uji 3B.3E dijalankan sebagian di database asli dan sebagian di salinan database, dan hasil Console uji `cartdeleted` di database asli tidak tersimpan. Uji 3B.4 dijalankan di salinan database, sebagian lewat SQL langsung. Di database asli hanya migration dan pengecekan hasilnya.
 
 ### 14.2 Lapis 2 — pengujian tampilan
 
@@ -440,7 +450,7 @@ Dijalankan setelah form dan halaman dibuat.
 | 6 | Seller Applications | Admin menolak | Status Rejected |
 | 7 | Seller Management | Admin menonaktifkan penjual | Penjual tidak bisa mengakses fitur penjual |
 | 8 | Categories | Admin menambah kategori | Kategori tersimpan |
-| 9 | Categories | Admin mencoba menghapus kategori terpakai | **Ditolak**, hanya boleh dinonaktifkan |
+| 9 | Categories | Admin mencoba menghapus kategori terpakai | **Ditolak** dengan pesan yang jelas, produk dan riwayat pesanan tetap utuh |
 | 10 | Seller Dashboard | Penjual masuk | Dashboard tampil |
 | 11 | Listings | Menambah produk valid | Produk tersimpan |
 | 12 | Listings | Mengunggah foto | Foto tersimpan dan tampil |
@@ -511,10 +521,10 @@ Struktur akhir mengikuti pedoman laporan PKL dari kampus.
 
 1. Status Delivered dihilangkan atau dipertahankan dengan tombol manual.
 2. Formulir pendaftaran dipangkas, atau kolom di `stores` dilengkapi.
-3. Bentuk tanda produk bermasalah di keranjang.
-4. Checkout menolak seluruh keranjang, atau hanya item bermasalahnya yang tidak diproses.
+3. *(Sudah diputuskan di 3B.3E.)* Produk bermasalah di keranjang diberi label "No longer available", pilihannya dan jumlahnya terkunci.
+4. *(Sudah diputuskan di 3B.3E.)* Checkout yang memuat item bermasalah ditolak seluruhnya. Item lain di keranjang tetap bisa dibeli tanpa item itu.
 5. Hak penjual sebagai pembeli.
-6. Cara mencegah hapus kategori: ubah relasi, atau tambah kolom penanda.
+6. Kategori perlu bisa dinonaktifkan atau tidak. Kalau perlu, `categories` harus ditambah kolom status. *(Cara mencegah hapus kategori sudah diputuskan di 3B.4: ubah relasi.)*
 
 ## 17. Catatan Implementasi
 

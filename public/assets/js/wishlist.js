@@ -1,3 +1,6 @@
+// Token CSRF berganti tiap POST, jadi permintaan dikirim bergiliran.
+let wishlistQueue = Promise.resolve();
+
 document.addEventListener('click', async function (event) {
 
     const button = event.target.closest('[data-wishlist-toggle]');
@@ -14,7 +17,13 @@ document.addEventListener('click', async function (event) {
 
     button.disabled = true;
 
+    const previous = wishlistQueue;
+    let release;
+    wishlistQueue = new Promise(resolve => { release = resolve; });
+
     try {
+        await previous;
+
         const headers = {
             'Content-Type': 'application/x-www-form-urlencoded',
             'X-Requested-With': 'XMLHttpRequest',
@@ -42,7 +51,12 @@ document.addEventListener('click', async function (event) {
             })
         });
 
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
+
+        // Simpan token baru sebelum mengecek hasil, karena token tetap berganti walaupun aksinya ditolak
+        if (result.csrfHash && csrfToken) {
+            csrfToken.content = result.csrfHash;
+        }
 
         if (response.status === 401) {
             const loginBase = url.replace(/wishlist\/toggle.*$/, 'login');
@@ -50,6 +64,11 @@ document.addEventListener('click', async function (event) {
             window.location.href = result.loginUrl
                 || (loginBase + '?redirect=' + encodeURIComponent(here));
             return;
+        }
+
+        // Ditolak filter CSRF, misalnya token sudah berganti di tab lain
+        if (response.status === 403) {
+            throw new Error('This page is out of date. Please reload it and try again.');
         }
 
         if (!response.ok || !result.success) {
@@ -83,15 +102,11 @@ document.addEventListener('click', async function (event) {
             countElement.hidden = result.count <= 0;
         }
 
-        // Update CSRF token jika diregenerasi
-        if (result.csrfHash && csrfToken) {
-            csrfToken.content = result.csrfHash;
-        }
-
     } catch (error) {
         console.error('Wishlist error:', error);
         alert(error.message || 'Terjadi kesalahan.');
     } finally {
+        release();
         button.disabled = false;
     }
 

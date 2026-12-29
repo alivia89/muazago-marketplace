@@ -135,9 +135,6 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
             'Admin\SellerApprovalController::reject/$1'
         );
 
-        $routes->post('products/(:num)/images', 'Seller\SellerProductController::addImages/$1', ['filter' => 'csrf']);
-        $routes->post('products/(:num)/images/(:num)/delete', 'Seller\SellerProductController::deleteImage/$1/$2', ['filter' => 'csrf']);
-
     });
 
 });

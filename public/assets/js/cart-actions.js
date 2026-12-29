@@ -21,26 +21,47 @@
         token: document.querySelector('meta[name="csrf-token"]')
     });
 
+    // Token berganti tiap POST, jadi permintaan bergiliran dalam satu antrean dengan wishlist.js.
+    if (typeof wishlistQueue === 'undefined') window.wishlistQueue = Promise.resolve();
+
     async function request(url, options) {
-        const meta = csrfMeta();
-        const headers = Object.assign({
-            'X-Requested-With': 'XMLHttpRequest',
-            'Accept': 'application/json'
-        }, options.headers || {});
+        const previous = wishlistQueue;
+        let release;
+        wishlistQueue = new Promise((resolve) => { release = resolve; });
 
-        if (options.method === 'POST') {
-            headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
-            if (meta.header && meta.token) headers[meta.header.content] = meta.token.content;
+        let response;
+        let data;
+
+        try {
+            await previous;
+
+            const meta = csrfMeta();
+            const headers = Object.assign({
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }, options.headers || {});
+
+            if (options.method === 'POST') {
+                headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
+                if (meta.header && meta.token) headers[meta.header.content] = meta.token.content;
+            }
+
+            response = await fetch(url, Object.assign({ credentials: 'same-origin' }, options, { headers }));
+            data = await response.json().catch(() => ({}));
+
+            if (data.csrfHash && meta.token) meta.token.content = data.csrfHash;
+        } finally {
+            release();
         }
-
-        const response = await fetch(url, Object.assign({ credentials: 'same-origin' }, options, { headers }));
-        const data = await response.json().catch(() => ({}));
-
-        if (data.csrfHash && meta.token) meta.token.content = data.csrfHash;
 
         if (response.status === 401 && data.loginUrl) {
             window.location.href = data.loginUrl;
             return new Promise(() => {});
+        }
+
+        // Ditolak filter CSRF, misalnya token sudah berganti di tab lain
+        if (response.status === 403) {
+            throw new Error('This page is out of date. Please reload it and try again.');
         }
 
         if (!response.ok || !data.success) {
