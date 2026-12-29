@@ -33,7 +33,11 @@ class SellerProductModel extends Model
                     WHEN p.product_type = 'variant' THEN
                         (SELECT SUM(v.quantity) FROM product_variants v WHERE v.product_id = p.id)
                     ELSE NULL
-                END AS total_stock", false)
+                END AS total_stock,
+                c.name AS category_name,
+                (SELECT pi.image_url FROM product_images pi
+                    WHERE pi.product_id = p.id ORDER BY pi.id ASC LIMIT 1) AS main_image", false)
+            ->join('categories c', 'c.id = p.category_id', 'left')
             ->where('p.store_id', $storeId)
             // Produk nonaktif tetap tampil untuk seller, yang terhapus tidak.
             ->where('p.deleted_at', null);
@@ -55,10 +59,17 @@ class SellerProductModel extends Model
         return $row;
     }
 
-    public function listForStore(int $storeId): array
+    /** $search mencari di nama produk. */
+    public function listForStore(int $storeId, string $search = ''): array
     {
-        $rows = $this->inventory($storeId)->orderBy('p.id', 'DESC')
-            ->get()->getResultArray();
+        $builder = $this->inventory($storeId);
+
+        if ($search !== '') {
+            // like() menambah ESCAPE '!' tetapi tidak mengubah isinya, jadi %, _ dan ! diamankan di sini
+            $builder->like('p.name', strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']));
+        }
+
+        $rows = $builder->orderBy('p.id', 'DESC')->get()->getResultArray();
 
         return array_map([$this, 'formatRow'], $rows);
     }

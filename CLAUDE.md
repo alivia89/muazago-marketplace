@@ -46,6 +46,7 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 - `SellerProductInput` memvalidasi input (`parse()` untuk tambah, `parseUpdate()` untuk edit) dan melempar `InvalidArgumentException`, yang dibalas 422. Kolom yang tidak dikenal saat edit ditolak.
 - Operasi tulis: transaksi, kunci produk dengan `SELECT ... FOR UPDATE` yang menyertakan `store_id`, lalu commit. File foto yang sudah tersimpan dihapus kalau transaksinya gagal.
 - `is_vintage` diisi otomatis: preloved = 1. Label "Vintage" dan Vintage Archive membaca kolom ini.
+- Pencarian dengan `like()`: CI4 tidak mengamankan `%`, `_`, dan `!` di kata pencarian. Contoh cara mengamankannya ada di `SellerProductModel::listForStore()`.
 - Foto utama adalah baris `product_images` dengan ID terkecil. `image_url` bisa berupa path relatif ke `public/` atau URL penuh.
 
 ### View dan JavaScript
@@ -100,7 +101,7 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.3E | Nonaktifkan dan hapus produk (soft delete) | Lulus 29 Des 2026 (catatan soal `cartdeleted` ada di file progress) |
 | 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
-| 4 | Halaman dan form Listings seller | Berjalan, 4.1 selesai 30 Des 2026 |
+| 4 | Halaman dan form Listings seller | Berjalan, 4.1 dan 4.2 selesai 30 Des 2026 |
 | 5 sampai 9 | Pendaftaran, admin, pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
@@ -226,4 +227,4 @@ Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Ren
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok selesai di tahap 8.
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
 - CSRF belum aktif untuk pendaftaran seller (tahap 5) dan persetujuan admin (tahap 6).
-- Halaman seller baru kerangka Listings (4.1), halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
+- Halaman seller baru daftar Listings (4.2), form tambah dan edit belum ada. Halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
