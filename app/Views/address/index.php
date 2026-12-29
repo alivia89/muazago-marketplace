@@ -52,6 +52,10 @@ $bad = static fn (string $f): string => isset($errors[$f]) ? 'is-invalid' : '';
             <div class="mz-flash"><ion-icon name="checkmark-circle-outline"></ion-icon> <?= esc(session('success')) ?></div>
         <?php endif; ?>
 
+        <?php if (session('error')): ?>
+            <div class="mz-flash is-error" role="alert"><ion-icon name="alert-circle-outline"></ion-icon> <?= esc(session('error')) ?></div>
+        <?php endif; ?>
+
         <div class="mz-address-layout">
 
             <!-- SAVED ADDRESSES -->

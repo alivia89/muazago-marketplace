@@ -72,6 +72,10 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
             <div class="mz-flash"><ion-icon name="checkmark-circle-outline"></ion-icon> <?= esc(session('success')) ?></div>
         <?php endif; ?>
 
+        <?php if (session('error')): ?>
+            <div class="mz-flash is-error" role="alert"><ion-icon name="alert-circle-outline"></ion-icon> <?= esc(session('error')) ?></div>
+        <?php endif; ?>
+
         <div class="mz-profile-layout">
 
             <!-- SIDEBAR -->

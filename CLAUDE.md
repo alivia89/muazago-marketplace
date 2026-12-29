@@ -61,7 +61,7 @@ Token disimpan di sesi dan **berganti setiap POST yang lolos filter `csrf`** (`$
 2. Simpan `csrfHash` dari respons **sebelum** mengecek berhasil atau tidak.
 3. Status 403 menampilkan "This page is out of date. Please reload it and try again."
 
-Keempat file itu sudah mengikuti aturan ini dan lulus uji di Edge (4.0b bagian 1, 29 Des 2026). Filter `csrf` sudah terpasang di 15 route pembeli sejak 30 Des 2026. **Sisa 4.0b bagian 2:** form biasa (profil, alamat, batal pesanan, checkout) belum punya pesan yang jelas saat tokennya lama atau tombolnya diklik dobel.
+Keempat file itu sudah mengikuti aturan ini dan lulus uji di Edge (4.0b bagian 1, 29 Des 2026). Filter `csrf` sudah terpasang di 15 route pembeli sejak 30 Des 2026. Form POST biasa dikunci setelah kiriman pertama oleh skrip di `components/header.php`, berlaku untuk seluruh halaman. Alias `csrf` memakai `App\Filters\CsrfFilter`: form biasa dengan token lama dikembalikan ke halaman asalnya (Referer) dengan flash `error`, sedangkan AJAX dan fetch tetap 403. Halaman yang punya form POST harus menampilkan `session('error')`. Tahap 4.0b selesai 30 Des 2026.
 
 Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `SellerProductController::reply()` belum mengirimnya, dikerjakan di tahap 4.
 

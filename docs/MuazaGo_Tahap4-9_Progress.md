@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 berjalan. 4.0a dan 4.0f selesai. 4.0b bagian 1 selesai (`wishlist.js`, `cart-actions.js`, `app/Views/cart/index.php`, `app/Views/wishlist/index.php`), bagian 2: filter CSRF sudah terpasang, tinggal pesan untuk form biasa (lihat Catatan tahap 4.0).
+**Posisi sekarang:** tahap 4.0 berjalan. 4.0a, 4.0b, dan 4.0f selesai. Berikutnya 4.0c: route kartu utama.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -13,7 +13,7 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 ## Ringkasan
 | Urutan | Tahap | Isi | Uji negatif | Uji positif | Status |
 |---|---|---|---|---|---|
-| 1 | 4.0 | Perbaikan kecil | 4 / 6 | 4 / 7 | Berjalan |
+| 1 | 4.0 | Perbaikan kecil | 5 / 6 | 4 / 7 | Berjalan |
 | 2 | 4 | Halaman dan form Listings seller | 0 / 12 | 0 / 8 | Belum |
 | 3 | 5 | Pendaftaran seller | 0 / 8 | 0 / 3 | Belum |
 | 4 | 6 | Menu admin tanpa komisi | 0 / 8 | 0 / 5 | Belum |
@@ -82,9 +82,12 @@ Status: **Berjalan**
   - [x] `public/assets/js/cart-actions.js` (satu antrean dengan `wishlist.js`)
   - [x] `app/Views/cart/index.php` (ubah jumlah, hapus, dan checkout lewat satu antrean)
   - [x] `app/Views/wishlist/index.php` (antrean, pesan 403, klik dobel, dan muat ulang setelah hapus menunggu aksi lain)
-- [ ] 4.0b bagian 2: filter CSRF (M1)
+- [x] 4.0b bagian 2: filter CSRF (M1)
   - [x] Filter `csrf` di 15 route pembeli
-  - [ ] Form biasa (profil, alamat, batal pesanan, checkout): pesan saat token lama dan klik dobel
+  - [x] `app/Views/components/header.php`: form POST terkunci setelah kiriman pertama
+  - [x] `app/Filters/CsrfFilter.php`: form dari tab lama dikembalikan ke halaman asalnya dengan pesan
+  - [x] `app/Views/profile/index.php`: tampilkan pesan error
+  - [x] `app/Views/address/index.php`: tampilkan pesan error
 - [ ] 4.0c Route kartu utama (M5)
 - [ ] 4.0d Link produk di detail pesanan (M7)
 - [ ] 4.0e Folder view login (M20)
@@ -92,8 +95,8 @@ Status: **Berjalan**
 - [x] 4.0f lanjutan: simpan ulang `database/schema.sql` sebagai UTF-8, sudah di-commit (`581e6a3`)
 
 ### Perubahan
-- File diubah: `app/Config/Routes.php` (4.0a, 4.0b), `public/assets/js/wishlist.js` (4.0b), `public/assets/js/cart-actions.js` (4.0b), `app/Views/cart/index.php` (4.0b), `app/Views/wishlist/index.php` (4.0b)
-- File baru: `database/schema.sql` (4.0f)
+- File diubah: `app/Config/Routes.php` (4.0a, 4.0b), `public/assets/js/wishlist.js` (4.0b), `public/assets/js/cart-actions.js` (4.0b), `app/Views/cart/index.php` (4.0b), `app/Views/wishlist/index.php` (4.0b), `app/Views/components/header.php` (4.0b), `app/Config/Filters.php` (4.0b), `app/Views/profile/index.php` (4.0b), `app/Views/address/index.php` (4.0b), `public/assets/css/addresses.css` (4.0b, warna pesan error)
+- File baru: `database/schema.sql` (4.0f), `app/Filters/CsrfFilter.php` (4.0b)
 - Kolom atau tabel baru:
 - Endpoint baru:
 
@@ -104,11 +107,11 @@ Status: **Berjalan**
 | 2 | Negatif | POST foto lewat alamat `admin/products/...` | 404 | 404, jumlah foto tetap. Alamat `seller/products/...` tetap jalan | Salinan | Ya |
 | 3 | Negatif | Jadikan utama kartu milik user lain | Kartu user lain tidak berubah | | | |
 | 4 | Negatif | Wishlist ditolak server (produk nonaktif), lalu aksi lain di halaman yang sama | Aksi kedua berhasil, bukan 403 | Aksi kedua berhasil. Versi lama: 403 | Salinan, route asli | Ya |
-| 5 | Negatif | Aksi dari tab lama setelah tab lain mengirim POST | 403, data tetap, ada pesan untuk memuat ulang | Aksi JavaScript (katalog, keranjang, wishlist): sesuai. Form biasa: data tetap, tetapi pesannya belum sesuai | Salinan, route asli | Sebagian, lihat Catatan |
+| 5 | Negatif | Aksi dari tab lama setelah tab lain mengirim POST | 403, data tetap, ada pesan untuk memuat ulang | Aksi JavaScript: 403, data tetap, ada pesan muat ulang. Form biasa: data tetap, dikembalikan ke halaman asal dengan pesan | Salinan, route asli | Ya |
 | 6 | Negatif | Dua tombol wishlist diklik hampir bersamaan | Tidak ada yang gagal diam-diam | Dua-duanya tersimpan. Versi lama: hanya 1 dari 2 | Salinan, route asli | Ya |
 | 7 | Positif | Tambah, ubah, dan hapus isi keranjang berturut-turut tanpa memuat ulang halaman | Semua berhasil | Semua berhasil. Tambah dilakukan di detail produk, ubah dan hapus di halaman keranjang | Salinan, route asli | Ya |
 | 8 | Positif | Tambah lalu lepas wishlist, lalu tambah ke keranjang, di halaman yang sama | Semua berhasil | Semua berhasil di katalog | Salinan, route asli | Ya |
-| 9 | Positif | Wishlist, alamat, profil, checkout, dan batal pesanan lewat browser | Semua tetap jalan | Semua jalan, termasuk kartu, hubungkan pembayaran, Buy Now, dan Place order | Salinan, route asli | Ya, dengan klik tunggal |
+| 9 | Positif | Wishlist, alamat, profil, checkout, dan batal pesanan lewat browser | Semua tetap jalan | Semua jalan, termasuk kartu, hubungkan pembayaran, Buy Now, dan Place order | Salinan, route asli | Ya, klik dobel juga lulus |
 | 10 | Positif | Ganti kartu utama | Kartu utama berpindah | | | |
 | 11 | Positif | Buka pesanan 4 (produk 6 terhapus) | Nama produk tampil, tidak ada link mati | | | |
 | 12 | Positif | Buka halaman login | Tampil | | | |
@@ -139,7 +142,7 @@ Edge headless, salinan database, filter CSRF dipasang khusus uji. Versi lama dia
 W2 dan W6 sampai W16 juga lulus dengan route asli (tanpa filter CSRF). Yang belum diuji: tombol Back di halaman wishlist dan tampilan ponsel.
 
 ### Catatan
-**Form biasa setelah filter CSRF terpasang (30 Des 2026).** Datanya aman, tetapi yang dilihat pembeli belum baik:
+**Form biasa setelah filter CSRF terpasang (30 Des 2026).** Keadaan sebelum diperbaiki, datanya aman tetapi yang dilihat pembeli belum baik:
 
 | Kejadian | Sebelum filter | Sesudah filter |
 |---|---|---|
@@ -148,6 +151,30 @@ W2 dan W6 sampai W16 juga lulus dengan route asli (tanpa filter CSRF). Yang belu
 | Klik dobel (jeda 40 dan 120 ms) simpan alamat | Alamat tersimpan 2 kali | Tersimpan 1 kali, tetapi tampil halaman error 403 |
 | Klik dobel hubungkan pembayaran | Terhubung lalu terputus lagi | Terhubung, tetapi tampil halaman error 403 |
 | Klik dobel simpan profil | Tersimpan, tampil normal | Tersimpan, tetapi tampil halaman error 403 |
+
+**Tiga baris klik dobel di atas sudah beres (30 Des 2026)** lewat kunci form di `components/header.php`. Edge headless, salinan database, filter CSRF terpasang:
+
+| No | Jenis | Uji | Target | Sebelum kunci | Sesudah kunci | Lulus? |
+|---|---|---|---|---|---|---|
+| F1 | Negatif | Klik dobel simpan profil, simpan alamat, dan hubungkan pembayaran, jeda 40 dan 120 ms | Tersimpan sekali, tanpa halaman error | Halaman error 403 di 6 dari 6 | Sesuai, 6 dari 6 | Ya |
+| F2 | Negatif | Enter dua kali di form alamat | Tersimpan sekali, tanpa halaman error | Halaman error 403 | Sesuai | Ya |
+| F3 | Negatif | Dua form berbeda diklik berurutan cepat | Yang pertama diproses, tanpa halaman error | Halaman error 403 | Sesuai, klik kedua diabaikan | Ya |
+| F4 | Negatif | Konfirmasi hapus dibatalkan, lalu disetujui | Tombol tidak ikut terkunci | Sesuai | Sesuai | Ya |
+| F5 | Negatif | Halaman dipulihkan tombol Back | Dimuat ulang, tidak terkunci | Tidak dimuat ulang | Sesuai | Ya, lewat simulasi |
+| F6 | Positif | Pencarian di header | Tetap jalan | Sesuai | Sesuai | Ya |
+| F7 | Positif | Profil, kartu, pembayaran, alamat, checkout, Buy Now, batal pesanan, keranjang, wishlist, logout | Semua jalan | Sesuai | Sesuai | Ya |
+
+**Form dari tab lama (30 Des 2026)** ditangani `CsrfFilter`. Edge headless, salinan database:
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| G1 | Negatif | Batal pesanan, checkout, dan lanjut dari keranjang, mode development dan production | Data tetap, kembali ke halaman asal, pesan tampil | Sesuai di kedua mode | Ya |
+| G2 | Negatif | Profil dan alamat, kedua mode | Sama dengan G1 | Sesuai di kedua mode, kotak merah, muat di layar 375 piksel | Ya |
+| G3 | Negatif | POST tanpa token ke 15 route, fetch biasa, AJAX, dan endpoint seller | Tetap 403, data tetap | Sesuai | Ya |
+| G4 | Negatif | Referer kosong, situs lain, dan alamat yang mirip | Dialihkan ke beranda, bukan ke situs lain | Sesuai | Ya |
+| G5 | Negatif | Isian form alamat setelah ditolak | Tidak hilang, tidak tersimpan | Sesuai | Ya |
+| G6 | Positif | Ulangi aksi setelah pesan muncul | Berhasil | Pesanan 4 dibatalkan | Ya |
+| G7 | Positif | Buka lagi halaman yang sama | Pesan tidak muncul lagi | Sesuai | Ya |
 
 Add to Cart di katalog dari tab lama tetap berhasil, karena tombolnya mengambil daftar ukuran dulu dan respons itu membawa token baru. Ini bukan celah.
 `login` dan `logout` tidak dipasangi filter karena di luar daftar 4.0b.
@@ -471,3 +498,6 @@ Status: **Belum**
 | 29 Des 2026 | 4.0b bagian 1: tombol Back dari checkout ke keranjang diuji di Edge (salinan), lulus. Edge memuat halaman dari server, jadi pemulihan dari ingatan browser hanya diuji lewat simulasi |
 | 29 Des 2026 | 4.0b bagian 1: `wishlist/index.php` diperbaiki dan lulus 16 uji di Edge (salinan). Versi lama gagal 11 dari 16. Bagian 1 selesai, filter CSRF belum dipasang di aplikasi |
 | 30 Des 2026 | 4.0b bagian 2: filter `csrf` dipasang di 15 route pembeli dan diuji di Edge (salinan). Pesan untuk form biasa belum sesuai |
+| 30 Des 2026 | 4.0b bagian 2: form POST dikunci setelah kiriman pertama lewat `components/header.php`, lulus di Edge (salinan) |
+| 30 Des 2026 | 4.0b bagian 2: `CsrfFilter` mengembalikan form dari tab lama ke halaman asalnya dengan pesan. Halaman profil dan alamat belum menampilkannya |
+| 30 Des 2026 | 4.0b selesai: halaman profil dan alamat menampilkan pesan error, lulus di Edge (salinan) mode development dan production |

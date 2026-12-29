@@ -43,6 +43,7 @@
     border: 1px solid #bfe6cf; border-radius: 8px;
     background: #eefaf2; color: var(--mz-green); font-size: 12px;
 }
+.mz-flash.is-error { border-color: #f3c7c2; background: #fdf1f0; color: var(--mz-danger); }
 
 .mz-address-layout {
     display: grid;

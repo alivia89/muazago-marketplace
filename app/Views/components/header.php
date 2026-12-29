@@ -576,3 +576,28 @@ window.MZ = {
     });
 })();
 </script>
+
+<script>
+// Kunci form POST setelah kiriman pertama. Semua form di satu halaman memakai token CSRF
+// yang sama, jadi kiriman kedua (klik dobel, Enter, atau form lain) pasti ditolak 403.
+(function () {
+    let sending = false;
+
+    document.addEventListener('submit', function (e) {
+        if (e.defaultPrevented || e.target.method !== 'post') return; // misalnya konfirmasi dibatalkan
+
+        if (sending) {
+            e.preventDefault();
+            return;
+        }
+
+        sending = true;
+        if (e.submitter) e.submitter.disabled = true;
+    });
+
+    // Halaman yang dipulihkan lewat tombol Back masih terkunci dan memakai token lama
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted && sending) window.location.reload();
+    });
+})();
+</script>
