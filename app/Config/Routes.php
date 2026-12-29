@@ -54,6 +54,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 
     // Payment Cards
     $routes->post('profile/cards', 'ProfileController::storeCard', ['filter' => 'csrf']);
+    $routes->post('profile/cards/(:num)/default', 'ProfileController::setDefaultCard/$1', ['filter' => 'csrf']);
     $routes->post('profile/cards/(:num)/delete', 'ProfileController::deleteCard/$1', ['filter' => 'csrf']);
 
     // Linked Payments

@@ -34,9 +34,10 @@ class OrderController extends BaseController
             return [];
         }
 
+        // is_active dan deleted_at hanya dibaca, bukan filter: riwayat tetap memuat produk terhapus
         return db_connect()->table('order_items oi')
             ->select(
-                'oi.order_id, oi.quantity, oi.price, p.id AS product_id, p.name, v.size,
+                'oi.order_id, oi.quantity, oi.price, p.id AS product_id, p.name, p.is_active, p.deleted_at, v.size,
                  (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = oi.product_id ORDER BY pi.id ASC LIMIT 1) AS image',
                 false
             )

@@ -144,12 +144,17 @@ $activeFound = false;
                 </header>
 
                 <?php foreach ($items as $item): ?>
+                    <?php $isAvailable = (int) $item['is_active'] === 1 && $item['deleted_at'] === null; ?>
                     <article class="mz-order-item">
                         <div class="mz-order-item-image">
                             <img src="<?= esc($imageSrc($item['image'] ?? ''), 'attr') ?>" alt="<?= esc($item['name'] ?? '') ?>">
                         </div>
                         <div class="mz-order-item-info">
-                            <h4><a href="<?= site_url('product/' . (int) $item['product_id']) ?>"><?= esc($item['name'] ?? 'Product') ?></a></h4>
+                            <?php if ($isAvailable): ?>
+                                <h4><a href="<?= site_url('product/' . (int) $item['product_id']) ?>"><?= esc($item['name'] ?? 'Product') ?></a></h4>
+                            <?php else: /* halaman produknya 404 */ ?>
+                                <h4><?= esc($item['name'] ?? 'Product') ?></h4>
+                            <?php endif; ?>
                             <p>
                                 <span><?= $usd($item['price']) ?> USD × <?= (int) $item['quantity'] ?></span>
                                 <?php if (! empty($item['size'])): ?><span class="mz-chip"><?= esc($item['size']) ?></span><?php endif; ?>

@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 berjalan. 4.0a, 4.0b, dan 4.0f selesai. Berikutnya 4.0c: route kartu utama.
+**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Berikutnya tahap 4: halaman dan form Listings seller.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -13,7 +13,7 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 ## Ringkasan
 | Urutan | Tahap | Isi | Uji negatif | Uji positif | Status |
 |---|---|---|---|---|---|
-| 1 | 4.0 | Perbaikan kecil | 5 / 6 | 4 / 7 | Berjalan |
+| 1 | 4.0 | Perbaikan kecil | 6 / 6 | 7 / 7 | Lulus 30 Des 2026 |
 | 2 | 4 | Halaman dan form Listings seller | 0 / 12 | 0 / 8 | Belum |
 | 3 | 5 | Pendaftaran seller | 0 / 8 | 0 / 3 | Belum |
 | 4 | 6 | Menu admin tanpa komisi | 0 / 8 | 0 / 5 | Belum |
@@ -49,9 +49,9 @@ Total uji tahap 4.0 sampai 7D: 97 (58 negatif, 39 positif).
 | M2 | Tinggi | 8 | Belum |
 | M3 | Tinggi | 8 | Belum |
 | M4 | Sedang | 8 | Belum |
-| M5 | Rendah | 4.0 | Belum |
+| M5 | Rendah | 4.0 | Selesai 30 Des 2026 |
 | M6 | Rendah | 4.0 | Selesai 29 Des 2026 |
-| M7 | Rendah | 4.0 | Belum |
+| M7 | Rendah | 4.0 | Selesai 30 Des 2026 |
 | M8 | Sedang | 8, menunggu K1 | Belum |
 | M9 | Sedang | 4, 6 | Belum |
 | M10 | Sedang | 4.0 (pembeli), 4 (seller) | Pembeli selesai 30 Des 2026, seller belum |
@@ -64,7 +64,7 @@ Total uji tahap 4.0 sampai 7D: 97 (58 negatif, 39 positif).
 | M17 | Sedang | 6 | Belum |
 | M18 | Sedang | 7A | Belum |
 | M19 | Rendah | 8 | Belum |
-| M20 | Rendah | 4.0 | Belum |
+| M20 | Rendah | 4.0 | Selesai 30 Des 2026 |
 | M21 | Sedang | 4.0f, 9 | Sementara tertangani lewat database/schema.sql. Migration yang benar dan data awal tetap dikerjakan di tahap 9. |
 | M22 | Rendah | 7D | Belum |
 
@@ -88,33 +88,33 @@ Status: **Berjalan**
   - [x] `app/Filters/CsrfFilter.php`: form dari tab lama dikembalikan ke halaman asalnya dengan pesan
   - [x] `app/Views/profile/index.php`: tampilkan pesan error
   - [x] `app/Views/address/index.php`: tampilkan pesan error
-- [ ] 4.0c Route kartu utama (M5)
-- [ ] 4.0d Link produk di detail pesanan (M7)
-- [ ] 4.0e Folder view login (M20)
+- [x] 4.0c Route kartu utama (M5)
+- [x] 4.0d Link produk di detail pesanan (M7)
+- [x] 4.0e Folder view login (M20)
 - [x] 4.0f Export struktur database (M21), manual, versi pertama di-commit
 - [x] 4.0f lanjutan: simpan ulang `database/schema.sql` sebagai UTF-8, sudah di-commit (`581e6a3`)
 
 ### Perubahan
-- File diubah: `app/Config/Routes.php` (4.0a, 4.0b), `public/assets/js/wishlist.js` (4.0b), `public/assets/js/cart-actions.js` (4.0b), `app/Views/cart/index.php` (4.0b), `app/Views/wishlist/index.php` (4.0b), `app/Views/components/header.php` (4.0b), `app/Config/Filters.php` (4.0b), `app/Views/profile/index.php` (4.0b), `app/Views/address/index.php` (4.0b), `public/assets/css/addresses.css` (4.0b, warna pesan error)
+- File diubah: `app/Config/Routes.php` (4.0a, 4.0b, 4.0c), `public/assets/js/wishlist.js` (4.0b), `public/assets/js/cart-actions.js` (4.0b), `app/Views/cart/index.php` (4.0b), `app/Views/wishlist/index.php` (4.0b), `app/Views/components/header.php` (4.0b), `app/Config/Filters.php` (4.0b), `app/Views/profile/index.php` (4.0b), `app/Views/address/index.php` (4.0b), `public/assets/css/addresses.css` (4.0b, warna pesan error), `app/Controllers/OrderController.php` (4.0d, hanya menambah kolom yang dibaca), `app/Views/order/show.php` (4.0d), `app/Controllers/LoginController.php` (4.0e, `auth/login` jadi `Auth/login`, foldernya tidak diganti nama)
 - File baru: `database/schema.sql` (4.0f), `app/Filters/CsrfFilter.php` (4.0b)
 - Kolom atau tabel baru:
-- Endpoint baru:
+- Endpoint baru: `POST profile/cards/(:num)/default` (4.0c)
 
 ### Hasil uji
 | No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
 |---|---|---|---|---|---|---|
 | 1 | Negatif | POST ke tiap route di 4.0b tanpa token | 403, data tetap | 15 dari 15 route 403, data tetap. Token salah juga 403. Route lama: 0 dari 15 | Salinan | Ya |
 | 2 | Negatif | POST foto lewat alamat `admin/products/...` | 404 | 404, jumlah foto tetap. Alamat `seller/products/...` tetap jalan | Salinan | Ya |
-| 3 | Negatif | Jadikan utama kartu milik user lain | Kartu user lain tidak berubah | | | |
+| 3 | Negatif | Jadikan utama kartu milik user lain | Kartu user lain tidak berubah | Kartu user lain dan kartu sendiri tetap. Pesannya tetap "Default card updated." Tanpa token 403, tamu 401, lewat GET 404 | Salinan | Ya |
 | 4 | Negatif | Wishlist ditolak server (produk nonaktif), lalu aksi lain di halaman yang sama | Aksi kedua berhasil, bukan 403 | Aksi kedua berhasil. Versi lama: 403 | Salinan, route asli | Ya |
 | 5 | Negatif | Aksi dari tab lama setelah tab lain mengirim POST | 403, data tetap, ada pesan untuk memuat ulang | Aksi JavaScript: 403, data tetap, ada pesan muat ulang. Form biasa: data tetap, dikembalikan ke halaman asal dengan pesan | Salinan, route asli | Ya |
 | 6 | Negatif | Dua tombol wishlist diklik hampir bersamaan | Tidak ada yang gagal diam-diam | Dua-duanya tersimpan. Versi lama: hanya 1 dari 2 | Salinan, route asli | Ya |
 | 7 | Positif | Tambah, ubah, dan hapus isi keranjang berturut-turut tanpa memuat ulang halaman | Semua berhasil | Semua berhasil. Tambah dilakukan di detail produk, ubah dan hapus di halaman keranjang | Salinan, route asli | Ya |
 | 8 | Positif | Tambah lalu lepas wishlist, lalu tambah ke keranjang, di halaman yang sama | Semua berhasil | Semua berhasil di katalog | Salinan, route asli | Ya |
 | 9 | Positif | Wishlist, alamat, profil, checkout, dan batal pesanan lewat browser | Semua tetap jalan | Semua jalan, termasuk kartu, hubungkan pembayaran, Buy Now, dan Place order | Salinan, route asli | Ya, klik dobel juga lulus |
-| 10 | Positif | Ganti kartu utama | Kartu utama berpindah | | | |
-| 11 | Positif | Buka pesanan 4 (produk 6 terhapus) | Nama produk tampil, tidak ada link mati | | | |
-| 12 | Positif | Buka halaman login | Tampil | | | |
+| 10 | Positif | Ganti kartu utama | Kartu utama berpindah | Berpindah, bisa dipindah lagi, klik dobel aman. Versi lama: tidak berpindah | Salinan | Ya |
+| 11 | Positif | Buka pesanan 4 (produk 6 terhapus) | Nama produk tampil, tidak ada link mati | Nama tampil sebagai teks. Produk nonaktif juga teks, produk aktif tetap ber-link (200) dan link kembali saat diaktifkan lagi. Versi lama: link 404 | Salinan | Ya |
+| 12 | Positif | Buka halaman login | Tampil | Tampil, dan alur kirim link sampai masuk jalan. Diuji juga di folder yang peka huruf besar-kecil seperti Linux: versi lama error 500, versi baru jalan | Salinan | Ya |
 | 13 | Positif | Impor `database/schema.sql` ke database kosong | 21 tabel, 7 relasi RESTRICT dan 13 CASCADE | Export pertama gagal (UTF-16). Export ulang berhasil: 21 tabel, 7 RESTRICT, 13 CASCADE, struktur sama dengan database asli | Database sementara | Ya |
 
 ### Hasil uji `app/Views/wishlist/index.php` (4.0b bagian 1)
@@ -501,3 +501,6 @@ Status: **Belum**
 | 30 Des 2026 | 4.0b bagian 2: form POST dikunci setelah kiriman pertama lewat `components/header.php`, lulus di Edge (salinan) |
 | 30 Des 2026 | 4.0b bagian 2: `CsrfFilter` mengembalikan form dari tab lama ke halaman asalnya dengan pesan. Halaman profil dan alamat belum menampilkannya |
 | 30 Des 2026 | 4.0b selesai: halaman profil dan alamat menampilkan pesan error, lulus di Edge (salinan) mode development dan production |
+| 30 Des 2026 | 4.0c: route `profile/cards/(:num)/default` ditambahkan dengan filter `csrf`, lulus 8 uji di Edge (salinan) |
+| 30 Des 2026 | 4.0d: nama produk di detail pesanan hanya ber-link kalau produknya aktif dan tidak terhapus, lulus 9 uji di Edge (salinan). Versi lama gagal 3 dari 9 |
+| 30 Des 2026 | 4.0e: nama view login disamakan jadi `Auth/login`, lulus 8 uji di folder peka huruf besar-kecil dan di folder proyek (Edge, salinan database). Belum diuji di server Linux sungguhan. Tahap 4.0 selesai |

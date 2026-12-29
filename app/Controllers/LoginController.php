@@ -17,7 +17,7 @@ class LoginController extends BaseController
             return redirect()->to(site_url(ltrim($redirect, '/')));
         }
 
-        return view('auth/login', [
+        return view('Auth/login', [
             'title'    => 'Sign in - MuazaGo',
             'redirect' => $redirect,
         ]);
