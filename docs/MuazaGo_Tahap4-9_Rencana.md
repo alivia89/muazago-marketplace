@@ -63,6 +63,7 @@ Tingkat: **Tinggi** bisa merusak data atau keamanan, **Sedang** membuat fitur sa
 | M19 | Komentar di checkout menyebut stok berkurang saat seller menyetujui, padahal keputusannya saat Paid | `CheckoutController::place()` | Rendah | 8 |
 | M20 | View login ada di folder `Auth`, tetapi dipanggil sebagai `auth/login`. Jalan di Windows, bisa gagal di server Linux | `LoginController` | Rendah | 4.0 |
 | M21 | File migration pertama, `CreateEcommerceTables`, tidak ada di folder maupun riwayat git. Database tidak bisa dibuat dari nol lewat migration, misalnya di laptop lain. Sementara tertangani lewat database/schema.sql. Migration yang benar dan data awal tetap dikerjakan di tahap 9. | `app/Database/Migrations` | Sedang | 4.0f, 9 |
+| M22 | Halaman toko memuat `assets/js/storefront.js`, tetapi filenya tidak ada (404). Tab Reviews dan tombol Message, Follow, serta Share toko tidak bereaksi. Pilihan Sort by baru berlaku setelah tombol cari ditekan | `app/Views/store/show.php` | Rendah | 7D |
 
 ### Catatan M12: peninjauan ulang keputusan 3B.3D
 Ini bukan temuan baru. Di tahap 3B.3D diputuskan foto terakhir boleh dihapus. Keputusan itu ditinjau ulang karena ada bukti baru: form tambah produk mewajibkan minimal 1 foto, jadi tidak konsisten kalau edit boleh menghapus semuanya. Keputusan barunya ada di K10.
@@ -401,6 +402,8 @@ Migration kolom nomor resi di `orders` (teks, boleh kosong). Seller mengubah Pai
 
 ### Pekerjaan
 Dashboard berisi jumlah produk, pesanan baru dan selesai, Total Sales, Platform Fee, dan Seller Earnings. Shop Profile untuk mengubah nama toko, URL toko, negara, dan deskripsi.
+
+Bereskan juga skrip halaman toko (M22): Sort by, Share, dan tab Reviews. Putuskan dulu apakah tombol Message dan Follow disembunyikan, karena fiturnya belum ada.
 
 ### Uji
 | No | Jenis | Uji | Target |

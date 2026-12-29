@@ -18,10 +18,10 @@ $routes->get('product/(:num)/variants', 'CartController::variants/$1');
 $routes->get('wishlist', 'WishlistController::index');
 $routes->get('cart', 'CartController::index');
 
-$routes->post('cart/update', 'CartController::update');
-$routes->post('cart/remove', 'CartController::remove');
-$routes->post('cart/checkout', 'CartController::checkout');
-$routes->post('cart/buy-now', 'CartController::buyNow');
+$routes->post('cart/update', 'CartController::update', ['filter' => 'csrf']);
+$routes->post('cart/remove', 'CartController::remove', ['filter' => 'csrf']);
+$routes->post('cart/checkout', 'CartController::checkout', ['filter' => 'csrf']);
+$routes->post('cart/buy-now', 'CartController::buyNow', ['filter' => 'csrf']);
 
 // Login magic link
 $routes->get('login', 'LoginController::index');
@@ -34,30 +34,30 @@ $routes->post('logout', 'LoginController::logout');
 
 // Wajib login
 $routes->group('', ['filter' => 'auth'], static function ($routes) {
-    $routes->post('wishlist/toggle', 'WishlistController::toggle');
-    $routes->post('cart/add', 'CartController::add');
+    $routes->post('wishlist/toggle', 'WishlistController::toggle', ['filter' => 'csrf']);
+    $routes->post('cart/add', 'CartController::add', ['filter' => 'csrf']);
     $routes->get('checkout', 'CheckoutController::index');
-    $routes->post('checkout/place', 'CheckoutController::place');
+    $routes->post('checkout/place', 'CheckoutController::place', ['filter' => 'csrf']);
     $routes->get('orders/(:num)/confirmation', 'OrderController::confirmation/$1');
 
     $routes->get('addresses', 'AddressController::index');
-    $routes->post('addresses', 'AddressController::store');
-    $routes->post('addresses/(:num)/default', 'AddressController::setDefault/$1');
-    $routes->post('addresses/(:num)/delete', 'AddressController::delete/$1');
+    $routes->post('addresses', 'AddressController::store', ['filter' => 'csrf']);
+    $routes->post('addresses/(:num)/default', 'AddressController::setDefault/$1', ['filter' => 'csrf']);
+    $routes->post('addresses/(:num)/delete', 'AddressController::delete/$1', ['filter' => 'csrf']);
 
     $routes->get('orders', 'OrderController::index');
     $routes->get('orders/(:num)', 'OrderController::show/$1');
-    $routes->post('orders/(:num)/cancel', 'OrderController::cancel/$1');
+    $routes->post('orders/(:num)/cancel', 'OrderController::cancel/$1', ['filter' => 'csrf']);
 
     $routes->get('profile', 'ProfileController::index');
-    $routes->post('profile', 'ProfileController::update');
+    $routes->post('profile', 'ProfileController::update', ['filter' => 'csrf']);
 
     // Payment Cards
-    $routes->post('profile/cards', 'ProfileController::storeCard');
-    $routes->post('profile/cards/(:num)/delete', 'ProfileController::deleteCard/$1');
+    $routes->post('profile/cards', 'ProfileController::storeCard', ['filter' => 'csrf']);
+    $routes->post('profile/cards/(:num)/delete', 'ProfileController::deleteCard/$1', ['filter' => 'csrf']);
 
     // Linked Payments
-    $routes->post('profile/payments/(:num)/toggle', 'ProfileController::togglePayment/$1');
+    $routes->post('profile/payments/(:num)/toggle', 'ProfileController::togglePayment/$1', ['filter' => 'csrf']);
 
     $routes->get('ready-stock', 'Home::readyStock');
 

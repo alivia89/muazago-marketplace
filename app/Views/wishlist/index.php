@@ -280,11 +280,41 @@ $totalProducts = count($wishlistProducts);
         let activeProductId = 0;
         let activeProductName = '';
 
+        // Token CSRF berganti tiap POST, jadi setiap aksi menunggu aksi sebelumnya selesai.
+        let queue = Promise.resolve();
+        let pending = 0;
+        let needsReload = false;
+        let toastTimer = 0;
+
+        const inTurn = (job) => {
+            pending++;
+            const run = queue.then(job);
+            queue = run.catch(() => {}).then(() => {
+                pending--;
+                window.setTimeout(reloadIfIdle);
+            });
+            return run;
+        };
+
+        // Setelah produk dihapus, halaman dimuat ulang hanya kalau tidak ada aksi, pop-up,
+        // atau pesan yang masih berjalan, supaya aksi lain tidak terputus.
+        const reloadIfIdle = () => {
+            if (!needsReload || pending > 0 || !variantModal.hidden || !successModal.hidden
+                || toast?.classList.contains('is-visible')) return;
+
+            queue = new Promise(() => {}); // halaman berpindah, aksi berikutnya tidak dikirim
+            window.location.reload();
+        };
+
         const showToast = (message) => {
             if (!toast) return;
             toast.textContent = message;
             toast.classList.add('is-visible');
-            window.setTimeout(() => toast.classList.remove('is-visible'), 3200);
+            window.clearTimeout(toastTimer);
+            toastTimer = window.setTimeout(() => {
+                toast.classList.remove('is-visible');
+                reloadIfIdle();
+            }, 3200);
         };
 
         const openModal = (modal) => {
@@ -296,10 +326,11 @@ $totalProducts = count($wishlistProducts);
             modal.hidden = true;
             if (variantModal.hidden && successModal.hidden) {
                 document.body.classList.remove('mz-modal-open');
+                reloadIfIdle();
             }
         };
 
-        const postForm = async (url, values) => {
+        const postForm = (url, values) => inTurn(async () => {
             const body = new URLSearchParams();
 
             Object.entries(values).forEach(([key, value]) => {
@@ -329,12 +360,17 @@ $totalProducts = count($wishlistProducts);
                 return new Promise(() => {});
             }
 
+            // Ditolak filter CSRF, misalnya token sudah berganti di tab lain
+            if (response.status === 403) {
+                throw new Error('This page is out of date. Please reload it and try again.');
+            }
+
             if (!response.ok || !result.success) {
                 throw new Error(result.message || 'Permintaan tidak dapat diproses.');
             }
 
             return result;
-        };
+        });
 
         const getSelectedVariant = () => {
             return variantOptions.querySelector('input[name="wishlist_variant"]:checked');
@@ -359,14 +395,19 @@ $totalProducts = count($wishlistProducts);
         };
 
         // Produk tanpa pilihan ukuran: langsung masuk keranjang
-        const addWithoutVariant = async () => {
+        const addWithoutVariant = async (button) => {
+            const productName = activeProductName;
+            button.disabled = true;
+
             try {
                 const added = await postForm(cartAddUrl, { product_id: activeProductId, quantity: 1 });
                 setCartBadge(added.count);
-                successProductName.textContent = `"${activeProductName}"`;
+                successProductName.textContent = `"${productName}"`;
                 openModal(successModal);
             } catch (error) {
                 showToast(error.message);
+            } finally {
+                button.disabled = false;
             }
         };
 
@@ -382,7 +423,7 @@ $totalProducts = count($wishlistProducts);
             }
 
             if (variants.length === 0) {
-                addWithoutVariant();
+                addWithoutVariant(button);
                 return;
             }
 
@@ -437,12 +478,14 @@ $totalProducts = count($wishlistProducts);
         document.addEventListener('click', async (event) => {
             const addButton = event.target.closest('[data-add-to-cart]');
             if (addButton) {
+                if (addButton.disabled) return;
                 openVariantModal(addButton);
                 return;
             }
 
             const removeButton = event.target.closest('[data-wishlist-remove]');
             if (removeButton) {
+                if (removeButton.disabled) return;
                 const card = removeButton.closest('[data-wishlist-item]');
                 const productId = Number(card?.dataset.productId || 0);
 
@@ -459,8 +502,8 @@ $totalProducts = count($wishlistProducts);
                         throw new Error('Status wishlist berubah. Muat ulang halaman dan coba lagi.');
                     }
 
-                    showToast('Produk dihapus dari wishlist.');
-                    window.location.reload();
+                    card.remove();
+                    needsReload = true;
                 } catch (error) {
                     removeButton.disabled = false;
                     showToast(error.message);
@@ -492,7 +535,7 @@ $totalProducts = count($wishlistProducts);
 
         variantOptions.addEventListener('change', (event) => {
             if (event.target.matches('input[name="wishlist_variant"]')) {
-                confirmAddButton.disabled = false;
+                confirmAddButton.disabled = confirmAddButton.classList.contains('is-loading');
                 updateQuantityLimit();
             }
         });
@@ -515,20 +558,23 @@ $totalProducts = count($wishlistProducts);
                 return;
             }
 
+            const productId = activeProductId;
+            const productName = activeProductName;
+
             confirmAddButton.disabled = true;
             confirmAddButton.classList.add('is-loading');
             variantError.hidden = true;
 
             try {
                 const added = await postForm(cartAddUrl, {
-                    product_id: activeProductId,
+                    product_id: productId,
                     variant_id: selected.value,
                     quantity: quantity
                 });
 
                 closeModal(variantModal);
                 setCartBadge(added.count);
-                successProductName.textContent = `"${activeProductName}"`;
+                successProductName.textContent = `"${productName}"`;
                 openModal(successModal);
             } catch (error) {
                 variantError.textContent = error.message;
@@ -544,6 +590,11 @@ $totalProducts = count($wishlistProducts);
                 if (!variantModal.hidden) closeModal(variantModal);
                 if (!successModal.hidden) closeModal(successModal);
             }
+        });
+
+        // Halaman yang dipulihkan lewat tombol Back memakai token lama
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) window.location.reload();
         });
     })();
     </script>

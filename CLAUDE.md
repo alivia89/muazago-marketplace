@@ -1,23 +1,81 @@
 # MuazaGo — konteks proyek untuk Claude Code
 
 Simpan di root proyek dengan nama `CLAUDE.md`. Claude Code membacanya otomatis tiap sesi.
-Terakhir diperbarui: 29 Desember 2026.
+Terakhir diperbarui: 30 Desember 2026.
 
 ## Proyek
 Marketplace fashion MuazaGo, CodeIgniter 4, PHP, MySQL. Proyek PKL D-III Manajemen Informatika.
 Dev lokal: http://localhost:8080 (`php spark serve`). Repo: github.com/alivia89/muazago-marketplace (publik).
-Komunikasi: bahasa Indonesia informal.
+Komunikasi: bahasa Indonesia informal. Teks di antarmuka: bahasa Inggris. Komentar kode: Indonesia.
+
+## Perintah
+```bash
+composer install
+php spark serve                              # http://localhost:8080
+php spark routes                             # semua route dan filternya
+php spark filter:check POST seller/products  # filter yang benar-benar jalan untuk satu route
+php spark migrate:status
+php vendor/bin/phpunit --no-coverage                                # semua test
+php vendor/bin/phpunit --no-coverage tests/unit/HealthTest.php      # satu file
+php vendor/bin/phpunit --no-coverage --filter testIsDefinedAppPath  # satu test
+```
+- PHP minimal 8.2. Tidak ada npm, bundler, atau linter: JS dan CSS di `public/assets` disajikan apa adanya.
+- `tests/` masih contoh bawaan CI4, belum ada test untuk kode MuazaGo. Per 29 Des 2026 dua test di `ExampleDatabaseTest` error karena ekstensi `sqlite3` tidak aktif, bukan karena kode aplikasi.
+- Pengujian fitur dilakukan lewat browser dan salinan database, hasilnya dicatat di file progress. `docs/MuazaGo_3B3E_test.js` ditempel di Console browser.
+- **Database baru tidak bisa dibuat lewat `php spark migrate` saja**, karena migration pertama (`CreateEcommerceTables`) hilang. Impor `database/schema.sql` (struktur saja, tanpa data). Ekspor ulang setiap ada migration baru dengan `mysqldump --result-file`, jangan `>` di PowerShell karena hasilnya UTF-16 dan ditolak MySQL.
+- Magic link di mode development tampil di halaman login dan dicatat di `writable/logs`, tidak dikirim lewat email.
+
+## Arsitektur
+Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau query builder langsung -> view PHP atau JSON. Auto-route mati, jadi setiap alamat harus didaftarkan di `Routes.php`.
+
+### Hak akses
+- Login memakai kode sendiri (`LoginController`, tabel `login_tokens`). Shield ada di `composer.json` tetapi tidak dipakai. Isi sesi: `user_id`, `username`, `email`, `full_name`, `role`.
+- `auth` hanya mengecek sesi. Yang belum login dialihkan ke login, atau dibalas JSON 401 berisi `loginUrl` kalau AJAX.
+- `seller` dan `admin` membaca ulang role dan status akun dari database, dan selalu membalas JSON. `seller` juga mensyaratkan toko Approved.
+- Grup `seller` dan `admin` bersarang di dalam grup `auth`. `csrf` dipasang per route, tidak global.
+- ID pemilik selalu diambil dari sesi, bukan dari input. Data milik orang lain dibalas 404, kecuali hapus kartu (`ProfileController::deleteCard()`) serta hapus dan jadikan utama alamat (`AddressController`): data orang lain tidak berubah, tetapi tetap redirect dengan pesan sukses. Toko seller diambil lewat `SellerProductModel::approvedStoreId()`.
+
+### Belanja (pembeli)
+- `Home` melayani beranda dan semua halaman katalog lewat `renderListing()`. Promotions, men's, women's, dan streetwear memang selalu kosong karena datanya belum ada di skema.
+- `StorefrontModel` melayani halaman toko dan produk terkait. Kolom profil toko yang belum ada (logo, banner, lokasi) dilewati lewat `firstValue()`.
+- `CartService` dipakai bersama oleh keranjang, Buy Now, checkout, dan header. Buy Now menyimpan `buy_now` di sesi, keranjang menyimpan `checkout_items`. Keduanya saling menghapus dan bertemu di `CheckoutController::loadItems()`.
+- Satu pesanan berisi satu toko (`orders.store_id`). `cart/checkout` menolak item dari lebih dari satu toko.
+- Perubahan status pesanan memakai `UPDATE ... WHERE status = <status lama>` lalu mengecek `affectedRows()`, supaya dua aksi bersamaan tidak saling menimpa. Ikuti pola ini.
+
+### Produk (seller)
+- `SellerProductInput` memvalidasi input (`parse()` untuk tambah, `parseUpdate()` untuk edit) dan melempar `InvalidArgumentException`, yang dibalas 422. Kolom yang tidak dikenal saat edit ditolak.
+- Operasi tulis: transaksi, kunci produk dengan `SELECT ... FOR UPDATE` yang menyertakan `store_id`, lalu commit. File foto yang sudah tersimpan dihapus kalau transaksinya gagal.
+- `is_vintage` diisi otomatis: preloved = 1. Label "Vintage" dan Vintage Archive membaca kolom ini.
+- Foto utama adalah baris `product_images` dengan ID terkecil. `image_url` bisa berupa path relatif ke `public/` atau URL penuh.
+
+### View dan JavaScript
+- Tidak ada layout induk. Tiap view adalah halaman HTML lengkap yang memanggil `components/header` dan komponen lain, serta memuat CSS dan JS-nya sendiri. Ikon memakai Ionicons dari CDN.
+- `cart-actions.js` menangani tombol `data-cart-action` di semua kartu produk, `wishlist.js` menangani `data-wishlist-toggle`. Alamat server dibaca dari `window.MZ`, dicetak di `components/header.php`.
+- Halaman keranjang dan wishlist punya skrip inline sendiri dan tidak memuat dua file itu.
+- `public/src/` tidak dimuat view mana pun.
+- Harga di view katalog sudah berupa teks `$1,234.00`. Data dari pengguna ditampilkan dengan `esc()`, di JavaScript dengan `textContent`.
+
+### Token CSRF
+Token disimpan di sesi dan **berganti setiap POST yang lolos filter `csrf`** (`$regenerate = true`). Aturan untuk JavaScript yang mengirim POST:
+1. Kirim bergiliran lewat antrean. `wishlist.js` dan `cart-actions.js` berbagi `wishlistQueue`, `cart/index.php` dan `wishlist/index.php` masing-masing memakai `inTurn`.
+2. Simpan `csrfHash` dari respons **sebelum** mengecek berhasil atau tidak.
+3. Status 403 menampilkan "This page is out of date. Please reload it and try again."
+
+Keempat file itu sudah mengikuti aturan ini dan lulus uji di Edge (4.0b bagian 1, 29 Des 2026). Filter `csrf` sudah terpasang di 15 route pembeli sejak 30 Des 2026. **Sisa 4.0b bagian 2:** form biasa (profil, alamat, batal pesanan, checkout) belum punya pesan yang jelas saat tokennya lama atau tombolnya diklik dobel.
+
+Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `SellerProductController::reply()` belum mengirimnya, dikerjakan di tahap 4.
 
 ## Dokumen proyek dan urutan prioritasnya
 Kalau ada yang bertentangan, yang di atas menang:
 
 1. **File ini** — keputusan terbaru, paling ringkas
-2. **`docs/Rencana_Pengembangan_MuazaGo_v2.md`** — dokumen induk: ruang lingkup, rancangan menu, struktur data aktual, rencana pengujian, struktur laporan
-3. **`docs/MuazaGo_Alur_Pengembangan.md`** dan file progress tiap tahap — riwayat dan hasil pengujian
-4. **`docs/MuazaGo_Koreksi_Rencana_Final.md`** — jejak koreksi terhadap rencana versi 1
-5. **`docs/Rencana_Final_Pengembangan_MuazaGo_Update.md`** — **rencana versi 1, sebagian sudah TIDAK BERLAKU.** Simpan hanya untuk referensi visual dan rancangan awal. Yang sudah kedaluwarsa: komisi 5% (sekarang 10%), tabel `seller_applications` (tidak ada, menyatu di `stores`), varian warna (dibatalkan), alur status pesanan, dan fitur Draft (database tidak mendukung)
+2. **`docs/MuazaGo_Tahap4-9_Rencana.md`** (rencana dan daftar masalah M1-M22) dan **`docs/MuazaGo_Tahap4-9_Progress.md`** (posisi terakhir dan keputusan K1-K12). **Baca file progress dulu sebelum melanjutkan pekerjaan.**
+3. **`docs/Rencana_Pengembangan_MuazaGo_v2.md`** — dokumen induk: ruang lingkup, rancangan menu, struktur data aktual, rencana pengujian, struktur laporan
+4. **`docs/MuazaGo_Alur_Pengembangan.md`** dan file progress tahap 3B — riwayat dan hasil pengujian
+5. **`docs/MuazaGo_Koreksi_Rencana_Final.md`** — jejak koreksi terhadap rencana versi 1
+6. **`docs/Rencana_Final_Pengembangan_MuazaGo_Update.md`** — **rencana versi 1, sebagian sudah TIDAK BERLAKU.** Simpan hanya untuk referensi visual dan rancangan awal. Yang sudah kedaluwarsa: komisi 5% (sekarang 10%), tabel `seller_applications` (tidak ada, menyatu di `stores`), varian warna (dibatalkan), alur status pesanan, dan fitur Draft (digantikan `is_active`)
 
-Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.3D lulus. Isinya sudah tercakup di dokumen induk v2.
+Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.3D lulus. Isinya sudah tercakup di dokumen induk v2. Dokumen Alur masih menulis foto terakhir boleh dihapus, dan itu tidak berlaku lagi sejak K10 (29 Des 2026).
 
 ## Cara kerja yang diinginkan
 - Kerjakan satu tahap kecil, uji sampai lulus, baru lanjut tahap berikutnya.
@@ -38,9 +96,11 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.3D | Kelola foto produk | Lulus 28 Des 2026 |
 | 3B.3E | Nonaktifkan dan hapus produk (soft delete) | Lulus 29 Des 2026 (catatan soal `cartdeleted` ada di file progress) |
 | 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
+| 4.0 | Perbaikan kecil (token CSRF, route, schema) | Berjalan, rinciannya di file progress tahap 4-9 |
+| 4 sampai 9 | Halaman seller, pendaftaran, admin, pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
-Semua endpoint seller dilindungi filter `auth`, `seller`, `csrf`, dicek dengan `php spark filter:check`.
+Semua endpoint `seller/products` dilindungi filter `auth` dan `seller`, yang POST juga `csrf`. `POST seller/application` baru dilindungi `auth`.
 
 ## Aturan produk
 
@@ -51,7 +111,11 @@ Semua endpoint seller dilindungi filter `auth`, `seller`, `csrf`, dicek dengan `
 | ready_stock | single | `products.stock` |
 | ready_stock | variant | jumlah `product_variants.quantity`, `products.stock` NULL |
 
-Preloved dengan varian ditolak. Stok negatif ditolak. **Tidak ada varian warna**, hanya ukuran. Produk tanpa ukuran memakai varian "One Size".
+Preloved dengan varian ditolak. Stok negatif ditolak. **Tidak ada varian warna**, hanya ukuran.
+
+Produk tanpa pilihan ukuran:
+- Biasanya disimpan sebagai `single`. Stoknya di `products.stock`, tanpa baris di `product_variants`, dan kiriman `variants` ditolak.
+- "One Size" hanya untuk produk ready stock bertipe `variant` yang ukurannya memang cuma satu. Ukuran ini harus dikirim seller, tidak dibuat otomatis, dan tersimpan sebagai `ONE SIZE` karena `SellerProductInput` mengubah nama ukuran jadi huruf besar.
 
 ### Edit produk (3B.3C)
 Boleh diubah: nama, deskripsi, kategori, harga, stok, jumlah per ukuran, tambah ukuran baru.
@@ -59,6 +123,7 @@ Tidak boleh: kondisi, tipe, toko, nama ukuran lama, foto, hapus ukuran. Ukuran h
 
 ### Foto
 Maksimal 5 per produk, JPEG atau PNG, maks 2 MiB dan 3000 x 3000 piksel.
+Minimal 1 foto per produk (K10, 29 Des 2026). Saat edit belum diterapkan: `deleteImage()` masih mengizinkan foto terakhir dihapus, dikerjakan di tahap 4.
 
 ## Bahaya di skema database
 
@@ -93,7 +158,8 @@ Aturan yang wajib diikuti kode baru:
 ### 3. `cart_items` dan `wishlists` aman
 Keduanya CASCADE ke produk, dan itu memang benar. Tidak perlu diubah. Tapi dengan soft delete, CASCADE tidak jalan, jadi barisnya akan nyangkut. Sudah ditangani di 3B.3E: ditandai di keranjang dan ditolak di checkout.
 
-## Skema yang sudah diperiksa (28 Des 2026)
+## Skema database
+Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel inti dan hal yang gampang terlewat.
 
 `stores`: `id`, `user_id` (UNIQUE), `store_name`, `store_username` (UNIQUE), `created_at`, `updated_at`, `approval_status` (default Pending), `show_sold_items`, `approved_by`, `approved_at`, `rejection_reason`.
 - Tidak ada tabel `seller_applications`. Data pengajuan menyatu di `stores`.
@@ -105,22 +171,33 @@ Keduanya CASCADE ke produk, dan itu memang benar. Tidak perlu diubah. Tapi denga
 
 `order_items`: `id`, `order_id`, `product_id`, `variant_id`, `quantity`, `price`, `created_at`.
 - Tidak ada kolom komisi. `commission_rate`, `commission_amount`, `seller_earnings` belum ada.
-- Tidak ada kolom seller. Komisi per seller harus lewat join `order_items -> products -> stores`.
+- Tidak ada kolom seller. Pakai `orders.store_id`, karena satu pesanan selalu berisi satu toko.
 - Tidak ada snapshot nama produk.
 
 `categories`: `id`, `name` (tidak UNIQUE), `created_at`, `updated_at`. Tidak ada kolom status aktif.
 
-Belum diperiksa: `orders`, `carts`, `product_images`, `product_variants`, `users`.
+`orders`: `id`, `buyer_id`, `store_id`, `shipping_address` (teks salinan alamat), `total_amount` (harga item saja), `shipping_cost` (NULL sampai diisi seller), `status` (varchar, default Pending Approval), timestamps.
+- Belum ada kolom nomor resi dan alasan penolakan.
+
+`product_variants`: `id`, `product_id`, `size`, `quantity`, timestamps. Ukuran tidak UNIQUE di database, duplikat hanya dicegah `SellerProductInput`.
+
+`product_images`: `id`, `product_id`, `image_url`, `created_at`. Tidak ada kolom urutan atau foto utama.
+
+`carts`: `id`, `buyer_id`, timestamps. `buyer_id` tidak UNIQUE, `CartService` memakai baris dengan ID terkecil.
+
+`users`: `id`, `username` (UNIQUE), `email` (UNIQUE), `password`, `role` (enum admin, seller, buyer), `account_status` (default active), timestamps, `full_name`.
+- `password` wajib diisi. Akun dari magic link diisi hash acak yang tidak dipakai login.
 
 ## Keputusan desain
 
-- Login pembeli: magic link tanpa password. Admin: email dan password.
+- Login pembeli: magic link tanpa password. Admin: email dan password, magic link ditolak untuk admin (K4). Belum dibuat: sekarang admin masih bisa masuk lewat magic link.
+- Produk terbit langsung tanpa persetujuan admin per produk. Yang dicek status tokonya (K12).
 - **Komisi 10%** per item, bisa diubah admin, snapshot per order item, hanya pesanan Completed, dasar harga item saja tanpa ongkir.
 - Alur pesanan: Pending Approval -> (seller setujui + isi ongkir) -> Awaiting Payment -> Paid -> Shipped (seller isi nomor resi) -> Completed (buyer konfirmasi).
 - Pengiriman ditangani ekspedisi luar (JNE dan sejenisnya). Sistem **tidak** terhubung API ekspedisi, hanya menyimpan nomor resi sebagai teks. Status Delivered sebaiknya dihilangkan karena tidak bisa diisi otomatis.
 - Ongkir diisi manual seller per pesanan. Tabel tarif per wilayah tidak dibuat.
 - Stok berkurang sekali saat status Paid, dalam satu transaksi bersama perubahan status.
-- Pelamar ditolak boleh mendaftar ulang, satu Pending dalam satu waktu. Catatan: mendaftar ulang menimpa baris yang sama, jadi riwayat penolakan lama hilang.
+- Pelamar ditolak boleh mendaftar ulang, satu Pending dalam satu waktu. Catatan: mendaftar ulang menimpa baris `stores` yang sama, tetapi alasan penolakan lama tetap tercatat di `approval_logs`.
 - Seller lama Autentic Fashion dihitung Approved.
 - Kolom nomor resi di pesanan sifatnya opsional.
 - Menu admin 6 item, menu seller 4 item.
@@ -138,11 +215,12 @@ Produk 1 milik toko lain, dipakai menguji akses yang harus ditolak.
 Login uji harus lewat `localhost:8080`, **bukan** `127.0.0.1:8080`, karena cookie sesinya berbeda.
 
 ## Belum dikerjakan
-- Model publik, `CartService` (masih memakai fallback 99), dan pembayaran belum disesuaikan dengan aturan stok.
+Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Rencana.md`. Yang paling sering berpengaruh:
+- Stok produk `single` belum dibaca di sisi pembeli: `CartService` memakai batas 99, dan `total_stock` di `ProductModel` serta `StorefrontModel` hanya menjumlah varian. `pay()` belum mengurangi stok.
+- Katalog dan keranjang belum mengecek status toko.
 - Hak seller sebagai pembeli belum diputuskan. Saat ini seller bisa membeli produknya sendiri.
-- Route `orders/(:num)/pay` dan `profile/cards/(:num)/default` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan.
-- `Routes.php`: dua route foto seller tersalin ke grup `admin`, sebaiknya dihapus.
+- Route `orders/(:num)/pay` dan `profile/cards/(:num)/default` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok selesai di tahap 8.
+- `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
 - Link produk di detail pesanan 404 kalau produknya nonaktif atau terhapus.
-- CSRF belum aktif untuk keranjang, checkout, profil, dan persetujuan admin.
-- Antarmuka seller belum dibuat sama sekali. Semua tahap sejauh ini backend.
-- Tahap pendaftaran seller dan menu admin belum dimulai.
+- CSRF belum aktif untuk pendaftaran seller (tahap 5) dan persetujuan admin (tahap 6).
+- Halaman seller dan admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
