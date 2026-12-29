@@ -47,6 +47,10 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
         <?= view('components/seller-topbar', ['title' => 'Listings']) ?>
 
         <main class="mz-seller-content">
+            <?php if (session('success')): ?>
+                <div class="mz-flash" role="status"><ion-icon name="checkmark-circle-outline"></ion-icon> <?= esc(session('success')) ?></div>
+            <?php endif; ?>
+
             <div class="mz-listing-tools">
                 <nav class="mz-orders-filters" aria-label="Filter listings by status">
                     <?php foreach ($tabs as $key => $label): ?>
@@ -59,6 +63,8 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
                     <input type="search" name="q" value="<?= esc($q, 'attr') ?>" maxlength="150" placeholder="Search by product name" aria-label="Search by product name">
                     <button type="submit" aria-label="Search"><ion-icon name="search-outline"></ion-icon></button>
                 </form>
+
+                <a href="<?= site_url('seller/listings/new') ?>" class="mz-btn"><ion-icon name="add-outline"></ion-icon> Add a listing</a>
             </div>
 
             <?php if ($products === []): ?>
@@ -72,6 +78,7 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
                     <?php else: ?>
                         <h3>No listings yet</h3>
                         <p>Products you add to your shop will show up here.</p>
+                        <a href="<?= site_url('seller/listings/new') ?>" class="mz-btn">Create your first listing</a>
                     <?php endif; ?>
                 </div>
 

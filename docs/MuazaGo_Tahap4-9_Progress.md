@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 berjalan, 4.1 dan 4.2 selesai. Berikutnya 4.3: form tambah.
+**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 berjalan, 4.1, 4.2, dan 4.3 selesai. Berikutnya 4.4: form edit.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -14,7 +14,7 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 | Urutan | Tahap | Isi | Uji negatif | Uji positif | Status |
 |---|---|---|---|---|---|
 | 1 | 4.0 | Perbaikan kecil | 6 / 6 | 7 / 7 | Lulus 30 Des 2026 |
-| 2 | 4 | Halaman dan form Listings seller | 3 / 12 | 1 / 8 | Berjalan |
+| 2 | 4 | Halaman dan form Listings seller | 8 / 12 | 2 / 8 | Berjalan |
 | 3 | 5 | Pendaftaran seller | 0 / 8 | 0 / 3 | Belum |
 | 4 | 6 | Menu admin tanpa komisi | 0 / 8 | 0 / 5 | Belum |
 | 5 | 7A | Seller menyetujui pesanan | 0 / 5 | 0 / 3 | Belum |
@@ -54,7 +54,7 @@ Total uji tahap 4.0 sampai 7D: 97 (58 negatif, 39 positif).
 | M7 | Rendah | 4.0 | Selesai 30 Des 2026 |
 | M8 | Sedang | 8, menunggu K1 | Belum |
 | M9 | Sedang | 4, 6 | Sisi seller selesai 30 Des 2026, admin (6) belum |
-| M10 | Sedang | 4.0 (pembeli), 4 (seller) | Pembeli selesai 30 Des 2026, seller belum |
+| M10 | Sedang | 4.0 (pembeli), 4 (seller) | Pembeli selesai 30 Des 2026. Seller: semua balasan `SellerProductController` mengirim token baru dan form tambah menyimpannya (4.3), kelola foto (4.5) belum |
 | M11 | Rendah | 4 | Selesai 30 Des 2026 |
 | M12 | Rendah | 4 | Belum |
 | M13 | Sedang | 5 | Belum |
@@ -187,17 +187,17 @@ Status: **Berjalan**
 ### Langkah
 - [x] 4.1 Kerangka halaman dan penolakan akses (M9)
 - [x] 4.2 Daftar produk (M11)
-- [ ] 4.3 Form tambah
+- [x] 4.3 Form tambah
 - [ ] 4.4 Form edit
 - [ ] 4.5 Kelola foto (M10 sisi seller, M12)
 - [ ] 4.6 Aktif/nonaktif dan hapus
 - [ ] 4.7 Uji menyeluruh
 
 ### Perubahan
-- File diubah: `app/Config/Routes.php`, `app/Filters/SellerFilter.php`, `app/Views/components/header.php` (4.1), `app/Models/SellerProductModel.php` (4.2, kolom `category_name` dan `main_image`, pencarian nama)
-- File baru: `app/Controllers/Seller/SellerListingController.php`, `app/Views/components/seller-sidebar.php`, `app/Views/components/seller-topbar.php`, `app/Views/components/account-menu.php`, `app/Views/components/page-scripts.php`, `app/Views/seller/listings/index.php`, `app/Views/seller/denied.php`, `public/assets/css/seller.css` (4.1)
+- File diubah: `app/Config/Routes.php`, `app/Filters/SellerFilter.php`, `app/Views/components/header.php` (4.1), `app/Models/SellerProductModel.php` (4.2, kolom `category_name` dan `main_image`, pencarian nama), `app/Controllers/Seller/SellerProductController.php` (4.3, `csrfHash` di semua balasan POST dan pesan sukses), `app/Views/seller/listings/index.php` (4.3, tombol Add a listing)
+- File baru: `app/Controllers/Seller/SellerListingController.php`, `app/Views/components/seller-sidebar.php`, `app/Views/components/seller-topbar.php`, `app/Views/components/account-menu.php`, `app/Views/components/page-scripts.php`, `app/Views/seller/listings/index.php`, `app/Views/seller/denied.php`, `public/assets/css/seller.css` (4.1), `app/Views/seller/listings/form.php`, `public/assets/js/seller-listings.js` (4.3)
 - Kolom atau tabel baru:
-- Endpoint baru: `GET seller/listings` (4.1, halaman)
+- Endpoint baru: `GET seller/listings` (4.1, halaman), `GET seller/listings/new` (4.3, halaman)
 
 ### Hasil uji
 | No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
@@ -207,15 +207,15 @@ Status: **Berjalan**
 | 3 | Negatif | Seller dengan toko Pending atau Rejected | Ditolak, statusnya dijelaskan | Halaman 403 berisi statusnya, Rejected juga menampilkan alasannya | Salinan | Ya |
 | 4 | Negatif | Buka edit produk 1 (toko lain) | 404 | | | |
 | 5 | Negatif | Buka edit produk 6 (terhapus) | 404 | | | |
-| 6 | Negatif | Simpan tanpa nama, harga 0, atau stok negatif | Pesan tampil, tidak ada produk baru | | | |
-| 7 | Negatif | Tambah tanpa foto, 6 foto, file bukan gambar, atau lebih dari 2 MiB | Ditolak, tidak ada file tersisa | | | |
-| 8 | Negatif | Ukuran sama dua kali | Ditolak | | | |
-| 9 | Negatif | Nama produk berisi `<script>` | Tampil sebagai teks, tidak dijalankan | | | |
-| 10 | Negatif | Klik simpan dua kali cepat | Hanya satu produk | | | |
+| 6 | Negatif | Simpan tanpa nama, harga 0, atau stok negatif | Pesan tampil, tidak ada produk baru | Pesan tampil di isian yang salah, tidak ada produk baru. Dikirim langsung ke server: 422 | Salinan | Ya |
+| 7 | Negatif | Tambah tanpa foto, 6 foto, file bukan gambar, atau lebih dari 2 MiB | Ditolak, tidak ada file tersisa | Ditolak di browser dengan alasannya, dan 422 di server. File tersisa 0 | Salinan | Ya |
+| 8 | Negatif | Ukuran sama dua kali | Ditolak | Ditolak di browser dan server (422), `m` dan `M` dianggap sama | Salinan | Ya |
+| 9 | Negatif | Nama produk berisi `<script>` | Tampil sebagai teks, tidak dijalankan | Tampil sebagai teks di daftar, detail produk, dan katalog | Salinan | Ya |
+| 10 | Negatif | Klik simpan dua kali cepat | Hanya satu produk | Satu produk, di jeda 0, 40, dan 150 ms, ditambah Enter | Salinan | Ya |
 | 11 | Negatif | Hapus foto terakhir | 422, foto tetap 1 | | | |
 | 12 | Negatif | Batalkan konfirmasi hapus | Produk tetap ada | | | |
 | 13 | Positif | Daftar produk | Produk 7 dan 8 tampil, stok 8 dan 3, produk 6 tidak ada | Sesuai target. Kategori, harga, foto utama, status, pencarian, dan filter juga benar. Produk toko lain tidak tampil | Salinan | Ya |
-| 14 | Positif | Tambah produk `single` dan `variant` | Tersimpan, tampil di daftar dan katalog | | | |
+| 14 | Positif | Tambah produk `single` dan `variant` | Tersimpan, tampil di daftar dan katalog | Tersimpan dan tampil. Preloved juga masuk Vintage Archive. Foto pertama jadi foto utama | Salinan | Ya |
 | 15 | Positif | Edit nama, harga, kategori, dan stok | Berubah di database dan katalog | | | |
 | 16 | Positif | Tambah ukuran baru | Bertambah, ID ukuran lama tetap | | | |
 | 17 | Positif | Tambah lalu hapus foto tanpa memuat ulang halaman | Keduanya berhasil (bukti M10 sisi seller beres) | | | |
@@ -507,3 +507,4 @@ Status: **Belum**
 | 30 Des 2026 | 4.1: halaman `seller/listings` (kerangka), sidebar seller, dan halaman penolakan. Filter `seller:page` untuk halaman, `seller` tetap JSON. Lulus 15 uji di Edge (salinan). Component yang ada dipakai ulang, yang baru hanya `seller-sidebar`. Tombol Save draft dilewati, disetujui |
 | 30 Des 2026 | 4.1 revisi: halaman seller dipisah dari header dan footer marketplace. Back to MuazaGo di sidebar (tetap login), Sign Out di menu akun. Menu akun, skrip dropdown, dan kunci form dipindah dari `header.php` ke component bersama. Lulus 29 uji di Edge (salinan), termasuk uji ulang 4.1, 12 halaman pembeli, dan klik dobel form |
 | 30 Des 2026 | 4.2: daftar produk seller dengan pencarian nama dan filter Active/Inactive, lulus 13 uji di Edge (salinan), uji halaman 4.1 tetap lulus. Isi JSON `seller/products` yang lama tidak berubah, hanya bertambah dua kolom. Belum ada pembagian halaman |
+| 30 Des 2026 | 4.3: form tambah produk (`seller/listings/new`) lulus 18 uji di Edge (salinan database dan folder foto terpisah), uji daftar produk 4.2 tetap lulus. Kalau ditolak server, isian dan foto tidak hilang |

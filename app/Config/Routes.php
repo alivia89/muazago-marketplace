@@ -76,6 +76,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     // Seller - Halaman (penolakan tampil sebagai halaman, bukan JSON)
     $routes->group('seller', ['filter' => 'seller:page'], static function ($routes) {
         $routes->get('listings', 'Seller\SellerListingController::index');
+        $routes->get('listings/new', 'Seller\SellerListingController::create');
     });
 
     // Seller - Product Management

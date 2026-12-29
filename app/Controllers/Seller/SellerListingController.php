@@ -19,12 +19,6 @@ class SellerListingController extends BaseController
         $status = $this->request->getGet('status');
         $status = is_string($status) && isset(self::STATUSES[$status]) ? $status : '';
 
-        // Filter seller sudah memastikan toko ini ada dan Approved
-        $store = db_connect()->table('stores')
-            ->select('store_name, store_username')
-            ->where('user_id', $userId)
-            ->get()->getRowArray();
-
         $model = new SellerProductModel();
         $products = $model->listForStore($model->approvedStoreId($userId), $q);
 
@@ -40,12 +34,31 @@ class SellerListingController extends BaseController
 
         return view('seller/listings/index', [
             'title'    => 'Listings',
-            'store'    => $store,
+            'store'    => $this->store($userId),
             'products' => $products,
             'counts'   => $counts,
             'tabs'     => ['' => 'All'] + self::STATUSES,
             'q'        => $q,
             'status'   => $status,
         ]);
+    }
+
+    /** Form tambah. Dikirim seller-listings.js ke POST seller/products. */
+    public function create()
+    {
+        return view('seller/listings/form', [
+            'title'      => 'New listing',
+            'store'      => $this->store((int) session()->get('user_id')),
+            'categories' => db_connect()->table('categories')->select('id, name')->orderBy('name')->get()->getResultArray(),
+        ]);
+    }
+
+    /** Filter seller sudah memastikan toko ini ada dan Approved. */
+    private function store(int $userId): array
+    {
+        return db_connect()->table('stores')
+            ->select('store_name, store_username')
+            ->where('user_id', $userId)
+            ->get()->getRowArray();
     }
 }

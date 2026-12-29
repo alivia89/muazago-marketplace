@@ -52,7 +52,8 @@
 
 /* DAFTAR PRODUK (tab status memakai .mz-orders-filters, label memakai .mz-status) */
 .mz-listing-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-.mz-listing-tools .mz-orders-filters { margin-bottom: 0; }
+.mz-listing-tools .mz-orders-filters { margin-bottom: 0; margin-right: auto; }
+.mz-seller-content > .mz-flash { margin: 0 0 18px; }
 .mz-listing-search { position: relative; width: 280px; max-width: 100%; }
 .mz-listing-search input[type="search"] {
     width: 100%; height: 38px; padding: 0 42px 0 14px;
@@ -75,9 +76,67 @@
 .mz-listing-table small.mz-listing-warn { color: #b54708; font-weight: 600; }
 .mz-status.is-active { background: #edf6f0; color: #116b42; }
 
+/* FORM PRODUK (isian memakai .mz-field, pilihan memakai .mz-default-box) */
+.mz-listing-form { max-width: 860px; display: flex; flex-direction: column; gap: 20px; }
+.mz-listing-form [hidden] { display: none; }
+.mz-listing-form .mz-flash { margin-top: 0; }
+.mz-listing-form fieldset { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+.mz-listing-form .mz-field textarea {
+    width: 100%; padding: 12px 13px; border: 1px solid #d5d8dc; border-radius: 8px;
+    color: var(--mz-black); font-family: inherit; font-size: 12px; line-height: 1.6; resize: vertical;
+}
+.mz-listing-form .mz-field textarea:focus { border-color: var(--mz-green); outline: none; box-shadow: 0 0 0 2px rgba(22, 134, 83, .1); }
+.mz-field-short { max-width: 260px; }
+
+.mz-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mz-choice legend { margin-bottom: 7px; color: #222; font-size: 11px; font-weight: 600; }
+.mz-choice legend b { color: #d92d20; }
+.mz-choice .mz-default-box { margin-top: 0; }
+.mz-choice .mz-default-box input { flex-shrink: 0; }
+.mz-choice .mz-default-box:has(input:checked) { border-color: var(--mz-brand-green); background: var(--mz-brand-soft); }
+.mz-choice .is-disabled { opacity: .55; cursor: not-allowed; }
+.mz-choice .mz-field-error { grid-column: 1 / -1; color: var(--mz-danger); font-size: 10px; font-weight: 600; }
+
+.mz-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
+.mz-photo-item, .mz-photo-add { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; }
+.mz-photo-item { border: 1px solid var(--mz-border); background: #f5f6f4; }
+.mz-photo-item img { width: 100%; height: 100%; object-fit: cover; }
+.mz-photo-item button {
+    position: absolute; top: 6px; right: 6px; width: 28px; height: 28px;
+    display: grid; place-items: center; border-radius: 50%; background: rgba(17, 17, 17, .75); color: #fff; font-size: 17px; line-height: 1;
+}
+.mz-photo-item span { position: absolute; bottom: 6px; left: 6px; padding: 2px 8px; border-radius: 4px; background: #fff; color: #222; font-size: 10px; font-weight: 600; }
+.mz-photo-add {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border: 1px dashed #b9c0c7; background: #f8faf9; color: #475467; font-size: 12px; text-align: center; cursor: pointer;
+}
+.mz-photo-add:hover, .mz-photo-add:focus-within { border-color: var(--mz-brand-green); color: var(--mz-brand-green); }
+.mz-photo-add:focus-within { box-shadow: 0 0 0 2px rgba(22, 134, 83, .2); }
+.mz-photo-add ion-icon { font-size: 26px; }
+.mz-photo-add small { color: var(--mz-grey); font-size: 11px; }
+.mz-photo-add input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.mz-size-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 12px; max-width: 520px; }
+.mz-size-row input { margin-top: 7px; font-weight: 400; }
+.mz-size-row .mz-link-btn { min-height: 42px; }
+#mzAddSize { margin-top: 14px; }
+.mz-listing-form button.mz-btn, .mz-listing-form button.mz-link-btn { font-size: 12px; font-weight: 600; }
+
+.mz-listing-bar {
+    position: sticky; bottom: 0; z-index: 30;
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 0; border-top: 1px solid var(--mz-border); background: #fff;
+}
+.mz-listing-bar p { flex: 1; color: var(--mz-grey); font-size: 11px; }
+.mz-listing-bar .mz-btn:disabled { opacity: .6; cursor: progress; }
+
 @media (max-width: 700px) {
     /* tiap produk jadi satu kartu, nama kolom diambil dari data-label */
     .mz-listing-search { width: 100%; }
+    .mz-choice { grid-template-columns: 1fr; }
+    .mz-photo-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+    .mz-listing-bar p { display: none; }
+    .mz-listing-bar .mz-btn { flex: 1; }
     .mz-listing-table, .mz-listing-table tbody { display: block; border: 0; }
     .mz-listing-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .mz-listing-table tr { display: block; margin-bottom: 12px; padding: 14px; border: 1px solid var(--mz-border); border-radius: 12px; }

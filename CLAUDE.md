@@ -67,7 +67,7 @@ Token disimpan di sesi dan **berganti setiap POST yang lolos filter `csrf`** (`$
 
 Keempat file itu sudah mengikuti aturan ini dan lulus uji di Edge (4.0b bagian 1, 29 Des 2026). Filter `csrf` sudah terpasang di semua route POST pembeli sejak 30 Des 2026 (kecuali `login` dan `logout`). Route POST baru wajib memakainya. Form POST biasa dikunci setelah kiriman pertama oleh skrip di `components/page-scripts.php`, berlaku untuk seluruh halaman. Alias `csrf` memakai `App\Filters\CsrfFilter`: form biasa dengan token lama dikembalikan ke halaman asalnya (Referer) dengan flash `error`, sedangkan AJAX dan fetch tetap 403. Halaman yang punya form POST harus menampilkan `session('error')`. Tahap 4.0b selesai 30 Des 2026.
 
-Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `SellerProductController::reply()` belum mengirimnya, dikerjakan di tahap 4.
+Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `SellerProductController::reply()` juga mengirimnya sejak 4.3. Halaman seller membaca token dari `<meta name="csrf-token">`, contohnya `seller-listings.js`.
 
 ## Dokumen proyek dan urutan prioritasnya
 Kalau ada yang bertentangan, yang di atas menang:
@@ -101,7 +101,7 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.3E | Nonaktifkan dan hapus produk (soft delete) | Lulus 29 Des 2026 (catatan soal `cartdeleted` ada di file progress) |
 | 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
-| 4 | Halaman dan form Listings seller | Berjalan, 4.1 dan 4.2 selesai 30 Des 2026 |
+| 4 | Halaman dan form Listings seller | Berjalan, 4.1 sampai 4.3 selesai 30 Des 2026 |
 | 5 sampai 9 | Pendaftaran, admin, pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
@@ -227,4 +227,4 @@ Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Ren
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok selesai di tahap 8.
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
 - CSRF belum aktif untuk pendaftaran seller (tahap 5) dan persetujuan admin (tahap 6).
-- Halaman seller baru daftar Listings (4.2), form tambah dan edit belum ada. Halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
+- Halaman seller baru daftar Listings (4.2) dan form tambah (4.3). Edit, kelola foto, aktif/nonaktif, dan hapus belum punya halaman. Halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.

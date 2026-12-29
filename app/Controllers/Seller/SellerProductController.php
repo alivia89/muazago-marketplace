@@ -132,6 +132,8 @@ class SellerProductController extends BaseController
             return $this->reply(500, 'Could not save product. Check server logs.');
         }
 
+        session()->setFlashdata('success', 'Your listing is now live.'); // tampil di halaman Listings
+
         return $this->reply(201, 'Product created.', ['product_id' => $id, 'store_id' => $storeId]);
     }
 
@@ -378,6 +380,7 @@ class SellerProductController extends BaseController
     {
         return $this->response->setStatusCode($status)->setJSON([
             'success' => $status === 200 || $status === 201, 'message' => $message, 'data' => $data,
+            'csrfHash' => csrf_hash(), // token berganti setiap POST, termasuk saat ditolak
         ]);
     }
 
