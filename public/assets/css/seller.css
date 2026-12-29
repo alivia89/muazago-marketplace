@@ -72,6 +72,8 @@
 .mz-listing-product > div { min-width: 0; }
 .mz-listing-product a, .mz-listing-product strong { color: var(--mz-black); font-size: 12px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .mz-listing-product a:hover { color: var(--mz-brand-green); }
+.mz-listing-edit { color: var(--mz-brand-green); font-weight: 600; text-decoration: none; }
+.mz-listing-edit:hover { text-decoration: underline; }
 .mz-listing-table small { display: block; margin-top: 3px; color: var(--mz-grey); font-size: 11px; }
 .mz-listing-table small.mz-listing-warn { color: #b54708; font-weight: 600; }
 .mz-status.is-active { background: #edf6f0; color: #116b42; }
@@ -94,7 +96,8 @@
 .mz-choice .mz-default-box { margin-top: 0; }
 .mz-choice .mz-default-box input { flex-shrink: 0; }
 .mz-choice .mz-default-box:has(input:checked) { border-color: var(--mz-brand-green); background: var(--mz-brand-soft); }
-.mz-choice .is-disabled { opacity: .55; cursor: not-allowed; }
+.mz-choice .is-disabled, .mz-choice:disabled .mz-default-box { opacity: .55; cursor: not-allowed; }
+.mz-size-row input[readonly] { background: #f5f6f4; color: var(--mz-grey); }
 .mz-choice .mz-field-error { grid-column: 1 / -1; color: var(--mz-danger); font-size: 10px; font-weight: 600; }
 
 .mz-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }

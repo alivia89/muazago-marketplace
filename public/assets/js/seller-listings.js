@@ -1,4 +1,4 @@
-// Form tambah produk seller. Pemeriksaan di sini hanya supaya pesannya cepat, server tetap yang menentukan.
+// Form tambah dan edit produk seller. Pemeriksaan di sini hanya supaya pesannya cepat, server tetap yang menentukan.
 (function () {
     const form = document.getElementById('mzListingForm');
     if (!form) return;
@@ -8,10 +8,14 @@
     const MAX_SIDE = 3000;
     const OUT_OF_DATE = 'This page is out of date. Please reload it and try again.';
 
+    // Saat edit: kondisi, tipe, dan nama ukuran lama terkunci, dan foto tidak ikut dikirim
+    const editing = form.hasAttribute('data-editing');
+
     const byId = (id) => document.getElementById(id);
     const message = byId('mzFormMessage');
     const publish = byId('mzPublish');
-    const photoInput = byId('photos');
+    const publishLabel = publish.textContent;
+    const photoInput = byId('photos'); // null saat edit
     const sizeRows = byId('mzSizeRows');
     const csrfToken = document.querySelector('meta[name="csrf-token"]');
     const csrfHeader = document.querySelector('meta[name="csrf-header"]').content;
@@ -86,7 +90,7 @@
         byId('mzPhotoAdd').hidden = photos.length >= MAX_PHOTOS;
     }
 
-    photoInput.addEventListener('change', async function () {
+    if (photoInput) photoInput.addEventListener('change', async function () {
         const files = Array.from(photoInput.files);
         const problems = [];
         photoInput.value = ''; // supaya file yang sama bisa dipilih lagi
@@ -169,19 +173,22 @@
             if (text !== '') bad.push(fields[0]);
         };
         const value = (id) => byId(id).value.trim();
-        const conditions = Array.from(form.querySelectorAll('[name="product_condition"]'));
         const type = picked('product_type');
 
-        check('photos', photos.length === 0 ? 'Add at least 1 photo.' : '', [photoInput]);
-        check('product_condition', picked('product_condition') === '' ? 'Choose a condition.' : '', conditions);
+        if (!editing) {
+            const conditions = Array.from(form.querySelectorAll('[name="product_condition"]'));
+            check('photos', photos.length === 0 ? 'Add at least 1 photo.' : '', [photoInput]);
+            check('product_condition', picked('product_condition') === '' ? 'Choose a condition.' : '', conditions);
+            photos.forEach((photo) => data.append('images[]', photo.file, photo.file.name));
+            data.append('product_condition', picked('product_condition'));
+            data.append('product_type', type);
+        }
+
         check('category_id', value('category_id') === '' ? 'Choose a category.' : '', [byId('category_id')]);
         check('name', value('name') === '' ? 'Enter a title.' : '', [byId('name')]);
         check('price', !/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(value('price')) || Number(value('price')) <= 0
             ? 'Enter a price above 0, for example 15.50.' : '', [byId('price')]);
 
-        photos.forEach((photo) => data.append('images[]', photo.file, photo.file.name));
-        data.append('product_condition', picked('product_condition'));
-        data.append('product_type', type);
         ['category_id', 'name', 'description', 'price'].forEach((id) => data.append(id, value(id)));
 
         if (type === 'single') {
@@ -194,8 +201,11 @@
             Array.from(sizeRows.children).forEach(function (row, index) {
                 const size = row.querySelector('[data-size]');
                 const quantity = row.querySelector('[data-quantity]');
+                const variantId = row.dataset.variantId; // hanya ada di ukuran lama
                 const key = size.value.trim().toUpperCase();
-                const sizeText = key === '' ? 'Enter a name for every size.' : (seen.has(key) ? 'Each size can only be listed once.' : '');
+                let sizeText = '';
+                if (!variantId && key === '') sizeText = 'Enter a name for every size.';
+                else if (!variantId && seen.has(key)) sizeText = 'Each size can only be listed once.';
                 const quantityText = wholeNumber(quantity.value.trim()) ? '' : 'Quantity must be a whole number, 0 or more.';
                 seen.add(key);
                 [[size, sizeText], [quantity, quantityText]].forEach(function ([field, text]) {
@@ -203,7 +213,8 @@
                     field.setAttribute('aria-invalid', text !== '' ? 'true' : 'false');
                     if (text !== '') { problems.add(text); wrong.push(field); }
                 });
-                data.append('variants[' + index + '][size]', size.value.trim());
+                if (variantId) data.append('variants[' + index + '][id]', variantId);
+                else data.append('variants[' + index + '][size]', size.value.trim());
                 data.append('variants[' + index + '][quantity]', quantity.value.trim());
             });
             setError('sizes', Array.from(problems).join(' '));
@@ -221,7 +232,7 @@
     function setSending(on) {
         sending = on;
         publish.disabled = on;
-        publish.textContent = on ? 'Publishing...' : 'Publish';
+        publish.textContent = on ? publish.dataset.busy : publishLabel;
     }
 
     form.addEventListener('submit', async function (e) {
@@ -249,12 +260,12 @@
             // Simpan token baru sebelum mengecek hasil, karena token tetap berganti walaupun ditolak
             if (result.csrfHash) csrfToken.content = result.csrfHash;
 
-            if (response.status === 201 && result.success) {
+            if (response.ok && result.success) {
                 window.location.href = form.dataset.doneUrl; // tombol tetap terkunci sampai pindah halaman
                 return;
             }
 
-            if (response.status === 401) throw new Error('You have been signed out. Please sign in again to publish this listing.');
+            if (response.status === 401) throw new Error('You have been signed out. Please sign in again to save this listing.');
             // 403 dari filter CSRF tidak punya "success", 403 dari filter seller punya pesan sendiri
             if (response.status === 403 && result.success !== false) throw new Error(OUT_OF_DATE);
             throw new Error(result.message || 'Your listing could not be saved. Please try again.');

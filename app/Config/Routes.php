@@ -77,6 +77,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->group('seller', ['filter' => 'seller:page'], static function ($routes) {
         $routes->get('listings', 'Seller\SellerListingController::index');
         $routes->get('listings/new', 'Seller\SellerListingController::create');
+        $routes->get('listings/(:num)/edit', 'Seller\SellerListingController::edit/$1');
     });
 
     // Seller - Product Management

@@ -1,3 +1,10 @@
+<?php
+/* Form tambah dan edit produk. $product null = tambah, berisi = edit (kondisi, tipe, dan nama ukuran lama terkunci). */
+$editing = $product !== null;
+$condition = $product['product_condition'] ?? '';
+$type = $product['product_type'] ?? 'single';
+$imageSrc = static fn (string $path): string => preg_match('#^https?://#i', $path) ? $path : base_url(ltrim($path, '/'));
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -32,7 +39,9 @@
 
         <main class="mz-seller-content">
             <form class="mz-listing-form" id="mzListingForm" method="post" enctype="multipart/form-data" novalidate
-                action="<?= site_url('seller/products') ?>"
+                action="<?= site_url('seller/products' . ($editing ? '/' . $product['id'] : '')) ?>"
+                <?php if ($editing): /* off: browser tidak mengisi ulang nilai lama saat halaman dibuka lewat Back */ ?>data-editing autocomplete="off"<?php endif; ?>
+
                 data-done-url="<?= site_url('seller/listings') ?>">
 
                 <div class="mz-flash is-error" id="mzFormMessage" role="alert" tabindex="-1" hidden></div>
@@ -43,10 +52,20 @@
                         <span class="mz-section-icon"><ion-icon name="images-outline"></ion-icon></span>
                         <div>
                             <h3>Photos</h3>
-                            <p>Add 1 to 5 photos. The first one is your main photo.</p>
+                            <p><?= $editing ? 'Photos cannot be changed here yet.' : 'Add 1 to 5 photos.' ?> The first one is your main photo.</p>
                         </div>
                     </div>
 
+                    <?php if ($editing): ?>
+                    <div class="mz-photo-grid">
+                        <?php foreach ($product['images'] as $index => $image): ?>
+                            <div class="mz-photo-item">
+                                <img src="<?= esc($imageSrc($image['image_url']), 'attr') ?>" alt="Photo <?= $index + 1 ?>">
+                                <?php if ($index === 0): ?><span>Main</span><?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php else: ?>
                     <div class="mz-photo-grid" id="mzPhotoGrid">
                         <label class="mz-photo-add" id="mzPhotoAdd">
                             <ion-icon name="image-outline"></ion-icon>
@@ -59,6 +78,7 @@
                         <small id="photosHint">JPEG or PNG, up to 2 MB and 3000 x 3000 pixels each.</small>
                         <small class="mz-field-error" id="photosError" hidden></small>
                     </div>
+                    <?php endif; ?>
                 </section>
 
                 <!-- ITEM DETAILS -->
@@ -71,14 +91,14 @@
                         </div>
                     </div>
 
-                    <fieldset class="mz-choice">
+                    <fieldset class="mz-choice"<?= $editing ? ' disabled' : '' ?>>
                         <legend>Condition <b>*</b></legend>
                         <label class="mz-default-box">
-                            <input type="radio" name="product_condition" value="preloved" aria-describedby="product_conditionError">
+                            <input type="radio" name="product_condition" value="preloved"<?= $condition === 'preloved' ? ' checked' : '' ?> aria-describedby="product_conditionError">
                             <span><strong>Preloved</strong><small>Used before. Shown with the Vintage label.</small></span>
                         </label>
                         <label class="mz-default-box">
-                            <input type="radio" name="product_condition" value="ready_stock" aria-describedby="product_conditionError">
+                            <input type="radio" name="product_condition" value="ready_stock"<?= $condition === 'ready_stock' ? ' checked' : '' ?> aria-describedby="product_conditionError">
                             <span><strong>Ready stock</strong><small>New and ready to ship.</small></span>
                         </label>
                         <small class="mz-field-error" id="product_conditionError" hidden></small>
@@ -89,7 +109,7 @@
                         <select id="category_id" name="category_id" aria-describedby="category_idError">
                             <option value="">Choose a category</option>
                             <?php foreach ($categories as $category): ?>
-                                <option value="<?= (int) $category['id'] ?>"><?= esc($category['name']) ?></option>
+                                <option value="<?= (int) $category['id'] ?>"<?= $editing && (int) $category['id'] === (int) $product['category_id'] ? ' selected' : '' ?>><?= esc($category['name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                         <small class="mz-field-error" id="category_idError" hidden></small>
@@ -97,14 +117,15 @@
 
                     <div class="mz-field">
                         <label for="name">Title <b>*</b></label>
-                        <input type="text" id="name" name="name" maxlength="150" autocomplete="off" aria-describedby="nameHint nameError">
+                        <input type="text" id="name" name="name" value="<?= esc($product['name'] ?? '', 'attr') ?>" maxlength="150" autocomplete="off" aria-describedby="nameHint nameError">
                         <small id="nameHint">Up to 150 characters. Use words buyers would search for.</small>
                         <small class="mz-field-error" id="nameError" hidden></small>
                     </div>
 
                     <div class="mz-field">
                         <label for="description">Description <em>(optional)</em></label>
-                        <textarea id="description" name="description" rows="6" aria-describedby="descriptionHint"></textarea>
+                        <textarea id="description" name="description" rows="6" aria-describedby="descriptionHint">
+<?= esc($product['description'] ?? '') ?></textarea>
                         <small id="descriptionHint">Material, measurements, and any flaws buyers should know about.</small>
                     </div>
                 </section>
@@ -121,30 +142,38 @@
 
                     <div class="mz-field mz-field-short">
                         <label for="price">Price in USD <b>*</b></label>
-                        <input type="text" id="price" name="price" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="priceError">
+                        <input type="text" id="price" name="price" value="<?= esc($product['price'] ?? '', 'attr') ?>" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-describedby="priceError">
                         <small class="mz-field-error" id="priceError" hidden></small>
                     </div>
 
-                    <fieldset class="mz-choice">
+                    <fieldset class="mz-choice"<?= $editing ? ' disabled' : '' ?>>
                         <legend>Stock type <b>*</b></legend>
                         <label class="mz-default-box">
-                            <input type="radio" name="product_type" value="single" checked>
+                            <input type="radio" name="product_type" value="single"<?= $type === 'single' ? ' checked' : '' ?>>
                             <span><strong>Single</strong><small>One stock number, no sizes to choose.</small></span>
                         </label>
                         <label class="mz-default-box">
-                            <input type="radio" name="product_type" value="variant" aria-describedby="variantHint">
+                            <input type="radio" name="product_type" value="variant"<?= $type === 'variant' ? ' checked' : '' ?> aria-describedby="variantHint">
                             <span><strong>With sizes</strong><small id="variantHint">Stock per size. Ready stock only.</small></span>
                         </label>
                     </fieldset>
 
                     <div class="mz-field mz-field-short" id="mzStockField">
                         <label for="stock">Stock <b>*</b></label>
-                        <input type="text" id="stock" name="stock" inputmode="numeric" autocomplete="off" aria-describedby="stockError">
+                        <input type="text" id="stock" name="stock" value="<?= esc($product['stock'] ?? '', 'attr') ?>" inputmode="numeric" autocomplete="off" aria-describedby="stockError">
                         <small class="mz-field-error" id="stockError" hidden></small>
                     </div>
 
                     <div id="mzSizeField" hidden>
-                        <div id="mzSizeRows"></div>
+                        <?php if ($editing): ?><div class="mz-field"><small id="sizeLockedHint">Published sizes cannot be renamed or removed. Set the quantity to 0 when a size is sold out.</small></div><?php endif; ?>
+                        <div id="mzSizeRows">
+                            <?php foreach ($product['variants'] ?? [] as $variant): ?>
+                                <div class="mz-size-row" data-variant-id="<?= (int) $variant['id'] ?>">
+                                    <div class="mz-field"><label>Size <input type="text" data-size value="<?= esc($variant['size'], 'attr') ?>" readonly aria-describedby="sizeLockedHint"></label></div>
+                                    <div class="mz-field"><label>Quantity <input type="text" data-quantity value="<?= esc($variant['quantity'], 'attr') ?>" inputmode="numeric"></label></div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
                         <button type="button" class="mz-link-btn" id="mzAddSize">+ Add size</button>
                         <div class="mz-field"><small class="mz-field-error" id="sizesError" hidden></small></div>
                     </div>
@@ -159,9 +188,15 @@
                 </template>
 
                 <div class="mz-listing-bar">
-                    <p>Your listing goes live as soon as you publish it.</p>
+                    <?php if (! $editing): ?>
+                        <p>Your listing goes live as soon as you publish it.</p>
+                    <?php elseif ($product['is_active'] === 1): ?>
+                        <p>Buyers see your changes as soon as you save them.</p>
+                    <?php else: ?>
+                        <p>This listing is inactive, so buyers cannot see it.</p>
+                    <?php endif; ?>
                     <a href="<?= site_url('seller/listings') ?>" class="mz-btn mz-btn-outline">Cancel</a>
-                    <button type="submit" class="mz-btn" id="mzPublish">Publish</button>
+                    <button type="submit" class="mz-btn" id="mzPublish" data-busy="<?= $editing ? 'Saving...' : 'Publishing...' ?>"><?= $editing ? 'Save changes' : 'Publish' ?></button>
                 </div>
             </form>
         </main>

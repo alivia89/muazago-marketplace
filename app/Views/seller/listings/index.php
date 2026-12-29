@@ -92,6 +92,7 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
                             <th scope="col">Price</th>
                             <th scope="col">Stock</th>
                             <th scope="col">Status</th>
+                            <th scope="col">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -115,6 +116,7 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
                                     <?php if ($product['availability'] !== 'Available'): ?><small class="mz-listing-warn"><?= esc($product['availability']) ?></small><?php endif; ?>
                                 </td>
                                 <td data-label="Status"><span class="mz-status is-<?= strtolower($product['status']) ?>"><?= $product['status'] ?></span></td>
+                                <td data-label="Action"><a class="mz-listing-edit" href="<?= site_url('seller/listings/' . $product['id'] . '/edit') ?>" aria-label="Edit <?= esc($product['name'], 'attr') ?>">Edit</a></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

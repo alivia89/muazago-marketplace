@@ -200,6 +200,8 @@ class SellerProductController extends BaseController
             return $this->reply(500, 'Could not update product. Check server logs.');
         }
 
+        session()->setFlashdata('success', 'Your changes have been saved.'); // tampil di halaman Listings
+
         return $this->reply(200, 'Product updated.', ['product_id' => $id]);
     }
 

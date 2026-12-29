@@ -4,6 +4,7 @@ namespace App\Controllers\Seller;
 
 use App\Controllers\BaseController;
 use App\Models\SellerProductModel;
+use CodeIgniter\Exceptions\PageNotFoundException;
 
 /** Halaman Listings seller. Data dan perubahan produk tetap lewat SellerProductController (JSON). */
 class SellerListingController extends BaseController
@@ -46,10 +47,31 @@ class SellerListingController extends BaseController
     /** Form tambah. Dikirim seller-listings.js ke POST seller/products. */
     public function create()
     {
+        return $this->form('New listing', null);
+    }
+
+    /** Form edit. Dikirim seller-listings.js ke POST seller/products/{id}. */
+    public function edit(int $id)
+    {
+        $model = new SellerProductModel();
+        $product = $model->detailForStore($model->approvedStoreId((int) session()->get('user_id')), $id);
+
+        // Produk toko lain dan produk terhapus sama-sama dianggap tidak ada
+        if ($product === null) {
+            throw PageNotFoundException::forPageNotFound();
+        }
+
+        return $this->form('Edit listing', $product);
+    }
+
+    /** $product null berarti form tambah. */
+    private function form(string $title, ?array $product): string
+    {
         return view('seller/listings/form', [
-            'title'      => 'New listing',
+            'title'      => $title,
             'store'      => $this->store((int) session()->get('user_id')),
             'categories' => db_connect()->table('categories')->select('id, name')->orderBy('name')->get()->getResultArray(),
+            'product'    => $product,
         ]);
     }
 
