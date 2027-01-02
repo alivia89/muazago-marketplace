@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Berikutnya tahap 5: pendaftaran seller, K2 (isi form) harus diputuskan dulu.
+**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Tahap 5 berjalan: 5.1 sampai 5.3 selesai 2 Jan 2027. Berikutnya 5.4.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -15,7 +15,7 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 |---|---|---|---|---|---|
 | 1 | 4.0 | Perbaikan kecil | 6 / 6 | 7 / 7 | Lulus 30 Des 2026 |
 | 2 | 4 | Halaman dan form Listings seller | 12 / 12 | 8 / 8 | Lulus 2 Jan 2027 |
-| 3 | 5 | Pendaftaran seller | 0 / 8 | 0 / 3 | Belum |
+| 3 | 5 | Pendaftaran seller | 7 / 8 | 3 / 3 | Berjalan |
 | 4 | 6 | Menu admin tanpa komisi | 0 / 8 | 0 / 5 | Belum |
 | 5 | 7A | Seller menyetujui pesanan | 0 / 5 | 0 / 3 | Belum |
 | 6 | 8 | Stok dan pembayaran | 0 / 9 | 0 / 5 | Belum |
@@ -30,7 +30,7 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 | No | Pertanyaan | Dibutuhkan sebelum tahap | Keputusan | Tanggal |
 |---|---|---|---|---|
 | K1 | Boleh seller membeli? | 8 | Belum | |
-| K2 | Isi form pendaftaran | 5 | Belum | |
+| K2 | Isi form pendaftaran | 5 | Disetujui: nama toko, URL toko, negara, dan deskripsi. Alamat dan telepon tidak dibuat | 2 Jan 2027 |
 | K3 | Status Delivered | 7B | Belum | |
 | K4 | Login admin | 6 | Disetujui: email dan password, magic link ditolak untuk admin | 29 Des 2026 |
 | K5 | Cara menonaktifkan seller | 6 | Belum | |
@@ -47,7 +47,7 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 ## Masalah
 | No | Tingkat | Diperbaiki di | Status |
 |---|---|---|---|
-| M1 | Tinggi | 4.0, 5, 6 | Sisi pembeli terpasang 30 Des 2026. Pendaftaran seller (5) dan admin (6) belum |
+| M1 | Tinggi | 4.0, 5, 6 | Sisi pembeli terpasang 30 Des 2026. Pendaftaran seller (5) selesai 2 Jan 2027, admin (6) belum |
 | M2 | Tinggi | 8 | Belum |
 | M3 | Tinggi | 8 | Belum |
 | M4 | Sedang | 8 | Belum |
@@ -59,7 +59,7 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 | M10 | Sedang | 4.0 (pembeli), 4 (seller) | Selesai 1 Jan 2027. Pembeli 30 Des 2026, seller lewat 4.3 sampai 4.5 |
 | M11 | Rendah | 4 | Selesai 30 Des 2026 |
 | M12 | Rendah | 4 | Selesai 1 Jan 2027 |
-| M13 | Sedang | 5 | Belum |
+| M13 | Sedang | 5 | Selesai 2 Jan 2027. Role user 7 di `ecommerce_db` sudah dikembalikan ke buyer |
 | M14 | Tinggi | 6 | Belum. Tetap di tahap 6, tidak ditarik lebih awal |
 | M15 | Tinggi | 6 | Belum |
 | M16 | Sedang | 6 | Belum |
@@ -326,38 +326,105 @@ Setelah perbaikan S5, uji 13 sampai 20 diulang dan lulus. Uji 1 sampai 12 tidak 
 ---
 
 ## Tahap 5: Pendaftaran seller
-Status: **Belum**
+Status: **Berjalan**
 
 ### Langkah
-- [ ] 5.1 Migration kolom toko
-- [ ] 5.2 Validasi dan role (M13)
-- [ ] 5.3 CSRF pengajuan (M1)
+- [x] 5.1 Migration kolom toko, dijalankan di `ecommerce_db` 2 Jan 2027
+- [x] 5.2 Validasi dan role (M13), termasuk mengembalikan akun yang ditolak ke role buyer
+- [x] 5.3 CSRF pengajuan (M1)
 - [ ] 5.4 Halaman form dan status
 - [ ] 5.5 Tombol Sell Now
 
 ### Perubahan
-- File diubah:
-- File baru:
-- Kolom atau tabel baru:
+- File diubah: `app/Controllers/SellerApplicationController.php`, `app/Controllers/Admin/SellerApprovalController.php` (5.2), `app/Config/Routes.php` dan lagi `SellerApplicationController.php` (5.3, filter `csrf` dan `csrfHash` di semua balasan POST)
+- File baru: `app/Database/Migrations/2027-01-02-080000_AddStoreProfileFields.php` (5.1)
+- File diekspor ulang: `database/schema.sql` (5.1)
+- Kolom atau tabel baru: `stores.country` (varchar 80, boleh NULL) dan `stores.description` (text, boleh NULL) (5.1)
 - Endpoint baru:
 
 ### Hasil uji
 | No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
 |---|---|---|---|---|---|---|
 | 1 | Negatif | Buka form tanpa login | Diarahkan ke login | | | |
-| 2 | Negatif | Data kosong atau URL toko tidak valid | 422, tidak ada toko baru | | | |
-| 3 | Negatif | URL toko sudah dipakai | 409 | | | |
-| 4 | Negatif | Mendaftar saat Pending atau Approved | 409 | | | |
-| 5 | Negatif | Akun admin mendaftar | 403 | | | |
-| 6 | Negatif | Kirim `approval_status=Approved` | Diabaikan, tetap Pending | | | |
-| 7 | Negatif | Kirim tanpa token | 403 | | | |
-| 8 | Negatif | Buka Listings saat masih Pending | Ditolak | | | |
-| 9 | Positif | Pembeli mendaftar | Tersimpan Pending, role masih buyer | | | |
-| 10 | Positif | Seller yang ditolak mendaftar ulang | Pending lagi, alasan lama masih ada di `approval_logs` | | | |
-| 11 | Positif | Migration lalu rollback | Data toko lama tetap | | | |
+| 2 | Negatif | Data kosong atau URL toko tidak valid | 422, tidak ada toko baru | 26 isian salah 422, data tetap | Salinan | Ya |
+| 3 | Negatif | URL toko sudah dipakai | 409 | 409, huruf besar juga dianggap sama | Salinan | Ya |
+| 4 | Negatif | Mendaftar saat Pending atau Approved | 409 | 409 di keduanya | Salinan | Ya |
+| 5 | Negatif | Akun admin mendaftar | 403 | 403 | Salinan | Ya |
+| 6 | Negatif | Kirim `approval_status=Approved` | Diabaikan, tetap Pending | Diabaikan, tetap Pending. `role`, `user_id`, dan `approved_by` juga diabaikan | Salinan | Ya |
+| 7 | Negatif | Kirim tanpa token | 403 | 403, data tetap. Token salah, bekas pakai, dan milik akun lain juga 403 | Salinan | Ya |
+| 8 | Negatif | Buka Listings saat masih Pending | Ditolak | Halaman 403 "under review" | Salinan | Ya |
+| 9 | Positif | Pembeli mendaftar | Tersimpan Pending, role masih buyer | Sesuai | Salinan | Ya |
+| 10 | Positif | Seller yang ditolak mendaftar ulang | Pending lagi, alasan lama masih ada di `approval_logs` | Sesuai | Salinan | Ya |
+| 11 | Positif | Migration lalu rollback | Data toko lama tetap | Data 3 toko dan semua tabel lain sama persis, struktur kembali seperti semula | Salinan | Ya |
+
+### Hasil uji migration kolom toko (5.1)
+Edge headless, 2 Jan 2027, dua salinan database: satu tanpa migration sebagai pembanding, satu dengan migration.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| D1 | Negatif | Migration terhenti di tengah (`country` sudah ada, `description` belum), lalu dijalankan lagi | Selesai tanpa error | Sesuai | Ya |
+| D2 | Negatif | Migration dijalankan dua kali | Tidak ada perubahan | Sesuai | Ya |
+| D3 | Negatif | Rollback saat satu kolom sudah tidak ada | Selesai tanpa error, struktur dan data seperti semula | Sesuai | Ya |
+| D4 | Negatif | `country` 81 huruf langsung ke database | Ditolak | Ditolak di mode strict. Di mode non-strict, seperti koneksi aplikasi (`strictOn` false), **terpotong jadi 80 tanpa error** | Ya, dengan catatan untuk 5.2 |
+| D5 | Negatif | Buka Listings sebagai tamu, pembeli, toko Rejected, dan toko Pending | Ke login, lalu 403 berupa halaman. Rejected menampilkan alasannya | Sesuai, 4 dari 4 | Ya |
+| D6 | Negatif | Toko yang tidak ada, edit produk 1 dan 6 | 404 | Sesuai | Ya |
+| D7 | Negatif | Negara dan deskripsi berisi skrip | Tampil sebagai teks | Sesuai, termasuk di meta description | Ya |
+| D8 | Negatif | Negara dan deskripsi kosong atau hanya spasi | Tidak tampil | Sesuai | Ya |
+| D9 | Negatif | Deskripsi berisi kata atau link panjang tanpa spasi, layar 320, 375, dan 768 | Halaman tidak melebar | **Melebar.** Teks biasa 1000 huruf aman di 375 dan 768 | **Tidak**, diperbaiki di 5.4 |
+| D10 | Positif | Migration, rollback (kolom terisi), lalu migration lagi | Data lama tetap, struktur sama | Sesuai. Relasi tetap 7 RESTRICT dan 13 CASCADE | Ya |
+| D11 | Positif | HTML dan JSON dari 38 alamat dibandingkan, dengan dan tanpa migration (toko, katalog, detail produk, keranjang, wishlist, checkout, pesanan, Listings, penolakan, admin) | Sama | 38 dari 38 sama | Ya |
+| D12 | Positif | Halaman toko setelah kolom diisi | Negara dan deskripsi tampil, toko lain tidak berubah | Sesuai, tanpa mengubah view | Ya |
+| D13 | Positif | Listings toko 2, dan edit setelah kolom diisi | Produk 7, 8, dan 9 tampil, edit terbuka | Sesuai | Ya |
+| D14 | Positif | `POST seller/application` yang lama: daftar baru dan daftar ulang | Tetap jalan, kolom baru NULL | 201 dan 200. Data kosong tetap 422 | Ya |
+
+Tidak ada error JavaScript. Satu-satunya file yang tidak ditemukan adalah `storefront.js` (M22).
+
+### Hasil uji validasi dan role (5.2)
+2 Jan 2027, salinan database. Endpoint diuji lewat HTTP, halaman lewat Edge headless. 31 uji lulus. Uji 1 (buka form) menunggu 5.4.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| R1 | Negatif | 26 isian salah: kosong, kepanjangan, format URL, negara di luar daftar, deskripsi 501 huruf, array, JSON rusak, UTF-8 rusak | 422, data tetap | Sesuai, 26 dari 26 | Ya |
+| R2 | Negatif | Mendaftar sebagai tamu, admin, dan toko Approved | 401, 403, 409 | Sesuai | Ya |
+| R3 | Negatif | Approve oleh pembeli dan seller, tolak tanpa alasan, putuskan toko yang sudah Approved | 403, 403, 422, 409, role tetap | Sesuai | Ya |
+| R4 | Negatif | Dua kiriman bersamaan: akun sama, URL sama, daftar ulang | Satu diterima, satu 409 | Sesuai, 30 dari 30 | Ya |
+| R5 | Negatif | Kiriman daftar ulang terlambat, toko sudah disetujui admin | 409, toko tetap Approved | Sesuai | Ya |
+| R6 | Negatif | Tolak pengajuan yang pemiliknya sudah jadi admin | Role tetap admin | Sesuai | Ya |
+| R7 | Positif | Ditolak admin | Role buyer, alasan tetap tampil di halaman penolakan | Sesuai | Ya |
+| R8 | Positif | Daftar ulang, lalu disetujui | Role seller, Listings terbuka tanpa login ulang | Sesuai | Ya |
+| R9 | Positif | Akun 7 (Rejected, masih seller) daftar ulang lalu ditolak | Role jadi buyer | Sesuai | Ya |
+| R10 | Positif | Nama 100 huruf, deskripsi 500 emoji, baris baru | Tersimpan utuh | Sesuai | Ya |
+| R11 | Positif | Dikirim sebagai form biasa | 201 | 201. Versi lama: error 500 | Ya |
+| R12 | Positif | Profil, form tambah, halaman toko, dan Listings seller lama | Tetap jalan | Sesuai, tanpa error JavaScript | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
+### Hasil uji CSRF pengajuan (5.3)
+2 Jan 2027, salinan database, HTTP dan Edge headless. 12 uji lulus.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| U1 | Negatif | Tanpa token, token salah, token akun lain, token kosong, token array | 403, data tetap | Sesuai, 6 dari 6 | Ya |
+| U2 | Negatif | Token yang sudah dipakai | 403 | Sesuai | Ya |
+| U3 | Negatif | Tamu, lewat AJAX dan form biasa | 401 JSON dengan `csrfHash`, atau ke login | Sesuai | Ya |
+| U4 | Negatif | Form dari tab lama | Data tetap, kembali ke halaman asal dengan pesan | Sesuai, diulang lalu tersimpan | Ya |
+| U5 | Negatif | Akun admin dengan token benar | 403 dari controller, dengan `csrfHash` | Sesuai | Ya |
+| U6 | Positif | Ditolak 422, 409, 422, lalu berhasil, tanpa memuat ulang halaman | Semua diproses, bukan 403 | Sesuai, juga lewat `fetch` di Edge | Ya |
+| U7 | Positif | Form biasa dengan token | Tersimpan | Sesuai | Ya |
+| U8 | Positif | Cek status pengajuan (GET), Listings, dan form tambah | Tetap jalan | Sesuai | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
 
 ### Catatan
-Belum ada.
+- **Untuk 5.4:** halaman form harus menampilkan `session('error')` dan menyimpan `csrfHash` dari setiap balasan. Kalau dikirim sebagai form biasa, yang tampil setelahnya adalah teks JSON, jadi form sebaiknya dikirim lewat JavaScript.
+- **Isi form (2 Jan 2027):** negara wajib dengan daftar yang sama seperti form alamat, deskripsi opsional maksimal 500 huruf.
+- **Untuk 5.5:** menu Shop Manager membaca role dari sesi, jadi setelah disetujui menunya baru muncul kalau login ulang. Listings sendiri langsung bisa dibuka lewat alamatnya.
+- **Untuk 6.3:** `reject()` admin masih memakai `getJSON()` tanpa cek jenis isi, jadi kiriman form biasa akan error 500 seperti `apply()` versi lama. Detail pengajuan admin juga belum memuat negara dan deskripsi.
+- **Keputusan 2 Jan 2027:** akun yang pengajuannya ditolak dikembalikan ke role buyer dan tetap boleh mendaftar ulang. Role baru jadi seller setelah disetujui admin. Dikerjakan di 5.2. User 7 (toko 3, Rejected) sudah diubah ke buyer di `ecommerce_db` 2 Jan 2027, backup sebelumnya `ecommerce_db_sebelum_role_user7_20270102_145348.sql`.
+- **Untuk 5.4:** tambahkan `overflow-wrap` di `.mz-store-description` (`storefront.css`) karena D9. Baris baru di deskripsi sekarang tampil sebagai spasi. Di 320 piksel halaman toko sudah melebar 10 piksel dari sebelumnya, walaupun deskripsinya kosong.
+- **Migration dijalankan di `ecommerce_db` 2 Jan 2027** (batch 9). Data 3 toko lama tetap, relasi tetap 7 RESTRICT dan 13 CASCADE. `database/schema.sql` diekspor ulang dan lolos uji impor: 21 tabel, struktur sama.
+- Rollback menghapus isi `country` dan `description`. Jalankan rollback sekali saja, karena yang berikutnya membatalkan `ProtectOrderHistoryForeignKeys` dan mengembalikan CASCADE.
+- Backup tepat sebelum migration: `C:\laragon\backup_muazago\ecommerce_db_sebelum_migrate_5_1_20270102_144143.sql`.
 
 ---
 
@@ -614,3 +681,7 @@ Status: **Belum**
 | 2 Jan 2027 | 4.7: uji 1 sampai 20 dijalankan ulang di Edge (salinan), 31 uji lulus. Satu masalah ditemukan dan diperbaiki: isian tertutup bar simpan saat pindah dengan Tab di ponsel. Tahap 4 selesai |
 | 2 Jan 2027 | K8, K13 (aliran uang), dan K14 (USD saja) disetujui. Hanya dicatat, belum ada kode |
 | 2 Jan 2027 | Rencana diubah: tabel dan kolom tarif komisi dipindah dari 7C ke tahap 8 (langkah 8.6), route `pay` jadi 8.7, uji tahap 8 bertambah 2. Belum ada kode |
+| 2 Jan 2027 | K2 dan role akun yang ditolak diputuskan. 5.1: migration `AddStoreProfileFields` dibuat dan diuji di salinan (14 uji, 13 lulus). Yang gagal soal tampilan deskripsi panjang, diperbaiki di 5.4. Belum dijalankan di `ecommerce_db` |
+| 2 Jan 2027 | 5.1 selesai: migration dijalankan di `ecommerce_db` setelah disetujui, `database/schema.sql` diekspor ulang dan lolos uji impor |
+| 2 Jan 2027 | 5.2: negara dan deskripsi divalidasi, role jadi seller saat disetujui dan kembali ke buyer saat ditolak. Error 500 untuk form biasa dan kiriman bersamaan dibereskan. Lulus 31 uji di salinan |
+| 2 Jan 2027 | Role user 7 di `ecommerce_db` diubah ke buyer setelah disetujui. 5.3: filter `csrf` dipasang di `POST seller/application`, lulus 12 uji di salinan |

@@ -218,6 +218,15 @@ class SellerApprovalController extends BaseController
                 ->where('id', $storeId)
                 ->update($storeUpdate);
 
+            // Role mengikuti keputusan. Akun admin tidak pernah ikut berubah.
+            $db->table('users')
+                ->where('id', (int) $store['user_id'])
+                ->whereIn('role', ['buyer', 'seller'])
+                ->update([
+                    'role' => $newStatus === 'Approved' ? 'seller' : 'buyer',
+                    'updated_at' => $now,
+                ]);
+
             /*
              * Record decision history.
              */

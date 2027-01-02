@@ -70,7 +70,8 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 
     $routes->post(
         'seller/application',
-        'SellerApplicationController::apply'
+        'SellerApplicationController::apply',
+        ['filter' => 'csrf']
     );
 
     // Seller - Halaman (penolakan tampil sebagai halaman, bukan JSON)

@@ -2,10 +2,13 @@
 
 namespace App\Controllers;
 
+use App\Models\AddressModel;
 use Throwable;
 
 class SellerApplicationController extends BaseController
 {
+    private const MAX_DESCRIPTION = 500;
+
     /**
      * Check current seller application status.
      *
@@ -53,25 +56,31 @@ class SellerApplicationController extends BaseController
      * Submit or resubmit seller application.
      *
      * POST /seller/application
+     * Isi: store_name, store_username, country (kode, contoh ID), description (opsional).
+     * Role akun tidak diubah di sini, baru jadi seller saat disetujui admin.
      */
     public function apply()
     {
         $userId = (int) session()->get('user_id');
 
         // Accept JSON or regular form data.
-        $payload = $this->request->getJSON(true);
-
-        if (!is_array($payload)) {
-            $payload = $this->request->getPost();
+        // getJSON() melempar error untuk isi yang bukan JSON, jadi jenisnya dicek dulu.
+        try {
+            $payload = $this->request->is('json')
+                ? $this->request->getJSON(true)
+                : $this->request->getPost();
+        } catch (Throwable) {
+            $payload = null;
         }
 
-        $storeName = trim(
-            (string) ($payload['store_name'] ?? '')
-        );
+        if (!is_array($payload)) {
+            return $this->fail('Invalid request data.', 422);
+        }
 
-        $storeUsername = strtolower(trim(
-            (string) ($payload['store_username'] ?? '')
-        ));
+        $storeName = $this->text($payload, 'store_name');
+        $storeUsername = strtolower($this->text($payload, 'store_username'));
+        $country = $this->text($payload, 'country');
+        $description = str_replace("\r\n", "\n", $this->text($payload, 'description'));
 
         // Validate store name.
         if (
@@ -95,6 +104,21 @@ class SellerApplicationController extends BaseController
         ) {
             return $this->fail(
                 'Store username must use lowercase letters, numbers, and hyphens. It cannot start or end with a hyphen.',
+                422
+            );
+        }
+
+        // Dicek di sini karena MySQL memotong teks yang kepanjangan tanpa error.
+        if (!isset(AddressModel::COUNTRIES[$country])) {
+            return $this->fail(
+                'Please select a country from the list.',
+                422
+            );
+        }
+
+        if (mb_strlen($description) > self::MAX_DESCRIPTION) {
+            return $this->fail(
+                'Shop description cannot exceed ' . self::MAX_DESCRIPTION . ' characters.',
                 422
             );
         }
@@ -184,6 +208,8 @@ class SellerApplicationController extends BaseController
             $storeData = [
                 'store_name' => $storeName,
                 'store_username' => $storeUsername,
+                'country' => AddressModel::COUNTRIES[$country][0],
+                'description' => $description !== '' ? $description : null,
                 'approval_status' => 'Pending',
                 'approved_by' => null,
                 'approved_at' => null,
@@ -192,29 +218,47 @@ class SellerApplicationController extends BaseController
             ];
 
             if ($existingStore) {
-                // Resubmit rejected application.
-                $db->table('stores')
-                    ->where('id', (int) $existingStore['id'])
+                // Resubmit rejected application. Syarat status mencegah kiriman
+                // yang terlambat menimpa pengajuan yang sudah Pending atau Approved.
+                $storeId = (int) $existingStore['id'];
+
+                $saved = $db->table('stores')
+                    ->where('id', $storeId)
+                    ->where('approval_status', 'Rejected')
                     ->update($storeData);
 
-                $storeId = (int) $existingStore['id'];
+                if ($saved && $db->affectedRows() !== 1) {
+                    $db->transRollback();
+
+                    return $this->fail(
+                        'Your store application has already been submitted.',
+                        409
+                    );
+                }
             } else {
                 // First seller application.
                 $storeData['user_id'] = $userId;
                 $storeData['created_at'] = $now;
 
-                $db->table('stores')->insert($storeData);
-
+                $saved = $db->table('stores')->insert($storeData);
                 $storeId = (int) $db->insertID();
             }
 
-            // Change user role to seller.
-            $db->table('users')
-                ->where('id', $userId)
-                ->update([
-                    'role' => 'seller',
-                    'updated_at' => $now,
-                ]);
+            // 1062: akun atau URL toko yang sama baru saja disimpan kiriman lain.
+            if (!$saved && (int) $db->error()['code'] === 1062) {
+                $db->transRollback();
+
+                $hasStore = !$existingStore && $db->table('stores')
+                    ->where('user_id', $userId)
+                    ->countAllResults() > 0;
+
+                return $this->fail(
+                    $hasStore
+                        ? 'Your store application is still pending.'
+                        : 'Store username is already taken.',
+                    409
+                );
+            }
 
             if (!$db->transStatus()) {
                 throw new \RuntimeException(
@@ -223,9 +267,6 @@ class SellerApplicationController extends BaseController
             }
 
             $db->transCommit();
-
-            // Update current session.
-            session()->set('role', 'seller');
 
             return $this->response
                 ->setStatusCode($existingStore ? 200 : 201)
@@ -236,8 +277,11 @@ class SellerApplicationController extends BaseController
                         'store_id' => $storeId,
                         'store_name' => $storeName,
                         'store_username' => $storeUsername,
+                        'country' => $storeData['country'],
+                        'description' => $storeData['description'],
                         'approval_status' => 'Pending',
                     ],
+                    'csrfHash' => csrf_hash(),
                 ]);
         } catch (Throwable $e) {
             $db->transRollback();
@@ -255,8 +299,17 @@ class SellerApplicationController extends BaseController
         }
     }
 
+    /** Isian teks. Yang bukan teks atau rusak dianggap kosong. */
+    private function text(array $payload, string $key): string
+    {
+        $value = $payload[$key] ?? '';
+
+        return is_string($value) && mb_check_encoding($value, 'UTF-8') ? trim($value) : '';
+    }
+
     /**
      * Standard JSON error response.
+     * Token ikut dikirim karena berganti setiap POST, termasuk saat ditolak.
      */
     private function fail(string $message, int $status)
     {
@@ -265,6 +318,7 @@ class SellerApplicationController extends BaseController
             ->setJSON([
                 'success' => false,
                 'message' => $message,
+                'csrfHash' => csrf_hash(),
             ]);
     }
 }

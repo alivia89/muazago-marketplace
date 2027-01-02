@@ -104,10 +104,11 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
 | 4 | Halaman dan form Listings seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
-| 5 sampai 9 | Pendaftaran, admin, pesanan, pembayaran, komisi | Belum |
+| 5 | Pendaftaran seller | Berjalan. 5.1 (migration kolom toko), 5.2 (validasi dan role), dan 5.3 (CSRF) selesai 2 Jan 2027, berikutnya 5.4 |
+| 6 sampai 9 | Admin, pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
-Semua endpoint `seller/products` dilindungi filter `auth` dan `seller`, yang POST juga `csrf`. `POST seller/application` baru dilindungi `auth`.
+Semua endpoint `seller/products` dilindungi filter `auth` dan `seller`, yang POST juga `csrf`. `POST seller/application` dilindungi `auth` dan `csrf`, balasannya selalu membawa `csrfHash`.
 
 ## Aturan produk
 
@@ -171,7 +172,9 @@ Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel
 `stores`: `id`, `user_id` (UNIQUE), `store_name`, `store_username` (UNIQUE), `created_at`, `updated_at`, `approval_status` (default Pending), `show_sold_items`, `approved_by`, `approved_at`, `rejection_reason`.
 - Tidak ada tabel `seller_applications`. Data pengajuan menyatu di `stores`.
 - Karena `user_id` UNIQUE, satu akun hanya bisa punya satu toko, dan aturan satu pengajuan Pending otomatis terjaga.
-- Belum ada kolom negara, alamat, deskripsi toko, dan nomor telepon. Tahap pendaftaran seller butuh migration.
+- `country` (varchar 80, nama negara) dan `description` (text), keduanya boleh NULL, ditambahkan migration `AddStoreProfileFields` (5.1). Sudah dijalankan di `ecommerce_db` dan masuk `database/schema.sql` sejak 2 Jan 2027.
+- Alamat dan nomor telepon toko tidak dibuat (K2).
+- Koneksi aplikasi tidak strict, jadi teks yang kepanjangan dipotong MySQL tanpa error. Panjang isian harus divalidasi di PHP.
 
 `products`: `id`, `store_id`, `category_id`, `name`, `description`, `price`, `product_type`, `product_condition`, `stock`, `is_active`, `is_vintage`, `is_featured`, timestamps, `deleted_at`.
 - `is_active` dan `deleted_at` ditambahkan di 3B.3E. `is_active` menggantikan Draft.
@@ -206,6 +209,8 @@ Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel
 - Pengiriman ditangani ekspedisi luar (JNE dan sejenisnya). Sistem **tidak** terhubung API ekspedisi, hanya menyimpan nomor resi sebagai teks. Status Delivered sebaiknya dihilangkan karena tidak bisa diisi otomatis.
 - Ongkir diisi manual seller per pesanan. Tabel tarif per wilayah tidak dibuat.
 - Stok berkurang sekali saat status Paid, dalam satu transaksi bersama perubahan status.
+- **Form pendaftaran seller (K2, 2 Jan 2027):** nama toko, URL toko, negara, dan deskripsi. Alamat dan telepon tidak dibuat. Negara wajib, dikirim sebagai kode dari `AddressModel::COUNTRIES` dan disimpan sebagai nama. Deskripsi opsional, maksimal 500 huruf.
+- **Role saat mendaftar (2 Jan 2027):** role baru jadi seller setelah disetujui admin. Akun yang ditolak dikembalikan ke buyer. Keduanya diatur di `SellerApprovalController::decide()`, `apply()` tidak mengubah role.
 - Pelamar ditolak boleh mendaftar ulang, satu Pending dalam satu waktu. Catatan: mendaftar ulang menimpa baris `stores` yang sama, tetapi alasan penolakan lama tetap tercatat di `approval_logs`.
 - Seller lama Autentic Fashion dihitung Approved.
 - Kolom nomor resi di pesanan sifatnya opsional.
@@ -232,5 +237,5 @@ Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Ren
 - Hak seller sebagai pembeli belum diputuskan. Saat ini seller bisa membeli produknya sendiri.
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok dan penyimpanan tarif komisi selesai di tahap 8 (langkah 8.7).
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
-- CSRF belum aktif untuk pendaftaran seller (tahap 5) dan persetujuan admin (tahap 6).
+- CSRF belum aktif untuk persetujuan admin (tahap 6).
 - Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
