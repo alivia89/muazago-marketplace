@@ -55,7 +55,7 @@ $text = static fn (?string $v): string => trim((string) $v) !== '' ? esc($v) : '
                         <div>
                             <h3><?= esc($application['store_name']) ?></h3>
                             <?php if ($isApproved): ?>
-                                <p><a href="<?= site_url('store/' . rawurlencode($application['store_username'])) ?>">View shop</a> &middot; <a href="<?= site_url('admin/shops/' . $application['id']) ?>">Manage seller</a></p>
+                                <p><?php if ((int) $application['is_active'] === 1): /* halaman toko nonaktif 404 */ ?><a href="<?= site_url('store/' . rawurlencode($application['store_username'])) ?>">View shop</a> &middot; <?php endif; ?><a href="<?= site_url('admin/shops/' . $application['id']) ?>">Manage seller</a></p>
                             <?php endif; ?>
                         </div>
                         <em class="mz-status is-<?= esc(strtolower($application['approval_status']), 'attr') ?>"><?= esc($application['approval_status']) ?></em>

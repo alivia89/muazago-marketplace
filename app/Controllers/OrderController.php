@@ -34,14 +34,16 @@ class OrderController extends BaseController
             return [];
         }
 
-        // is_active dan deleted_at hanya dibaca, bukan filter: riwayat tetap memuat produk terhapus
+        // Status produk dan toko hanya dibaca (untuk link ke halaman produk), bukan filter: riwayat tetap memuat produk terhapus
         return db_connect()->table('order_items oi')
             ->select(
-                'oi.order_id, oi.quantity, oi.price, p.id AS product_id, p.name, p.is_active, p.deleted_at, v.size,
+                'oi.order_id, oi.quantity, oi.price, p.id AS product_id, p.name, p.is_active, p.deleted_at,
+                 s.approval_status, s.is_active AS storeActive, v.size,
                  (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = oi.product_id ORDER BY pi.id ASC LIMIT 1) AS image',
                 false
             )
             ->join('products p', 'p.id = oi.product_id', 'left')
+            ->join('stores s', 's.id = p.store_id', 'left')
             ->join('product_variants v', 'v.id = oi.variant_id', 'left')
             ->whereIn('oi.order_id', $orderIds)
             ->orderBy('oi.id', 'ASC')

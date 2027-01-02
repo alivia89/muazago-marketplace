@@ -134,6 +134,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         $routes->get('applications/(:num)', 'Admin\SellerApplicationsController::show/$1');
         $routes->get('shops', 'Admin\SellerManagementController::index');
         $routes->get('shops/(:num)', 'Admin\SellerManagementController::show/$1');
+        $routes->get('categories', 'Admin\CategoryController::index');
     });
 
     // Admin - Seller Approval
@@ -165,6 +166,10 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
             'Admin\SellerManagementController::toggleActive/$1',
             ['filter' => 'csrf']
         );
+
+        $routes->post('categories', 'Admin\CategoryController::create', ['filter' => 'csrf']);
+        $routes->post('categories/(:num)', 'Admin\CategoryController::update/$1', ['filter' => 'csrf']);
+        $routes->post('categories/(:num)/delete', 'Admin\CategoryController::delete/$1', ['filter' => 'csrf']);
 
     });
 

@@ -31,7 +31,7 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 
 ### Hak akses
 - Login memakai kode sendiri (`LoginController`, tabel `login_tokens`). Shield ada di `composer.json` tetapi tidak dipakai. Isi sesi: `user_id`, `username`, `email`, `full_name`, `role`.
-- `auth` hanya mengecek sesi. Yang belum login dialihkan ke login, atau dibalas JSON 401 berisi `loginUrl` kalau AJAX.
+- `auth` mengecek sesi dan membaca ulang status akun dari database. Akun yang tidak `active` atau sudah tidak ada langsung dikeluarkan. Yang belum login dialihkan ke login, atau dibalas JSON 401 berisi `loginUrl` kalau AJAX.
 - `seller` dan `admin` membaca ulang role dan status akun dari database, dan membalas JSON. `seller` juga mensyaratkan toko Approved dan `stores.is_active = 1`. Route halaman seller memakai `seller:page`, supaya penolakan tampil sebagai halaman (`seller/denied`). Halaman admin memakai `admin:page` (`admin/denied`), endpoint datanya tetap `admin`.
 - Grup `seller` dan `admin` bersarang di dalam grup `auth`. `csrf` dipasang per route, tidak global.
 - ID pemilik selalu diambil dari sesi, bukan dari input. Data milik orang lain dibalas 404, kecuali hapus dan jadikan utama untuk kartu (`ProfileController`) dan alamat (`AddressController`): data orang lain tidak berubah, tetapi tetap redirect dengan pesan sukses. Toko seller diambil lewat `SellerProductModel::approvedStoreId()`.
@@ -79,7 +79,7 @@ Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `
 Kalau ada yang bertentangan, yang di atas menang:
 
 1. **File ini** — keputusan terbaru, paling ringkas
-2. **`docs/MuazaGo_Tahap4-9_Rencana.md`** (rencana dan daftar masalah M1-M22) dan **`docs/MuazaGo_Tahap4-9_Progress.md`** (posisi terakhir dan keputusan K1-K14). **Baca file progress dulu sebelum melanjutkan pekerjaan.**
+2. **`docs/MuazaGo_Tahap4-9_Rencana.md`** (rencana dan daftar masalah M1-M23) dan **`docs/MuazaGo_Tahap4-9_Progress.md`** (posisi terakhir dan keputusan K1-K14). **Baca file progress dulu sebelum melanjutkan pekerjaan.**
 3. **`docs/Rencana_Pengembangan_MuazaGo_v2.md`** — dokumen induk: ruang lingkup, rancangan menu, struktur data aktual, rencana pengujian, struktur laporan
 4. **`docs/MuazaGo_Alur_Pengembangan.md`** dan file progress tahap 3B — riwayat dan hasil pengujian
 5. **`docs/MuazaGo_Koreksi_Rencana_Final.md`** — jejak koreksi terhadap rencana versi 1
@@ -109,7 +109,7 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
 | 4 | Halaman dan form Listings seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
 | 5 | Pendaftaran seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
-| 6 | Menu admin | Berjalan. 6.1 (login admin), 6.2 (kerangka halaman, CSRF), 6.3 (Seller Applications), dan 6.4 (Seller Management) selesai 2 Jan 2027, berikutnya 6.5 |
+| 6 | Menu admin | Berjalan. 6.1 (login admin), 6.2 (kerangka halaman, CSRF), 6.3 (Seller Applications), 6.4 (Seller Management), 6.5 (toko tutup dan status akun), dan 6.6 (Categories) selesai 2 Jan 2027, berikutnya 6.7 |
 | 7 sampai 9 | Pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
@@ -160,10 +160,10 @@ Keputusan turunan: produk terhapus **tidak bisa dikembalikan** (tidak ada Trash 
 Rinciannya di `docs/MuazaGo_3B3E_Rencana.md`, hasil uji dan sisa pekerjaannya di `docs/MuazaGo_3B3E_Progress.md`.
 
 Aturan yang wajib diikuti kode baru:
-- Query produk untuk **pembeli**: `is_active = 1 AND deleted_at IS NULL`. Untuk **seller**: `deleted_at IS NULL`. Ditulis manual, `$useSoftDeletes` tidak dipakai.
+- Query produk untuk **pembeli**: `is_active = 1 AND deleted_at IS NULL`, dan tokonya `approval_status = 'Approved' AND is_active = 1` (6.5). Untuk mengecek satu produk pakai `ProductModel::isAvailable()`. `StorefrontModel::findStoreById()` dan `findStoreByIdentifier()` hanya mengembalikan toko yang buka. Untuk **seller**: `deleted_at IS NULL`. Ditulis manual, `$useSoftDeletes` tidak dipakai.
 - **`OrderController` jangan difilter**, supaya riwayat pesanan tetap menampilkan produk terhapus.
 - `CartService::items()` dan `productItem()` sengaja tidak difilter. Pakai tanda `available` di tiap item.
-- `CheckoutController::place()` mengecek ulang produk dengan `FOR UPDATE` di dalam transaksi. Jangan dihapus.
+- `CheckoutController::place()` mengecek ulang produk dan tokonya dengan `FOR UPDATE` di dalam transaksi. Jangan dihapus.
 - Wishlist menyembunyikan produk nonaktif, barisnya tetap ada, jadi muncul lagi saat diaktifkan.
 - `toggle-active` menerima `is_active` 0 atau 1, bukan membalik status.
 - Rollback migration `AddProductActiveAndSoftDelete` membuat produk terhapus muncul lagi.
@@ -209,7 +209,7 @@ Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel
 - Login pembeli: magic link tanpa password. Admin: email dan password, magic link ditolak untuk admin (K4). Admin masuk lewat `admin/login` (`AdminLoginController`), percobaannya dibatasi 5 per akun dan 20 per IP dalam 10 menit. Permintaan magic link untuk email admin dibalas sama seperti email lain, jangan dibedakan.
 - Password admin diisi lewat `php spark admin:password`, tidak pernah ditulis di kode, dokumen, atau chat.
 - **Menonaktifkan seller (K5, 2 Jan 2027):** lewat kolom aktif di `stores`, bukan `users.account_status`, supaya orangnya tetap bisa belanja. Dibuat di 6.4: `stores.is_active`, perubahannya tercatat di `approval_logs`. Toko nonaktif tidak bisa membuka Shop Manager, `approval_status` tetap Approved.
-- **Kategori (K6, 2 Jan 2027):** tidak ada fitur nonaktif, cukup bisa dihapus kalau kosong.
+- **Kategori (K6, 2 Jan 2027):** tidak ada fitur nonaktif, cukup bisa dihapus kalau kosong. Halamannya `admin/categories` (`CategoryController`, `admin-categories.js`). Nama maksimal 50 huruf, dan ditolak kalau slug-nya sama dengan kategori lain, karena filter katalog memakai slug dari nama.
 - Produk terbit langsung tanpa persetujuan admin per produk. Yang dicek status tokonya (K12).
 - **Komisi 10%** per item, bisa diubah admin, snapshot per order item, hanya pesanan Completed, dasar harga item saja tanpa ongkir. Tarif disimpan ke item saat Paid (tahap 8), komisi dihitung final saat Completed (7C) (K8).
 - **Aliran uang (K13):** konsepnya uang lewat MuazaGo dulu, diteruskan ke seller setelah Completed dipotong komisi, ongkir utuh untuk seller. Bukan split payment. Di sistem hanya simulasi: dihitung dan dicatat, tanpa saldo, transfer, atau data rekening seller.
@@ -242,8 +242,8 @@ Login uji harus lewat `localhost:8080`, **bukan** `127.0.0.1:8080`, karena cooki
 Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Rencana.md`. Yang paling sering berpengaruh:
 - Stok produk `single` belum dibaca di sisi pembeli: `CartService` memakai batas 99, dan `total_stock` di `ProductModel` serta `StorefrontModel` hanya menjumlah varian. `pay()` belum mengurangi stok.
 - Form edit seller menyimpan stok sebagai angka jadi. Setelah `pay()` mengurangi stok (tahap 8), form yang sudah lama terbuka bisa mengembalikan stok yang baru terjual. Cara mencegahnya diputuskan di tahap 8, sebelum route `pay` dipasang.
-- Katalog, halaman toko, dan keranjang belum mengecek status toko (6.5). Produk toko yang dinonaktifkan masih tampil dan bisa dibeli, dan halaman toko yang ditolak juga masih terbuka.
 - Hak seller sebagai pembeli belum diputuskan. Saat ini seller bisa membeli produknya sendiri.
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok dan penyimpanan tarif komisi selesai di tahap 8 (langkah 8.7).
+- Menu kategori di header dan beranda ditulis langsung di view (`?category=clothes`, `jacket`, `mens-fashion`, `sports`), tidak dibaca dari database. Kalau kategori Clothes atau Jacket diganti nama, link itu tidak menemukan produk. Tercatat sebagai M23.
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
-- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin baru Dashboard (isinya baru jumlah pengajuan Pending, dilengkapi di 6.7), Seller Applications, dan Seller Management.
+- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin baru Dashboard (isinya baru jumlah pengajuan Pending, dilengkapi di 6.7), Seller Applications, Seller Management, dan Categories.

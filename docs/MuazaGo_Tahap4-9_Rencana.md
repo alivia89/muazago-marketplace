@@ -64,6 +64,7 @@ Tingkat: **Tinggi** bisa merusak data atau keamanan, **Sedang** membuat fitur sa
 | M20 | View login ada di folder `Auth`, tetapi dipanggil sebagai `auth/login`. Jalan di Windows, bisa gagal di server Linux | `LoginController` | Rendah | 4.0 |
 | M21 | File migration pertama, `CreateEcommerceTables`, tidak ada di folder maupun riwayat git. Database tidak bisa dibuat dari nol lewat migration, misalnya di laptop lain. Sementara tertangani lewat database/schema.sql. Migration yang benar dan data awal tetap dikerjakan di tahap 9. | `app/Database/Migrations` | Sedang | 4.0f, 9 |
 | M22 | Halaman toko memuat `assets/js/storefront.js`, tetapi filenya tidak ada (404). Tab Reviews dan tombol Message, Follow, serta Share toko tidak bereaksi. Pilihan Sort by baru berlaku setelah tombol cari ditekan | `app/Views/store/show.php` | Rendah | 7D |
+| M23 | Menu kategori di header dan beranda ditulis langsung di view, tidak dibaca dari tabel `categories`. Kategori baru tidak muncul di sana, dan link Clothes atau Jacket kosong kalau kategorinya diganti nama | `components/header.php`, `home/partials/category.php` | Sedang | Belum ditentukan |
 
 ### Catatan M12: peninjauan ulang keputusan 3B.3D
 Ini bukan temuan baru. Di tahap 3B.3D diputuskan foto terakhir boleh dihapus. Keputusan itu ditinjau ulang karena ada bukti baru: form tambah produk mewajibkan minimal 1 foto, jadi tidak konsisten kalau edit boleh menghapus semuanya. Keputusan barunya ada di K10.

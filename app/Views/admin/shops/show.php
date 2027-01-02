@@ -53,7 +53,7 @@ $text = static fn (?string $v): string => trim((string) $v) !== '' ? esc($v) : '
                         <span><ion-icon name="storefront-outline"></ion-icon></span>
                         <div>
                             <h3><?= esc($store['store_name']) ?></h3>
-                            <p><a href="<?= site_url('store/' . rawurlencode($store['store_username'])) ?>">View shop</a></p>
+                            <?php if ($isActive): /* halaman toko nonaktif 404 */ ?><p><a href="<?= site_url('store/' . rawurlencode($store['store_username'])) ?>">View shop</a></p><?php endif; ?>
                         </div>
                         <em class="mz-status is-<?= $isActive ? 'active' : 'inactive' ?>"><?= $isActive ? 'Active' : 'Inactive' ?></em>
                     </div>
@@ -88,7 +88,7 @@ $text = static fn (?string $v): string => trim((string) $v) !== '' ? esc($v) : '
                         <span><ion-icon name="power-outline"></ion-icon></span>
                         <div>
                             <h3><?= $isActive ? 'Deactivate this shop' : 'Activate this shop' ?></h3>
-                            <p><?= $isActive ? 'The seller will lose access to Shop Manager but can still buy on MuazaGo.' : 'The seller will be able to open Shop Manager again.' ?></p>
+                            <p><?= $isActive ? 'Buyers will no longer see this shop or its products, and the seller will lose access to Shop Manager. Existing orders are kept.' : 'Buyers will see this shop and its products again, and the seller can open Shop Manager.' ?></p>
                         </div>
                     </div>
 

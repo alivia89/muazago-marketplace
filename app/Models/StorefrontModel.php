@@ -36,6 +36,7 @@ class StorefrontModel extends Model
         return $this->storeFields;
     }
 
+    /** Hanya toko yang buka (Approved dan aktif). Query produk di bawah memakai ID dari sini, jadi tidak mengecek toko lagi. */
     public function findStoreById(int $storeId): ?array
     {
         if ($storeId <= 0) {
@@ -44,6 +45,8 @@ class StorefrontModel extends Model
 
         $row = $this->db->table('stores')
             ->where('id', $storeId)
+            ->where('approval_status', 'Approved')
+            ->where('is_active', 1)
             ->get(1)
             ->getRowArray();
 
@@ -61,6 +64,8 @@ class StorefrontModel extends Model
         if (in_array('store_username', $this->storeFields, true)) {
             $row = $this->db->table('stores')
                 ->where('store_username', $identifier)
+                ->where('approval_status', 'Approved')
+                ->where('is_active', 1)
                 ->get(1)
                 ->getRowArray();
 

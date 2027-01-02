@@ -7,7 +7,6 @@ class LoginController extends BaseController
     private const TOKEN_TTL_MINUTES = 15;
     private const MAX_REQUESTS_PER_10_MIN = 5;
     private const NEW_USER_STATUS = 'active';          // sesuaikan dengan nilai di kolom account_status
-    private const BLOCKED_STATUSES = ['suspended', 'banned', 'blocked', 'inactive'];
 
     public function index()
     {
@@ -124,7 +123,7 @@ class LoginController extends BaseController
             return $fail();
         }
 
-        if (in_array(strtolower((string) $user['account_status']), self::BLOCKED_STATUSES, true)) {
+        if (strtolower((string) $user['account_status']) !== 'active') { // sama dengan AuthFilter
             return redirect()->to(site_url('login'))->with('error', 'This account cannot sign in right now.');
         }
 

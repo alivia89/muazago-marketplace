@@ -33,7 +33,7 @@ class CheckoutController extends BaseController
             return redirect()->to(site_url('cart'));
         }
 
-        // Produk dinonaktifkan atau dihapus seller setelah pembeli masuk checkout.
+        // Produk dinonaktifkan atau dihapus seller, atau tokonya dinonaktifkan admin, setelah pembeli masuk checkout.
         if (in_array(false, array_column($items, 'available'), true)) {
             session()->remove(['checkout_items', 'buy_now']);
 
@@ -102,11 +102,14 @@ class CheckoutController extends BaseController
         $db->transBegin();
 
         try {
-            // Cek ulang dengan baris terkunci, supaya seller tidak bisa menonaktifkan
-            // atau menghapus produk di tengah proses pembuatan pesanan.
+            // Cek ulang dengan baris terkunci, supaya produk atau tokonya tidak bisa
+            // dinonaktifkan atau dihapus di tengah proses pembuatan pesanan.
             $productIds = array_values(array_unique(array_map(static fn ($i) => (int) $i['product_id'], $items)));
             $active = $db->query(
-                'SELECT id FROM products WHERE id IN ? AND is_active = 1 AND deleted_at IS NULL ORDER BY id FOR UPDATE',
+                "SELECT p.id FROM products p JOIN stores s ON s.id = p.store_id
+                 WHERE p.id IN ? AND p.is_active = 1 AND p.deleted_at IS NULL
+                   AND s.approval_status = 'Approved' AND s.is_active = 1
+                 ORDER BY p.id FOR UPDATE",
                 [$productIds]
             )->getResultArray();
 

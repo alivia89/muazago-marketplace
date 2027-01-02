@@ -86,9 +86,11 @@ class ProductModel extends Model
             'left'
         );
 
-        // Hanya produk aktif dan belum dihapus seller.
+        // Hanya produk aktif, belum dihapus seller, dan tokonya masih buka (lihat isAvailable()).
         $builder->where('p.is_active', 1)
-            ->where('p.deleted_at', null);
+            ->where('p.deleted_at', null)
+            ->where('s.approval_status', 'Approved')
+            ->where('s.is_active', 1);
 
         // Filter vintage / ready stock.
         if (array_key_exists('vintage', $filters)) {
@@ -126,6 +128,23 @@ class ProductModel extends Model
 
 
     /**
+     * Apakah pembeli boleh melihat dan membeli produk ini: produknya aktif dan belum dihapus,
+     * dan tokonya Approved serta tidak dinonaktifkan admin. Syarat yang sama dipakai di semua query pembeli.
+     */
+    public static function isAvailable(int $productId): bool
+    {
+        return db_connect()->table('products p')
+            ->join('stores s', 's.id = p.store_id')
+            ->where('p.id', $productId)
+            ->where('p.is_active', 1)
+            ->where('p.deleted_at', null)
+            ->where('s.approval_status', 'Approved')
+            ->where('s.is_active', 1)
+            ->countAllResults() > 0;
+    }
+
+
+    /**
      * Get product detail with category and seller.
      */
     public function getProductDetail(int $productId): ?array
@@ -150,6 +169,8 @@ class ProductModel extends Model
             ->where('products.id', $productId)
             ->where('products.is_active', 1)
             ->where('products.deleted_at', null)
+            ->where('stores.approval_status', 'Approved')
+            ->where('stores.is_active', 1)
             ->first();
     }
 
@@ -207,6 +228,8 @@ class ProductModel extends Model
             ->join('stores', 'stores.id = products.store_id', 'left')
             ->where('products.is_active', 1)
             ->where('products.deleted_at', null)
+            ->where('stores.approval_status', 'Approved')
+            ->where('stores.is_active', 1)
             ->orderBy('products.id', 'ASC')
             ->findAll();
     }

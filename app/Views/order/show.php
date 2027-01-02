@@ -144,7 +144,8 @@ $activeFound = false;
                 </header>
 
                 <?php foreach ($items as $item): ?>
-                    <?php $isAvailable = (int) $item['is_active'] === 1 && $item['deleted_at'] === null; ?>
+                    <?php $isAvailable = (int) $item['is_active'] === 1 && $item['deleted_at'] === null
+                        && $item['approval_status'] === 'Approved' && (int) $item['storeActive'] === 1; ?>
                     <article class="mz-order-item">
                         <div class="mz-order-item-image">
                             <img src="<?= esc($imageSrc($item['image'] ?? ''), 'attr') ?>" alt="<?= esc($item['name'] ?? '') ?>">

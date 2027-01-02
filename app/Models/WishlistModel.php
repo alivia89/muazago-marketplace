@@ -20,12 +20,15 @@ class WishlistModel extends Model
             return 0;
         }
 
-        // Produk nonaktif/terhapus tidak dihitung, supaya cocok dengan getProductsForUser().
+        // Produk nonaktif/terhapus dan produk dari toko yang tutup tidak dihitung, supaya cocok dengan getProductsForUser().
         return $this->db->table('wishlists w')
             ->join('products p', 'p.id = w.product_id')
+            ->join('stores s', 's.id = p.store_id')
             ->where('w.user_id', $userId)
             ->where('p.is_active', 1)
             ->where('p.deleted_at', null)
+            ->where('s.approval_status', 'Approved')
+            ->where('s.is_active', 1)
             ->countAllResults();
     }
 
@@ -67,6 +70,8 @@ class WishlistModel extends Model
             ->where('w.user_id', $userId)
             ->where('p.is_active', 1)
             ->where('p.deleted_at', null)
+            ->where('s.approval_status', 'Approved')
+            ->where('s.is_active', 1)
             ->orderBy('w.id', 'DESC');
 
         if ($limit !== null) {

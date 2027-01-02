@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\ProductModel;
 use App\Models\WishlistModel;
 
 class WishlistController extends BaseController
@@ -40,15 +41,7 @@ class WishlistController extends BaseController
             $isWishlisted = false;
         } else {
             // Hanya produk aktif yang boleh ditambahkan. Melepas produk nonaktif tetap boleh.
-            $product = db_connect()->table('products')
-                ->select('id')
-                ->where('id', $productId)
-                ->where('is_active', 1)
-                ->where('deleted_at', null)
-                ->get()
-                ->getRowArray();
-
-            if (!$product) {
+            if (!ProductModel::isAvailable($productId)) {
                 return $this->jsonResponse([
                     'success' => false,
                     'message' => 'Produk tidak ditemukan.',

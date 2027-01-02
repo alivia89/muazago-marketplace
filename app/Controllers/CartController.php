@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\CartService;
+use App\Models\ProductModel;
 
 class CartController extends BaseController
 {
@@ -62,13 +63,7 @@ class CartController extends BaseController
     /** Daftar ukuran sebuah produk (publik) untuk pop-up pilih ukuran. */
     public function variants(int $id)
     {
-        $active = db_connect()->table('products')
-            ->where('id', $id)
-            ->where('is_active', 1)
-            ->where('deleted_at', null)
-            ->countAllResults() > 0;
-
-        if (! $active) {
+        if (! ProductModel::isAvailable($id)) {
             return $this->json(['success' => false, 'message' => 'This product is no longer available.'], 404);
         }
 
@@ -174,7 +169,7 @@ class CartController extends BaseController
             return redirect()->to(site_url('cart'));
         }
 
-        // Produk yang dinonaktifkan atau dihapus seller tidak boleh lanjut ke checkout.
+        // Produk yang dinonaktifkan atau dihapus seller, atau tokonya dinonaktifkan admin, tidak boleh lanjut ke checkout.
         if (in_array(false, array_column($items, 'available'), true)) {
             return redirect()->to(site_url('cart'))
                 ->with('error', 'Some items are no longer available. Please remove them before checking out.');

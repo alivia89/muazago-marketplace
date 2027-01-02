@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Tahap 5 lulus 2 Jan 2027. Tahap 6 berjalan: 6.1 sampai 6.4 selesai 2 Jan 2027. Berikutnya 6.5.
+**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Tahap 5 lulus 2 Jan 2027. Tahap 6 berjalan: 6.1 sampai 6.6 selesai 2 Jan 2027. Berikutnya 6.7.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -16,7 +16,7 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 | 1 | 4.0 | Perbaikan kecil | 6 / 6 | 7 / 7 | Lulus 30 Des 2026 |
 | 2 | 4 | Halaman dan form Listings seller | 12 / 12 | 8 / 8 | Lulus 2 Jan 2027 |
 | 3 | 5 | Pendaftaran seller | 8 / 8 | 3 / 3 | Lulus 2 Jan 2027 |
-| 4 | 6 | Menu admin tanpa komisi | 5 / 8 | 1 / 5 | Berjalan |
+| 4 | 6 | Menu admin tanpa komisi | 8 / 8 | 4 / 5 | Berjalan |
 | 5 | 7A | Seller menyetujui pesanan | 0 / 5 | 0 / 3 | Belum |
 | 6 | 8 | Stok dan pembayaran | 0 / 9 | 0 / 5 | Belum |
 | 7 | 7B | Pengiriman | 0 / 4 | 0 / 3 | Belum |
@@ -60,15 +60,16 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 | M11 | Rendah | 4 | Selesai 30 Des 2026 |
 | M12 | Rendah | 4 | Selesai 1 Jan 2027 |
 | M13 | Sedang | 5 | Selesai 2 Jan 2027. Role user 7 di `ecommerce_db` sudah dikembalikan ke buyer |
-| M14 | Tinggi | 6 | Belum. Tetap di tahap 6, tidak ditarik lebih awal |
+| M14 | Tinggi | 6 | Selesai 2 Jan 2027 (6.5) |
 | M15 | Tinggi | 6 | Selesai 2 Jan 2027 |
-| M16 | Sedang | 6 | Belum |
+| M16 | Sedang | 6 | Selesai 2 Jan 2027 (6.5) |
 | M17 | Sedang | 6 | Belum |
 | M18 | Sedang | 7A | Belum |
 | M19 | Rendah | 8 | Belum |
 | M20 | Rendah | 4.0 | Selesai 30 Des 2026 |
 | M21 | Sedang | 4.0f, 9 | Sementara tertangani lewat database/schema.sql. Migration yang benar dan data awal tetap dikerjakan di tahap 9. |
 | M22 | Rendah | 7D | Belum |
+| M23 | Sedang | Belum ditentukan | Belum. Ditemukan 2 Jan 2027 (6.6) |
 
 Penjelasan tiap nomor ada di bagian 2 rencana.
 
@@ -472,8 +473,8 @@ Status: **Berjalan**
 - [x] 6.2 Kerangka halaman dan CSRF (M9, M1)
 - [x] 6.3 Seller Applications
 - [x] 6.4 Seller Management
-- [ ] 6.5 Toko nonaktif dan status akun (M14, M16)
-- [ ] 6.6 Categories
+- [x] 6.5 Toko nonaktif dan status akun (M14, M16)
+- [x] 6.6 Categories
 - [ ] 6.7 Dashboard dan My Profile
 - [ ] 6.8 Relasi approval_logs (M17)
 
@@ -486,8 +487,11 @@ Status: **Berjalan**
 - File baru (6.3): `app/Controllers/Admin/SellerApplicationsController.php`, `app/Views/admin/applications/index.php`, `app/Views/admin/applications/show.php`, `public/assets/js/admin-decisions.js`
 - File diubah (6.4): `app/Config/Routes.php`, `app/Filters/SellerFilter.php`, `app/Models/SellerProductModel.php`, `app/Controllers/StoreController.php`, `app/Controllers/Admin/SellerApplicationsController.php`, `app/Views/seller/denied.php`, `app/Views/components/admin-sidebar.php`, `app/Views/admin/applications/show.php`, `public/assets/js/admin-decisions.js`, `database/schema.sql`
 - File baru (6.4): `app/Database/Migrations/2027-01-02-100000_AddStoreActiveFlag.php`, `app/Models/AdminStoreModel.php`, `app/Controllers/Admin/SellerManagementController.php`, `app/Views/admin/shops/index.php`, `app/Views/admin/shops/show.php`
+- File diubah (6.5): `app/Models/ProductModel.php`, `app/Models/StorefrontModel.php`, `app/Models/WishlistModel.php`, `app/Libraries/CartService.php`, `app/Controllers/CartController.php`, `app/Controllers/WishlistController.php`, `app/Controllers/CheckoutController.php`, `app/Controllers/OrderController.php`, `app/Controllers/LoginController.php`, `app/Filters/AuthFilter.php`, `app/Views/order/show.php`, `app/Views/seller/denied.php`, `app/Views/admin/shops/show.php`, `app/Views/admin/applications/show.php`
+- File diubah (6.6): `app/Config/Routes.php`, `app/Views/components/admin-sidebar.php`, `public/assets/css/seller.css`
+- File baru (6.6): `app/Controllers/Admin/CategoryController.php`, `app/Views/admin/categories/index.php`, `public/assets/js/admin-categories.js`
 - Kolom atau tabel baru: `stores.is_active` (6.4)
-- Endpoint baru: `GET` dan `POST admin/login` (6.1), `GET admin` (6.2), `GET admin/applications` dan `GET admin/applications/{id}` (6.3), `GET admin/shops`, `GET admin/shops/{id}`, dan `POST admin/sellers/{id}/toggle-active` (6.4). Setujui dan tolak sekarang wajib token CSRF (6.2)
+- Endpoint baru: `GET` dan `POST admin/login` (6.1), `GET admin` (6.2), `GET admin/applications` dan `GET admin/applications/{id}` (6.3), `GET admin/shops`, `GET admin/shops/{id}`, dan `POST admin/sellers/{id}/toggle-active` (6.4), `GET` dan `POST admin/categories`, `POST admin/categories/{id}`, dan `POST admin/categories/{id}/delete` (6.6). Setujui dan tolak sekarang wajib token CSRF (6.2)
 
 ### Hasil uji
 | No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
@@ -497,13 +501,13 @@ Status: **Berjalan**
 | 3 | Negatif | Admin meminta magic link | Tidak bisa masuk. Pesannya tidak membocorkan bahwa akun itu admin | Halamannya sama persis dengan pembeli, link tidak dibuat, batas permintaannya juga sama | Salinan | Ya |
 | 4 | Negatif | Setujui pengajuan yang sudah diputuskan | 409 | 409, data tetap, pesannya tampil di halaman | Salinan | Ya |
 | 5 | Negatif | Tolak tanpa alasan | 422 | 422, data tetap, pesannya tampil di isian | Salinan | Ya |
-| 6 | Negatif | Hapus kategori yang dipakai, termasuk yang isinya hanya produk terhapus | Ditolak dengan pesan jelas | | | |
-| 7 | Negatif | Kategori kosong namanya atau sudah ada | 422 | | | |
-| 8 | Negatif | Checkout produk dari toko yang dinonaktifkan | Ditolak, pesanan baru 0 | | | |
+| 6 | Negatif | Hapus kategori yang dipakai, termasuk yang isinya hanya produk terhapus | Ditolak dengan pesan jelas | 409, pesannya menyebut jumlah produk | Salinan | Ya |
+| 7 | Negatif | Kategori kosong namanya atau sudah ada | 422 | 422, termasuk nama yang terlalu mirip | Salinan | Ya |
+| 8 | Negatif | Checkout produk dari toko yang dinonaktifkan | Ditolak, pesanan baru 0 | Ditolak, pesanan baru 0, juga saat dinonaktifkan tepat ketika Place order | Salinan | Ya |
 | 9 | Positif | Setujui dan tolak pengajuan | Status berubah, tercatat di `approval_logs` | Sesuai, lewat tombol di halaman detail | Salinan | Ya |
-| 10 | Positif | Nonaktifkan seller | Produk hilang dari katalog, akses seller ditolak, riwayat pesanan tetap utuh | | | |
-| 11 | Positif | Aktifkan kembali | Semua kembali | | | |
-| 12 | Positif | Tambah, ubah, dan hapus kategori kosong | Berhasil | | | |
+| 10 | Positif | Nonaktifkan seller | Produk hilang dari katalog, akses seller ditolak, riwayat pesanan tetap utuh | Sesuai | Salinan | Ya |
+| 11 | Positif | Aktifkan kembali | Semua kembali | Sesuai | Salinan | Ya |
+| 12 | Positif | Tambah, ubah, dan hapus kategori kosong | Berhasil | Berhasil | Salinan | Ya |
 | 13 | Positif | Angka dashboard | Sama dengan hitungan database | | | |
 
 ### Hasil uji login admin (6.1)
@@ -587,13 +591,60 @@ Tabel ini menggabungkan uji yang sejenis.
 | M10 | Positif | Seller nonaktif berbelanja | Beranda, keranjang, wishlist, pesanan tetap terbuka | Sesuai | Ya |
 | M11 | Positif | Produk, pesanan, dan toko lain | Tidak berubah | Sesuai | Ya |
 | M12 | Positif | Tampilan 320 sampai 1280, pesan sukses terlihat | Tidak melebar, pesan terlihat | Pesan awalnya tertutup bar atas, diperbaiki, lalu sesuai | Ya |
-| M13 | Positif | 74 halaman pembeli dan seller dibanding kode commit terakhir | Sama | Hanya `/admin` yang berbeda (dulu belum ada) | Ya |
+| M13 | Positif | 74 halaman pembeli dan seller dibanding kode commit terakhir | Sama | Hanya `/admin` yang berbeda (dulu belum ada). Perbandingan ini diulang di 6.5, lihat koreksinya di sana | Ya |
 | M14 | Positif | Migration dan rollback, impor `schema.sql` | Data lama tetap, 21 tabel | Sesuai | Ya |
 
 Tabel ini menggabungkan uji yang sejenis.
 
+### Hasil uji toko tutup dan status akun (6.5)
+2 Jan 2027, salinan database, HTTP dan Edge headless. 43 uji lulus (34 HTTP, 9 Edge). Uji 6.3 dan 6.4 lewat HTTP diulang dan tetap lulus.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| T1 | Negatif | Toko nonaktif, ditolak, atau menunggu: beranda, katalog, Vintage Archive, pencarian | Produknya hilang | Sesuai | Ya |
+| T2 | Negatif | Halaman toko (nama dan ID), produk, pilihan ukuran | 404 | Sesuai | Ya |
+| T3 | Negatif | Tambah ke keranjang, Buy Now, tambah ke wishlist | Ditolak | Sesuai | Ya |
+| T4 | Negatif | Barang lama di keranjang | Ditandai, tidak bisa diubah atau checkout, bisa dihapus | Sesuai | Ya |
+| T5 | Negatif | Place order dari checkout yang sudah terbuka | Ditolak, pesanan baru 0 | Sesuai | Ya |
+| T6 | Negatif | Toko dinonaktifkan tepat saat Place order | Menunggu, lalu ditolak | Sesuai, pesanan baru 0 | Ya |
+| T7 | Negatif | Akun pembeli, seller, dan admin diblokir saat sesinya terbuka | Keluar, ke login dengan pesan, data tetap | Sesuai, halaman biasa dan AJAX | Ya |
+| T8 | Negatif | Akun diblokir meminta magic link baru, akun sudah dihapus | Tidak bisa masuk, tanpa error | Sesuai | Ya |
+| T9 | Positif | Riwayat pesanan dari toko nonaktif | Utuh, nama produk tanpa link | Sesuai | Ya |
+| T10 | Positif | Toko diaktifkan lagi | Katalog, wishlist, halaman toko, dan link kembali | Sesuai | Ya |
+| T11 | Positif | Checkout lewat Buy Now dan keranjang saat toko buka | Pesanan berhasil | Sesuai | Ya |
+| T12 | Positif | 87 halaman dibanding kode commit terakhir | Sama | Hanya halaman toko yang ditolak yang berubah, dari 200 ke 404 | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
+### Hasil uji Categories (6.6)
+2 Jan 2027, salinan database, HTTP dan Edge headless. 37 uji lulus (23 HTTP, 14 Edge). Uji 6.4 lewat HTTP diulang dan tetap lulus.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| C1 | Negatif | Tamu, pembeli, dan seller: halaman, tambah, ubah, hapus | Login admin atau 403 | Sesuai | Ya |
+| C2 | Negatif | Tanpa token atau token salah | 403, data tetap | Sesuai | Ya |
+| C3 | Negatif | Nama kosong, array, 51 huruf, simbol saja, huruf non-latin, karakter tersembunyi, bukan UTF-8 | 422 saat tambah dan ubah | Sesuai, 20 dari 20 | Ya |
+| C4 | Negatif | Nama sama (beda huruf besar atau spasi), atau mirip seperti "T Shirts" | 422 | Sesuai | Ya |
+| C5 | Negatif | Hapus kategori berisi produk, atau yang isinya hanya produk terhapus | 409 dengan jumlah produknya | Sesuai | Ya |
+| C6 | Negatif | Dua tambah bersamaan, produk ditambah tepat saat kategori dihapus | Yang kedua ditolak | Sesuai | Ya |
+| C7 | Negatif | ID tidak ada, hapus dua kali | 404 | Sesuai | Ya |
+| C8 | Positif | Tambah, lalu pilih di form seller | Langsung tersedia | Sesuai | Ya |
+| C9 | Positif | Ganti nama | Produk tetap, filter katalog ikut berganti | Sesuai | Ya |
+| C10 | Positif | Hapus yang kosong | Terhapus | Sesuai | Ya |
+| C11 | Positif | Jumlah produk per kategori | Sama dengan database | Sesuai | Ya |
+| C12 | Positif | Klik beruntun, Escape, Enter, batal konfirmasi | Sesuai perintah, tersimpan sekali | Sesuai | Ya |
+| C13 | Positif | Nama 50 huruf di 320 sampai 1280 | Tidak melebar | Sesuai | Ya |
+| C14 | Positif | Produk dan pesanan, 87 halaman dibanding commit terakhir | Sama | Hanya halaman toko yang ditolak yang berbeda (dari 6.5) | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
 ### Catatan
-- Produk toko nonaktif masih tampil dan bisa dibeli sampai 6.5.
+- Menu kategori di header dan beranda tidak dibaca dari database (M23).
+- **Koreksi cara uji:** `vendor` di salinan uji semula hanya link ke `vendor` asli, sehingga class dimuat dari proyek asli. Uji fitur tetap sah karena isinya sama, tetapi perbandingan dengan kode commit lama di 6.4 (M13) tidak sah. Perbandingan itu diulang dengan autoloader salinan sendiri (87 halaman dibanding commit `b26c57c`): yang berbeda hanya `/admin`, halaman toko yang ditolak, dan label "Active" yang memang dihapus.
+- Akun yang diblokir keluar saat membuka halaman atau menekan tombol yang butuh login. Halaman publik, termasuk keranjang dan wishlist miliknya, masih bisa dilihat sampai saat itu.
+- Login sekarang menolak semua status selain `active`, supaya sama dengan filter.
+- Pesanan yang sudah ada dari toko nonaktif tetap ada, tetapi sellernya tidak bisa memprosesnya. Perlu diputuskan di 7A.
+- Keranjang melebar di ponsel (404 di layar 375 piksel), sudah ada sebelum 6.5. Untuk tahap 9.
 - `StoreController` dulu sudah mencari kolom `is_active` di toko. Dengan kolom baru, label "Active" akan muncul di halaman toko, termasuk toko yang ditolak. Pembacaannya dihapus.
 - Kolom Last updated memakai `updated_at`, karena tanggal kirim ulang tidak disimpan terpisah.
 - Dashboard baru berisi jumlah pengajuan Pending, angka lainnya di 6.7.
@@ -826,3 +877,5 @@ Status: **Belum**
 | 2 Jan 2027 | 6.2: kerangka halaman admin di `admin`, halaman penolakan, link Admin Panel, dan CSRF untuk setujui dan tolak. Lulus 37 uji di salinan |
 | 2 Jan 2027 | 6.3: halaman Seller Applications (daftar, cari, filter, detail, setujui, tolak, riwayat). Lulus 31 uji di salinan |
 | 2 Jan 2027 | 6.4: kolom `stores.is_active` (migration dijalankan di `ecommerce_db` setelah disetujui) dan halaman Seller Management. Lulus 33 uji di salinan |
+| 2 Jan 2027 | 6.5: produk dan halaman toko yang nonaktif, ditolak, atau menunggu tidak bisa dilihat dan dibeli. Akun yang diblokir langsung dikeluarkan. Lulus 43 uji di salinan |
+| 2 Jan 2027 | 6.6: halaman Categories (tambah, ganti nama, hapus kalau kosong). Ditemukan M23. Lulus 37 uji di salinan |

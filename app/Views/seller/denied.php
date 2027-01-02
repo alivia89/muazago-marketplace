@@ -13,7 +13,7 @@ if ($storeStatus === 'pending') {
     $icon = 'close-circle-outline';
 } elseif ($storeStatus === 'approved' && (int) $store['is_active'] !== 1) {
     $title = 'Your shop has been deactivated';
-    $message = 'An administrator turned off this shop, so Shop Manager is not available. You can still buy on MuazaGo.';
+    $message = 'An administrator turned off this shop, so buyers cannot see it and Shop Manager is not available. You can still buy on MuazaGo.';
     $icon = 'pause-circle-outline';
 } else {
     $title = 'This page is for sellers';

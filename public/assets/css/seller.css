@@ -98,6 +98,18 @@
 #mzDecision form .mz-btn:disabled { opacity: .6; cursor: progress; }
 #mzDecision .mz-review-message { margin-top: 18px; }
 
+/* KATEGORI (admin) */
+.mz-category-add { display: flex; align-items: flex-start; gap: 12px; max-width: 520px; margin-bottom: 22px; }
+.mz-category-add .mz-field, .mz-category-rename .mz-field { flex: 1; margin-top: 0; }
+.mz-category-add .mz-btn { margin-top: 22px; }
+.mz-category-rename { flex: 1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; max-width: 480px; }
+.mz-category-rename .mz-field { min-width: 180px; }
+.mz-category-rename .mz-back-btn { background: #fff; cursor: pointer; }
+.mz-category-rename[hidden], .mz-listing-actions[hidden] { display: none; }
+#mzCategories button.mz-btn, #mzCategories .mz-back-btn { font-size: 12px; font-weight: 600; }
+#mzCategories .mz-btn:disabled { opacity: .6; cursor: progress; }
+.mz-category-note { margin-bottom: 14px; color: var(--mz-grey); font-size: 12px; }
+
 /* HALAMAN PENOLAKAN */
 .mz-denied-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 

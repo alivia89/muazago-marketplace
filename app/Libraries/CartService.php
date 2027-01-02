@@ -2,6 +2,8 @@
 
 namespace App\Libraries;
 
+use App\Models\ProductModel;
+
 /**
  * Logika bersama untuk keranjang & checkout.
  * Tabel: carts (buyer_id), cart_items, products, product_variants, stores, product_images.
@@ -59,14 +61,8 @@ class CartService
      */
     public function resolve(int $productId, ?int $variantId): array
     {
-        // Produk nonaktif atau terhapus tidak boleh masuk keranjang maupun Buy Now.
-        $product = $this->db->table('products')->select('id')
-            ->where('id', $productId)
-            ->where('is_active', 1)
-            ->where('deleted_at', null)
-            ->get()->getRowArray();
-
-        if (! $product) {
+        // Produk nonaktif atau terhapus, dan produk dari toko yang tutup, tidak boleh masuk keranjang maupun Buy Now.
+        if (! ProductModel::isAvailable($productId)) {
             return ['variant_id' => null, 'max' => null, 'error' => 'This product is no longer available.'];
         }
 
@@ -127,13 +123,13 @@ class CartService
         return $this->normalize($builder->get()->getResultArray());
     }
 
-    /** Sengaja tidak difilter: produk nonaktif/terhapus tetap diambil, lalu ditandai lewat 'available'. */
+    /** Sengaja tidak difilter: produk nonaktif/terhapus dan produk dari toko yang tutup tetap diambil, lalu ditandai lewat 'available'. */
     private function baseQuery()
     {
         return $this->db->table('products p')
             ->select(
                 'p.id AS product_id, p.name, p.price, p.is_vintage, p.store_id, p.is_active, p.deleted_at,
-                 s.store_name AS storeName, v.id AS variant_id, v.size, v.quantity AS stock,
+                 s.store_name AS storeName, s.approval_status, s.is_active AS storeActive, v.id AS variant_id, v.size, v.quantity AS stock,
                  (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.id ASC LIMIT 1) AS image',
                 false
             )
@@ -148,7 +144,8 @@ class CartService
                 ? base_url('assets/images/products/clothes-1.jpg')
                 : (preg_match('#^https?://#i', $image) ? $image : base_url(ltrim($image, '/')));
 
-            $row['available'] = (int) $row['is_active'] === 1 && $row['deleted_at'] === null;
+            $row['available'] = (int) $row['is_active'] === 1 && $row['deleted_at'] === null
+                && $row['approval_status'] === 'Approved' && (int) $row['storeActive'] === 1;
             $row['price'] = (float) $row['price'];
             $row['quantity'] = (int) $row['quantity'];
             $row['size'] = (string) ($row['size'] ?? '');
