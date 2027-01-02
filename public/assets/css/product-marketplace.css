@@ -281,7 +281,7 @@
 }
 
 .mz-product-marketplace-page .mz-product-purchase-actions {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
     margin-top: 13px;
 }
@@ -704,10 +704,6 @@
 
     .mz-product-purchase-actions {
         grid-template-columns: 1fr 1fr !important;
-    }
-
-    .mz-product-marketplace-page .mz-product-purchase-actions .mz-product-chat-seller {
-        grid-column: 1 / -1;
     }
 
     .mz-related-product-grid,

@@ -1,13 +1,14 @@
 <?php
 /**
  * Sidebar halaman admin, gayanya memakai seller.css. Kirim: $active.
- * Tambahkan menu di sini hanya kalau halamannya sudah ada (My Profile 6.7, komisi di 7C).
+ * Tambahkan menu di sini hanya kalau halamannya sudah ada (komisi di 7C).
  */
 $adminMenu = [
     'dashboard' => ['label' => 'Dashboard', 'icon' => 'grid-outline', 'url' => site_url('admin')],
     'applications' => ['label' => 'Seller Applications', 'icon' => 'document-text-outline', 'url' => site_url('admin/applications')],
     'shops' => ['label' => 'Seller Management', 'icon' => 'storefront-outline', 'url' => site_url('admin/shops')],
     'categories' => ['label' => 'Categories', 'icon' => 'albums-outline', 'url' => site_url('admin/categories')],
+    'profile' => ['label' => 'My Profile', 'icon' => 'person-outline', 'url' => site_url('admin/profile')],
 ];
 $adminName = trim((string) session('full_name')) ?: (string) session('username');
 ?>

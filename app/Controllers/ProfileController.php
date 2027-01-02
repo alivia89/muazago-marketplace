@@ -8,7 +8,10 @@ use App\Models\UserModel;
 
 class ProfileController extends BaseController
 {
-    private function userId(): int
+    /** Halaman tujuan setelah menyimpan. Diganti di Admin\AdminProfileController. */
+    protected string $page = 'profile';
+
+    protected function userId(): int
     {
         return (int) session()->get('user_id');
     }
@@ -54,8 +57,15 @@ class ProfileController extends BaseController
     {
         $userId = $this->userId();
 
+        // Kiriman berupa array atau bukan UTF-8 dianggap kosong
+        $input = [];
+        foreach (['full_name', 'username'] as $field) {
+            $value = $this->request->getPost($field);
+            $input[$field] = is_string($value) && mb_check_encoding($value, 'UTF-8') ? trim($value) : '';
+        }
+
         $rules = [
-            'full_name' => 'required|min_length[2]|max_length[120]',
+            'full_name' => ['label' => 'Full name', 'rules' => 'required|min_length[2]|max_length[120]'],
             'username'  => [
                 'label' => 'Username',
                 'rules' => "required|min_length[3]|max_length[30]|regex_match[/^[a-z0-9]+(-[a-z0-9]+)*$/]|is_unique[users.username,id,{$userId}]",
@@ -66,22 +76,18 @@ class ProfileController extends BaseController
             ],
         ];
 
-        if (! $this->validate($rules)) {
-            return redirect()->to(site_url('profile'))
-                ->withInput()
+        if (! $this->validateData($input, $rules)) {
+            // Sama dengan withInput(), tetapi memakai isian yang sudah dibersihkan
+            return redirect()->to(site_url($this->page))
+                ->with('_ci_old_input', ['get' => [], 'post' => $input])
                 ->with('profile_errors', $this->validator->getErrors());
         }
 
-        $username = trim((string) $this->request->getPost('username'));
+        (new UserModel())->update($userId, $input);
 
-        (new UserModel())->update($userId, [
-            'full_name' => trim((string) $this->request->getPost('full_name')),
-            'username'  => $username,
-        ]);
+        session()->set($input);
 
-        session()->set(['username' => $username, 'full_name' => trim((string) $this->request->getPost('full_name'))]);
-
-        return redirect()->to(site_url('profile'))->with('success', 'Profile updated.');
+        return redirect()->to(site_url($this->page))->with('success', 'Profile updated.');
     }
 
     /**

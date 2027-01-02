@@ -4,7 +4,7 @@ namespace App\Models;
 
 use CodeIgniter\Database\BaseBuilder;
 
-/** Data toko untuk halaman admin: Seller Applications dan Seller Management. */
+/** Data toko untuk halaman admin: Dashboard, Seller Applications, dan Seller Management. */
 class AdminStoreModel
 {
     /** Toko beserta pemiliknya. $q mencari di nama toko, URL, dan data pemilik. */
@@ -29,6 +29,22 @@ class AdminStoreModel
         }
 
         return $builder;
+    }
+
+    /** Angka Dashboard. Satu baris stores = satu pengajuan. Produk terhapus tidak dihitung. */
+    public function totals(): array
+    {
+        $db = db_connect();
+        $row = $db->table('stores')
+            ->select('COUNT(*) AS applications', false)
+            ->select("SUM(approval_status = 'Pending') AS pending", false)
+            ->select("SUM(approval_status = 'Approved') AS approved", false)
+            ->select("SUM(approval_status = 'Approved' AND is_active = 1) AS active", false)
+            ->get()->getRowArray();
+
+        return array_map('intval', $row) + [
+            'products' => $db->table('products')->where('deleted_at', null)->countAllResults(),
+        ];
     }
 
     /** Keputusan admin untuk satu toko, terbaru di atas. */

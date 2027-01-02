@@ -1,3 +1,13 @@
+<?php
+// [judul, angka, halaman tujuan]. Belum ada halaman admin untuk produk, jadi tidak diberi link.
+$tiles = [
+    ['Total applications', $totals['applications'], 'admin/applications'],
+    ['Waiting for review', $totals['pending'], 'admin/applications?status=pending'],
+    ['Approved sellers', $totals['approved'], 'admin/shops'],
+    ['Active sellers', $totals['active'], 'admin/shops?status=active'],
+    ['Total products', $totals['products'], null],
+];
+?>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -28,11 +38,26 @@
         <?= view('components/seller-topbar', ['title' => $title]) ?>
 
         <main class="mz-seller-content">
+            <div class="mz-stats">
+                <?php foreach ($tiles as [$label, $value, $url]): ?>
+                    <?php if ($url !== null): ?>
+                        <a class="mz-stat" href="<?= site_url($url) ?>"><span><?= $label ?></span><strong><?= number_format($value) ?></strong></a>
+                    <?php else: ?>
+                        <div class="mz-stat"><span><?= $label ?></span><strong><?= number_format($value) ?></strong></div>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </div>
+
             <div class="mz-orders-empty">
                 <div class="mz-orders-empty-icon"><ion-icon name="document-text-outline"></ion-icon></div>
-                <h3><?= $pending ?> seller application<?= $pending === 1 ? '' : 's' ?> waiting for review</h3>
-                <p><?= $pending === 0 ? 'New applications will be counted here.' : 'These shops cannot sell until they are approved.' ?></p>
-                <?php if ($pending > 0): ?><a href="<?= site_url('admin/applications?status=pending') ?>" class="mz-btn">Review applications</a><?php endif; ?>
+                <?php if ($totals['pending'] > 0): ?>
+                    <h3><?= $totals['pending'] ?> seller application<?= $totals['pending'] === 1 ? '' : 's' ?> waiting for review</h3>
+                    <p>These shops cannot sell until they are approved.</p>
+                    <a href="<?= site_url('admin/applications?status=pending') ?>" class="mz-btn">Review applications</a>
+                <?php else: ?>
+                    <h3>No applications waiting for review</h3>
+                    <p>New seller applications will appear here.</p>
+                <?php endif; ?>
             </div>
         </main>
 

@@ -507,7 +507,7 @@
 
 .mz-product-purchase-actions {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
     margin-top: 25px;
 }
@@ -544,17 +544,6 @@
 
 .mz-product-buy-now:hover {
     background: #eff7f1;
-}
-
-.mz-product-chat-seller {
-    border: 1px solid #e1e8e1;
-    background: #fff;
-    color: #46564a;
-}
-
-.mz-product-chat-seller:hover {
-    border-color: #19845e;
-    color: #19845e;
 }
 
 /* SIGN IN */
@@ -1148,14 +1137,6 @@
         font-size: 25px;
     }
 
-    .mz-product-purchase-actions {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .mz-product-chat-seller {
-        grid-column: 1 / -1;
-    }
-
     .mz-product-benefits {
         justify-content: flex-start;
     }
@@ -1209,10 +1190,6 @@
 
     .mz-product-purchase-actions {
         grid-template-columns: 1fr;
-    }
-
-    .mz-product-chat-seller {
-        grid-column: auto;
     }
 
     .mz-sign-in-to-buy {

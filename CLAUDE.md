@@ -55,11 +55,13 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 ### View dan JavaScript
 - Tidak ada layout induk. Tiap view adalah halaman HTML lengkap yang memanggil `components/header` dan komponen lain, serta memuat CSS dan JS-nya sendiri. Ikon memakai Ionicons dari CDN.
 - `cart-actions.js` menangani tombol `data-cart-action` di semua kartu produk, `wishlist.js` menangani `data-wishlist-toggle`. Alamat server dibaca dari `window.MZ`, dicetak di `components/header.php`.
+- Menu kategori di header, kartu kategori beranda, dan filter katalog dibaca dari tabel `categories` lewat `CategoryModel::menu()`. Alamat `?category=` selalu dibuat dengan `CategoryModel::slug()`.
+- `old()` sudah mengamankan teks. Di dalam `esc()` pakai `old('nama', $awal, false)`, supaya tanda petik tidak berubah.
 - Halaman keranjang dan wishlist punya skrip inline sendiri dan tidak memuat dua file itu.
 - `public/src/` tidak dimuat view mana pun.
 - Pendaftaran seller ada di `seller/apply` (`seller/apply.php`, `seller-apply.js`), memakai header marketplace. Isinya mengikuti status toko, toko Approved dialihkan ke Listings. Skripnya memakai `sellerPost()`, jadi `seller-listings.js` harus dimuat lebih dulu. Link-nya ada di menu akun, footer, dan halaman penolakan.
 - Halaman seller punya tampilan sendiri, tanpa `components/header` dan `components/footer`: `components/seller-sidebar`, `components/seller-topbar`, dan `components/page-scripts`, gayanya di `seller.css`. Menu baru ditambahkan di sidebar hanya kalau halamannya sudah ada. Halaman ini tidak punya `window.MZ`.
-- Halaman admin memakai kerangka dan `seller.css` yang sama, dengan `components/admin-sidebar` dan `components/seller-topbar`. Menunya juga hanya untuk halaman yang sudah ada. Contohnya `admin/dashboard.php` (alamat `admin`).
+- Halaman admin memakai kerangka dan `seller.css` yang sama, dengan `components/admin-sidebar` dan `components/seller-topbar`. Menunya juga hanya untuk halaman yang sudah ada. Contohnya `admin/dashboard.php` (alamat `admin`, angkanya dari `AdminStoreModel::totals()`). My Profile admin (`admin/profile`, `AdminProfileController`) mewarisi `ProfileController::update()`, jadi perubahan aturan nama dan username berlaku untuk admin dan pembeli.
 - Seller Applications ada di `admin/applications` (`SellerApplicationsController`, hanya menampilkan). Seller Management ada di `admin/shops` (`SellerManagementController`, hanya toko Approved), tombolnya `POST admin/sellers/{id}/toggle-active` yang menerima `is_active` 0 atau 1. Data keduanya dari `AdminStoreModel`. Setujui, tolak, dan aktif/nonaktif dikirim `admin-decisions.js` lewat `sellerPost()`, jadi `seller-listings.js` harus dimuat lebih dulu.
 - `components/account-menu` (menu akun) dan `components/page-scripts` (dropdown dan kunci form POST) dipakai bersama oleh header marketplace dan halaman seller. `header.php` sudah memanggil keduanya, jadi jangan dipanggil dua kali. Link toko dan Admin Panel di menu akun (Sell now, My application, Shop Manager, Admin Panel) membaca role dan status toko dari database, bukan sesi.
 - Nama view di `view()` harus sama persis dengan nama folder dan filenya, termasuk huruf besar (`Auth/login`). Windows tidak membedakannya, server Linux membedakan.
@@ -79,7 +81,7 @@ Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `
 Kalau ada yang bertentangan, yang di atas menang:
 
 1. **File ini** — keputusan terbaru, paling ringkas
-2. **`docs/MuazaGo_Tahap4-9_Rencana.md`** (rencana dan daftar masalah M1-M23) dan **`docs/MuazaGo_Tahap4-9_Progress.md`** (posisi terakhir dan keputusan K1-K14). **Baca file progress dulu sebelum melanjutkan pekerjaan.**
+2. **`docs/MuazaGo_Tahap4-9_Rencana.md`** (rencana dan daftar masalah M1-M23) dan **`docs/MuazaGo_Tahap4-9_Progress.md`** (posisi terakhir dan keputusan K1-K15). **Baca file progress dulu sebelum melanjutkan pekerjaan.**
 3. **`docs/Rencana_Pengembangan_MuazaGo_v2.md`** — dokumen induk: ruang lingkup, rancangan menu, struktur data aktual, rencana pengujian, struktur laporan
 4. **`docs/MuazaGo_Alur_Pengembangan.md`** dan file progress tahap 3B — riwayat dan hasil pengujian
 5. **`docs/MuazaGo_Koreksi_Rencana_Final.md`** — jejak koreksi terhadap rencana versi 1
@@ -109,7 +111,7 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
 | 4 | Halaman dan form Listings seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
 | 5 | Pendaftaran seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
-| 6 | Menu admin | Berjalan. 6.1 (login admin), 6.2 (kerangka halaman, CSRF), 6.3 (Seller Applications), 6.4 (Seller Management), 6.5 (toko tutup dan status akun), dan 6.6 (Categories) selesai 2 Jan 2027, berikutnya 6.7 |
+| 6 | Menu admin | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9. Berikutnya 7A |
 | 7 sampai 9 | Pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
@@ -147,7 +149,8 @@ Dulu semua relasi memakai ON DELETE CASCADE, jadi hapus kategori ikut menghapus 
 Aturan untuk kode baru:
 - Menghapus kategori, produk, ukuran, toko, atau user yang masih dipakai ditolak MySQL (error 1451). Menu admin harus mengecek dulu dan menampilkan pesan yang jelas.
 - Kategori yang isinya hanya produk soft delete tetap tidak bisa dihapus. Hitung produknya **tanpa** filter `deleted_at`.
-- **Masih CASCADE:** `order_items` dan `payments` ke `orders`, `payments` ke `payment_methods` dan `currencies`, `approval_logs` ke `users`. Jangan hapus baris induknya. Tinjau di tahap pembayaran dan admin.
+- **Masih CASCADE:** `order_items` dan `payments` ke `orders`, `payments` ke `payment_methods` dan `currencies`. Jangan hapus baris induknya. Tinjau di tahap pembayaran.
+- `approval_logs.acted_by` ke `users` juga RESTRICT sejak 6.8 (`ProtectApprovalLogs`). Admin yang pernah memutuskan pengajuan tidak bisa dihapus, cukup ubah `account_status`.
 - Urutan argumen `addForeignKey()` di CI4: `onUpdate` dulu, baru `onDelete`.
 - Rollback migration ini mengembalikan CASCADE.
 
@@ -216,6 +219,8 @@ Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel
 - **Mata uang (K14):** USD saja, tanpa konversi. Metode QRIS dibiarkan dulu, ditinjau lagi di tahap 8.
 - Alur pesanan: Pending Approval -> (seller setujui + isi ongkir) -> Awaiting Payment -> Paid -> Shipped (seller isi nomor resi) -> Completed (buyer konfirmasi).
 - Pengiriman ditangani ekspedisi luar (JNE dan sejenisnya). Sistem **tidak** terhubung API ekspedisi, hanya menyimpan nomor resi sebagai teks. Status Delivered sebaiknya dihilangkan karena tidak bisa diisi otomatis.
+- **Tidak ada fitur chat** (2 Jan 2027): jangan tambahkan ikon, tombol, atau link Messages dan Chat Seller.
+- **Penolakan dan pembatalan pesanan (K7, K11, K15, 2 Jan 2027):** seller menolak dengan status `Rejected` dan alasan. Pembeli boleh batal saat Awaiting Payment. Pesanan di toko nonaktif tidak bisa diproses seller, tetapi boleh dibatalkan pembeli.
 - Ongkir diisi manual seller per pesanan. Tabel tarif per wilayah tidak dibuat.
 - Stok berkurang sekali saat status Paid, dalam satu transaksi bersama perubahan status.
 - **Form pendaftaran seller (K2, 2 Jan 2027):** nama toko, URL toko, negara, dan deskripsi. Alamat dan telepon tidak dibuat. Negara wajib, dikirim sebagai kode dari `AddressModel::COUNTRIES` dan disimpan sebagai nama. Deskripsi opsional, maksimal 500 huruf.
@@ -244,6 +249,5 @@ Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Ren
 - Form edit seller menyimpan stok sebagai angka jadi. Setelah `pay()` mengurangi stok (tahap 8), form yang sudah lama terbuka bisa mengembalikan stok yang baru terjual. Cara mencegahnya diputuskan di tahap 8, sebelum route `pay` dipasang.
 - Hak seller sebagai pembeli belum diputuskan. Saat ini seller bisa membeli produknya sendiri.
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok dan penyimpanan tarif komisi selesai di tahap 8 (langkah 8.7).
-- Menu kategori di header dan beranda ditulis langsung di view (`?category=clothes`, `jacket`, `mens-fashion`, `sports`), tidak dibaca dari database. Kalau kategori Clothes atau Jacket diganti nama, link itu tidak menemukan produk. Tercatat sebagai M23.
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
-- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin baru Dashboard (isinya baru jumlah pengajuan Pending, dilengkapi di 6.7), Seller Applications, Seller Management, dan Categories.
+- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin baru Dashboard, Seller Applications, Seller Management, Categories, dan My Profile.

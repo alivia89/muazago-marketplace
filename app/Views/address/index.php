@@ -127,14 +127,14 @@ $bad = static fn (string $f): string => isset($errors[$f]) ? 'is-invalid' : '';
 
                     <div class="mz-field">
                         <label for="label">Address label <em>(optional)</em></label>
-                        <input type="text" id="label" name="label" maxlength="50" value="<?= esc(old('label')) ?>" placeholder="e.g. Home, Office, Apartment">
+                        <input type="text" id="label" name="label" maxlength="50" value="<?= esc(old('label', null, false)) ?>" placeholder="e.g. Home, Office, Apartment">
                         <small>A tag or short name to easily distinguish this address.</small>
                         <?= $err('label') ?>
                     </div>
 
                     <div class="mz-field">
                         <label for="recipient">Recipient name <b>*</b></label>
-                        <input type="text" id="recipient" name="recipient" class="<?= $bad('recipient') ?>" value="<?= esc(old('recipient')) ?>" placeholder="e.g. John Doe" required>
+                        <input type="text" id="recipient" name="recipient" class="<?= $bad('recipient') ?>" value="<?= esc(old('recipient', null, false)) ?>" placeholder="e.g. John Doe" required>
                         <?= $err('recipient') ?>
                     </div>
 
@@ -146,7 +146,7 @@ $bad = static fn (string $f): string => isset($errors[$f]) ? 'is-invalid' : '';
                                     <option value="<?= esc($dial) ?>" <?= old('phone_code', '+62') === $dial ? 'selected' : '' ?>><?= $flag ?> <?= esc($name) ?> (<?= esc($dial) ?>)</option>
                                 <?php endforeach; ?>
                             </select>
-                            <input type="tel" id="phone" name="phone" class="<?= $bad('phone') ?>" value="<?= esc(old('phone')) ?>" placeholder="8123456789" inputmode="tel" required>
+                            <input type="tel" id="phone" name="phone" class="<?= $bad('phone') ?>" value="<?= esc(old('phone', null, false)) ?>" placeholder="8123456789" inputmode="tel" required>
                         </div>
                         <?= $err('phone') ?><?= $err('phone_code') ?>
                     </div>
@@ -166,28 +166,28 @@ $bad = static fn (string $f): string => isset($errors[$f]) ? 'is-invalid' : '';
 
                     <div class="mz-field">
                         <label for="street">Street address <b>*</b></label>
-                        <input type="text" id="street" name="street" class="<?= $bad('street') ?>" value="<?= esc(old('street')) ?>" placeholder="House number and street name" required>
+                        <input type="text" id="street" name="street" class="<?= $bad('street') ?>" value="<?= esc(old('street', null, false)) ?>" placeholder="House number and street name" required>
                         <?= $err('street') ?>
                     </div>
 
                     <div class="mz-field">
                         <label for="unit">Apartment, suite, unit <em>(optional)</em></label>
-                        <input type="text" id="unit" name="unit" value="<?= esc(old('unit')) ?>" placeholder="Apt, Suite, Unit, Building, Floor, etc.">
+                        <input type="text" id="unit" name="unit" value="<?= esc(old('unit', null, false)) ?>" placeholder="Apt, Suite, Unit, Building, Floor, etc.">
                     </div>
 
                     <div class="mz-field-row">
                         <div class="mz-field">
                             <label for="city">City <b>*</b></label>
-                            <input type="text" id="city" name="city" class="<?= $bad('city') ?>" value="<?= esc(old('city')) ?>" placeholder="City" required>
+                            <input type="text" id="city" name="city" class="<?= $bad('city') ?>" value="<?= esc(old('city', null, false)) ?>" placeholder="City" required>
                             <?= $err('city') ?>
                         </div>
                         <div class="mz-field">
                             <label for="region">State / Province <em>(optional)</em></label>
-                            <input type="text" id="region" name="region" value="<?= esc(old('region')) ?>" placeholder="State or Province">
+                            <input type="text" id="region" name="region" value="<?= esc(old('region', null, false)) ?>" placeholder="State or Province">
                         </div>
                         <div class="mz-field">
                             <label for="postal">Postal code <em>(optional)</em></label>
-                            <input type="text" id="postal" name="postal" value="<?= esc(old('postal')) ?>" placeholder="ZIP / Postal code">
+                            <input type="text" id="postal" name="postal" value="<?= esc(old('postal', null, false)) ?>" placeholder="ZIP / Postal code">
                         </div>
                     </div>
 

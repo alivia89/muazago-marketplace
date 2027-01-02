@@ -258,9 +258,6 @@ $storeInitial = mb_strtoupper(mb_substr(trim($storeName) !== '' ? trim($storeNam
                         <button type="button" class="mz-product-buy-now" data-pending-action="buy">
                             <ion-icon name="flash-outline"></ion-icon> Buy Now
                         </button>
-                        <button type="button" class="mz-product-chat-seller" data-pending-action="chat">
-                            <ion-icon name="chatbubble-outline"></ion-icon> Chat Seller
-                        </button>
                     </div>
                 <?php else: ?>
                     <div class="mz-sign-in-to-buy">
@@ -325,7 +322,7 @@ $storeInitial = mb_strtoupper(mb_substr(trim($storeName) !== '' ? trim($storeNam
                         <ion-icon name="refresh-outline"></ion-icon>
                         <div>
                             <strong>Returns</strong>
-                            <p>Please contact the seller and review the applicable marketplace terms before placing an order. A product-specific return policy is not available in the current database.</p>
+                            <p>Please review the applicable marketplace terms before placing an order. A product-specific return policy is not available in the current database.</p>
                         </div>
                     </div>
                 </div>
@@ -333,7 +330,7 @@ $storeInitial = mb_strtoupper(mb_substr(trim($storeName) !== '' ? trim($storeNam
                 <div class="mz-product-tab-panel" data-tab-panel="reviews" hidden>
                     <h3>Customer Reviews</h3>
                     <div class="mz-review-empty">
-                        <ion-icon name="chatbox-ellipses-outline"></ion-icon>
+                        <ion-icon name="star-outline"></ion-icon>
                         <strong>No reviews yet</strong>
                         <p>Customer reviews will appear here when the review feature is available.</p>
                     </div>

@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Tahap 5 lulus 2 Jan 2027. Tahap 6 berjalan: 6.1 sampai 6.6 selesai 2 Jan 2027. Berikutnya 6.7.
+**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Tahap 5 lulus 2 Jan 2027. Tahap 6 lulus 2 Jan 2027, perbaikan sebelum 7A selesai. Berikutnya tahap 7A.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -16,7 +16,7 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 | 1 | 4.0 | Perbaikan kecil | 6 / 6 | 7 / 7 | Lulus 30 Des 2026 |
 | 2 | 4 | Halaman dan form Listings seller | 12 / 12 | 8 / 8 | Lulus 2 Jan 2027 |
 | 3 | 5 | Pendaftaran seller | 8 / 8 | 3 / 3 | Lulus 2 Jan 2027 |
-| 4 | 6 | Menu admin tanpa komisi | 8 / 8 | 4 / 5 | Berjalan |
+| 4 | 6 | Menu admin tanpa komisi | 8 / 8 | 5 / 5 | Lulus 2 Jan 2027 |
 | 5 | 7A | Seller menyetujui pesanan | 0 / 5 | 0 / 3 | Belum |
 | 6 | 8 | Stok dan pembayaran | 0 / 9 | 0 / 5 | Belum |
 | 7 | 7B | Pengiriman | 0 / 4 | 0 / 3 | Belum |
@@ -35,19 +35,20 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 | K4 | Login admin | 6 | Disetujui: email dan password, magic link ditolak untuk admin | 29 Des 2026 |
 | K5 | Cara menonaktifkan seller | 6 | Disetujui: kolom aktif di `stores`, bukan `users.account_status`, supaya orangnya tetap bisa berbelanja | 2 Jan 2027 |
 | K6 | Kategori bisa dinonaktifkan? | 6 | Disetujui: tidak, cukup boleh dihapus kalau kosong | 2 Jan 2027 |
-| K7 | Status saat seller menolak pesanan | 7A | Belum | |
+| K7 | Status saat seller menolak pesanan | 7A | Disetujui: status `Rejected` dengan alasan, beda dari Cancelled oleh pembeli. Butuh kolom alasan di `orders` | 2 Jan 2027 |
 | K8 | Kapan tarif komisi disimpan | 8 | Disetujui: saat Paid, lalu dihitung sebagai komisi final saat Completed. Kolom tarifnya dibuat di tahap 8 | 2 Jan 2027 |
 | K9 | Produk dinonaktifkan setelah pesanan disetujui | 8 | Belum | |
 | K10 | Foto terakhir boleh dihapus? | 4 | Disetujui: tidak boleh, minimal 1 foto. Peninjauan ulang keputusan 3B.3D | 29 Des 2026 |
-| K11 | Pembeli boleh batal saat Awaiting Payment? | 7A | Belum | |
+| K11 | Pembeli boleh batal saat Awaiting Payment? | 7A | Disetujui: boleh, karena stok belum berkurang | 2 Jan 2027 |
 | K12 | Produk perlu persetujuan admin satu per satu? | 6 | Disetujui: tidak, produk terbit langsung. Yang dicek status tokonya | 29 Des 2026 |
 | K13 | Konsep aliran uang | 7C | Disetujui: uang lewat MuazaGo dulu, diteruskan ke seller setelah Completed dipotong komisi, ongkir utuh untuk seller. Bukan split payment. Di sistem hanya simulasi: angkanya dihitung dan dicatat, tanpa saldo, transfer, atau data rekening seller | 2 Jan 2027 |
 | K14 | Mata uang | 8 | Disetujui: USD saja, tanpa konversi. QRIS dibiarkan dulu, ditinjau lagi di tahap 8 karena QRIS asli memakai rupiah | 2 Jan 2027 |
+| K15 | Pesanan di toko yang dinonaktifkan | 7A | Disetujui: seller tidak bisa memproses, pembeli boleh membatalkan, dan pesanan bisa diproses lagi kalau tokonya diaktifkan | 2 Jan 2027 |
 
 ## Masalah
 | No | Tingkat | Diperbaiki di | Status |
 |---|---|---|---|
-| M1 | Tinggi | 4.0, 5, 6 | Sisi pembeli terpasang 30 Des 2026. Pendaftaran seller (5) selesai 2 Jan 2027, admin (6) belum |
+| M1 | Tinggi | 4.0, 5, 6 | Sisi pembeli terpasang 30 Des 2026. Pendaftaran seller (5) dan admin (6.2) 2 Jan 2027. Selesai |
 | M2 | Tinggi | 8 | Belum |
 | M3 | Tinggi | 8 | Belum |
 | M4 | Sedang | 8 | Belum |
@@ -55,7 +56,7 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 | M6 | Rendah | 4.0 | Selesai 29 Des 2026 |
 | M7 | Rendah | 4.0 | Selesai 30 Des 2026 |
 | M8 | Sedang | 8, menunggu K1 | Belum |
-| M9 | Sedang | 4, 6 | Sisi seller selesai 30 Des 2026, admin (6) belum |
+| M9 | Sedang | 4, 6 | Selesai. Sisi seller 30 Des 2026, admin 2 Jan 2027 (6.2) |
 | M10 | Sedang | 4.0 (pembeli), 4 (seller) | Selesai 1 Jan 2027. Pembeli 30 Des 2026, seller lewat 4.3 sampai 4.5 |
 | M11 | Rendah | 4 | Selesai 30 Des 2026 |
 | M12 | Rendah | 4 | Selesai 1 Jan 2027 |
@@ -63,13 +64,13 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 | M14 | Tinggi | 6 | Selesai 2 Jan 2027 (6.5) |
 | M15 | Tinggi | 6 | Selesai 2 Jan 2027 |
 | M16 | Sedang | 6 | Selesai 2 Jan 2027 (6.5) |
-| M17 | Sedang | 6 | Belum |
+| M17 | Sedang | 6 | Selesai 2 Jan 2027 (6.8) |
 | M18 | Sedang | 7A | Belum |
 | M19 | Rendah | 8 | Belum |
 | M20 | Rendah | 4.0 | Selesai 30 Des 2026 |
 | M21 | Sedang | 4.0f, 9 | Sementara tertangani lewat database/schema.sql. Migration yang benar dan data awal tetap dikerjakan di tahap 9. |
 | M22 | Rendah | 7D | Belum |
-| M23 | Sedang | Belum ditentukan | Belum. Ditemukan 2 Jan 2027 (6.6) |
+| M23 | Sedang | Sebelum 7A | Selesai 2 Jan 2027 |
 
 Penjelasan tiap nomor ada di bagian 2 rencana.
 
@@ -466,7 +467,7 @@ Tabel ini menggabungkan uji yang sejenis.
 ---
 
 ## Tahap 6: Menu admin tanpa komisi
-Status: **Berjalan**
+Status: **Lulus 2 Jan 2027**
 
 ### Langkah
 - [x] 6.1 Login admin (M15)
@@ -475,8 +476,8 @@ Status: **Berjalan**
 - [x] 6.4 Seller Management
 - [x] 6.5 Toko nonaktif dan status akun (M14, M16)
 - [x] 6.6 Categories
-- [ ] 6.7 Dashboard dan My Profile
-- [ ] 6.8 Relasi approval_logs (M17)
+- [x] 6.7 Dashboard dan My Profile
+- [x] 6.8 Relasi approval_logs (M17)
 
 ### Perubahan
 - File diubah: `app/Config/Routes.php`, `app/Controllers/LoginController.php` (magic link ditolak untuk admin), `app/Filters/AuthFilter.php` (tamu di alamat `admin/` ke `admin/login`), `app/Filters/CsrfFilter.php` (isian form berpassword tidak disimpan di sesi), `public/assets/css/login.css` (6.1)
@@ -490,8 +491,13 @@ Status: **Berjalan**
 - File diubah (6.5): `app/Models/ProductModel.php`, `app/Models/StorefrontModel.php`, `app/Models/WishlistModel.php`, `app/Libraries/CartService.php`, `app/Controllers/CartController.php`, `app/Controllers/WishlistController.php`, `app/Controllers/CheckoutController.php`, `app/Controllers/OrderController.php`, `app/Controllers/LoginController.php`, `app/Filters/AuthFilter.php`, `app/Views/order/show.php`, `app/Views/seller/denied.php`, `app/Views/admin/shops/show.php`, `app/Views/admin/applications/show.php`
 - File diubah (6.6): `app/Config/Routes.php`, `app/Views/components/admin-sidebar.php`, `public/assets/css/seller.css`
 - File baru (6.6): `app/Controllers/Admin/CategoryController.php`, `app/Views/admin/categories/index.php`, `public/assets/js/admin-categories.js`
+- File diubah (6.7): `app/Config/Routes.php`, `app/Controllers/Admin/DashboardController.php`, `app/Controllers/ProfileController.php` (dipakai bersama profil admin, isian berupa array atau bukan UTF-8 ditolak dengan pesan), `app/Models/AdminStoreModel.php` (`totals()`), `app/Views/admin/dashboard.php`, `app/Views/components/account-menu.php`, `app/Views/components/admin-sidebar.php`, `public/assets/css/seller.css`
+- File baru (6.7): `app/Controllers/Admin/AdminProfileController.php`, `app/Views/admin/profile.php`
+- File baru (6.8): `app/Database/Migrations/2027-01-02-120000_ProtectApprovalLogs.php`
+- File diekspor ulang (6.8): `database/schema.sql`
 - Kolom atau tabel baru: `stores.is_active` (6.4)
-- Endpoint baru: `GET` dan `POST admin/login` (6.1), `GET admin` (6.2), `GET admin/applications` dan `GET admin/applications/{id}` (6.3), `GET admin/shops`, `GET admin/shops/{id}`, dan `POST admin/sellers/{id}/toggle-active` (6.4), `GET` dan `POST admin/categories`, `POST admin/categories/{id}`, dan `POST admin/categories/{id}/delete` (6.6). Setujui dan tolak sekarang wajib token CSRF (6.2)
+- Relasi diubah: `approval_logs.acted_by` ke `users`, dari CASCADE menjadi RESTRICT (6.8)
+- Endpoint baru: `GET` dan `POST admin/login` (6.1), `GET admin` (6.2), `GET admin/applications` dan `GET admin/applications/{id}` (6.3), `GET admin/shops`, `GET admin/shops/{id}`, dan `POST admin/sellers/{id}/toggle-active` (6.4), `GET` dan `POST admin/categories`, `POST admin/categories/{id}`, dan `POST admin/categories/{id}/delete` (6.6), `GET` dan `POST admin/profile` (6.7). Setujui dan tolak sekarang wajib token CSRF (6.2)
 
 ### Hasil uji
 | No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
@@ -508,7 +514,7 @@ Status: **Berjalan**
 | 10 | Positif | Nonaktifkan seller | Produk hilang dari katalog, akses seller ditolak, riwayat pesanan tetap utuh | Sesuai | Salinan | Ya |
 | 11 | Positif | Aktifkan kembali | Semua kembali | Sesuai | Salinan | Ya |
 | 12 | Positif | Tambah, ubah, dan hapus kategori kosong | Berhasil | Berhasil | Salinan | Ya |
-| 13 | Positif | Angka dashboard | Sama dengan hitungan database | | | |
+| 13 | Positif | Angka dashboard | Sama dengan hitungan database | Kelima angka sama, juga setelah status toko dan produk diubah | Salinan | Ya |
 
 ### Hasil uji login admin (6.1)
 2 Jan 2027, salinan database, HTTP dan Edge headless. 29 uji lulus.
@@ -638,20 +644,86 @@ Tabel ini menggabungkan uji yang sejenis.
 
 Tabel ini menggabungkan uji yang sejenis.
 
+### Hasil uji Dashboard dan My Profile (6.7)
+2 Jan 2027, salinan database, HTTP (20) dan Edge headless (8). 28 uji lulus, ditambah perbandingan 87 halaman.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| D1 | Negatif | Tamu, pembeli, dan seller membuka Dashboard dan profil admin, atau mengirim form-nya | Login admin atau 403 | Sesuai | Ya |
+| D2 | Negatif | Token salah | Ditolak, data tetap | Sesuai | Ya |
+| D3 | Negatif | 11 isian salah: nama kosong atau terlalu panjang, username salah bentuk atau sudah dipakai | Pesan di isian, data tetap | Sesuai | Ya |
+| D4 | Negatif | Kiriman berupa array, bukan UTF-8, atau kosong, di profil admin dan marketplace | Pesan di isian, bukan error 500 | Sesuai | Ya |
+| D5 | Negatif | Menitipkan email, password, role, status, atau ID | Diabaikan | Sesuai | Ya |
+| D6 | Positif | Simpan nama dan username | Tersimpan, sidebar dan menu akun ikut berganti, login tetap bisa | Sesuai | Ya |
+| D7 | Positif | Link My Profile | Admin ke `admin/profile`, pembeli dan seller tetap ke `profile` | Sesuai | Ya |
+| D8 | Positif | Angka dashboard, termasuk setelah toko dinonaktifkan, Pending, ditolak, dan produk dihapus | Sama dengan database | Sesuai | Ya |
+| D9 | Positif | Klik tiap angka | Jumlah baris daftarnya sama | Sesuai, 4 dari 4 | Ya |
+| D10 | Positif | Database tanpa toko dan produk | Semua 0, tanpa error | Sesuai | Ya |
+| D11 | Positif | Lebar 320 sampai 1280, nama 120 huruf | Tidak melebar | Sesuai | Ya |
+| D12 | Positif | 87 halaman publik, pembeli, dan seller dibanding commit terakhir | Sama | Sama semua | Ya |
+
+### Hasil uji relasi approval_logs (6.8)
+2 Jan 2027. R1 sampai R7 di dua salinan database, R8 lewat HTTP di salinan, R9 dan R10 setelah migration dijalankan di `ecommerce_db`.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| R1 | Negatif | Sebelum migration: hapus akun admin yang punya riwayat | Riwayatnya ikut hilang (membuktikan M17) | 1 catatan menjadi 0 | Ya |
+| R2 | Negatif | Setelah migration: hapus akun yang sama | Ditolak, akun dan riwayat tetap | Error 1451, keduanya tetap | Ya |
+| R3 | Positif | Hapus user tanpa riwayat | Tetap bisa | Terhapus | Ya |
+| R4 | Positif | Migrate, rollback, migrate lagi | RESTRICT, CASCADE, RESTRICT | Sesuai | Ya |
+| R5 | Positif | Migrate saat tidak ada yang baru | Tidak ada perubahan | Sesuai | Ya |
+| R6 | Positif | Migration terputus setelah relasi lama dihapus, lalu dijalankan lagi | Relasi terpasang | Sesuai | Ya |
+| R7 | Positif | Isi semua tabel dan relasi lain | Data sama, 8 RESTRICT dan 12 CASCADE | Sesuai | Ya |
+| R8 | Positif | Uji ulang 6.3 dan 6.4: setujui, tolak, aktif dan nonaktif | Semua lulus, tetap tercatat | 20 dan 23 uji lulus | Ya |
+| R9 | Positif | `ecommerce_db` setelah migration | Data sama, 8 RESTRICT dan 12 CASCADE | Sesuai | Ya |
+| R10 | Positif | Impor `database/schema.sql` ke database kosong | 21 tabel, struktur sama | Sesuai | Ya |
+
 ### Catatan
-- Menu kategori di header dan beranda tidak dibaca dari database (M23).
+- **Migration 6.8 dijalankan di `ecommerce_db` 2 Jan 2027** setelah disetujui (batch 11). Backup dibuat dulu di luar folder proyek.
+- Akun admin yang pernah memutuskan pengajuan tidak bisa dihapus lagi. Kalau perlu dihentikan, ubah `users.account_status`, jangan hapus barisnya.
+- Arti angka Dashboard: Total applications = semua baris `stores` (mendaftar ulang tidak menambah angka), Active sellers = Approved dan `is_active = 1`, Total products = semua produk termasuk yang nonaktif, tanpa yang terhapus.
+- Email dan password admin tidak bisa diganti di My Profile. Password tetap lewat `php spark admin:password`.
 - **Koreksi cara uji:** `vendor` di salinan uji semula hanya link ke `vendor` asli, sehingga class dimuat dari proyek asli. Uji fitur tetap sah karena isinya sama, tetapi perbandingan dengan kode commit lama di 6.4 (M13) tidak sah. Perbandingan itu diulang dengan autoloader salinan sendiri (87 halaman dibanding commit `b26c57c`): yang berbeda hanya `/admin`, halaman toko yang ditolak, dan label "Active" yang memang dihapus.
 - Akun yang diblokir keluar saat membuka halaman atau menekan tombol yang butuh login. Halaman publik, termasuk keranjang dan wishlist miliknya, masih bisa dilihat sampai saat itu.
 - Login sekarang menolak semua status selain `active`, supaya sama dengan filter.
-- Pesanan yang sudah ada dari toko nonaktif tetap ada, tetapi sellernya tidak bisa memprosesnya. Perlu diputuskan di 7A.
+- Pesanan yang sudah ada dari toko nonaktif tetap ada, tetapi sellernya tidak bisa memprosesnya. Diputuskan di K15.
 - Keranjang melebar di ponsel (404 di layar 375 piksel), sudah ada sebelum 6.5. Untuk tahap 9.
 - `StoreController` dulu sudah mencari kolom `is_active` di toko. Dengan kolom baru, label "Active" akan muncul di halaman toko, termasuk toko yang ditolak. Pembacaannya dihapus.
 - Kolom Last updated memakai `updated_at`, karena tanggal kirim ulang tidak disimpan terpisah.
-- Dashboard baru berisi jumlah pengajuan Pending, angka lainnya di 6.7.
-- My Profile di menu akun admin masih membuka halaman profil marketplace, sampai 6.7.
 - Perintah `admin:password` menampilkan password saat diketik, lalu membersihkan layar. Diuji dengan masukan otomatis, belum diketik langsung di terminal.
 - Hitungan percobaan disimpan di cache file (`writable/cache`). Kalau cache dibersihkan, hitungannya mulai lagi dari nol.
 - Sesi admin yang sudah terbuka sebelum 6.1 tetap berlaku sampai habis atau logout.
+
+---
+
+## Perbaikan sebelum 7A
+Status: **Selesai 2 Jan 2027**
+
+- **M23:** menu kategori di header, kartu kategori di beranda, dan pilihan Category di katalog dibaca dari tabel `categories` lewat `CategoryModel::menu()`. Kolom subkategori di menu header dihapus karena isinya ditulis langsung dan subkategori tidak ada di skema. Gambar dipilih dari kata di nama kategori, sisanya memakai gambar umum.
+- **Tanda petik:** `esc(old(...))` mengamankan teks dua kali. Diperbaiki di profil, alamat, dan login.
+- **Fitur chat dihapus dari semua tampilan**, karena di luar ruang lingkup: ikon Messages di header, Chat Seller di halaman produk, Message di halaman toko, link Messages di menu akun yang selama ini tersembunyi, serta skrip dan CSS-nya. Kalimat "contact the seller" di tab Shipping & Returns ikut diubah, dan ikon bagian review diganti bintang supaya tidak terlihat seperti chat.
+
+File diubah: `app/Controllers/Home.php`, `app/Controllers/StoreController.php`, `app/Controllers/Admin/CategoryController.php` (ketiganya memakai `CategoryModel::slug()`), `app/Views/components/header.php`, `app/Views/components/account-menu.php`, `app/Views/home/partials/category.php`, `app/Views/catalog/index.php`, `app/Views/product/detail.php`, `app/Views/store/show.php`, `app/Views/profile/index.php`, `app/Views/address/index.php`, `app/Views/Auth/login.php`, `public/assets/js/product-detail.js`, `public/assets/css/homepage.css`, `public/assets/css/product-detail.css`, `public/assets/css/product-marketplace.css`. File baru: `app/Models/CategoryModel.php`.
+
+### Hasil uji
+2 Jan 2027, salinan database, HTTP (12) dan Edge headless (8), ditambah uji ulang Categories 6.6 (23). Semua lulus.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| F1 | Negatif | Cari chat atau Messages di 34 halaman (tamu, pembeli, seller, admin) | Tidak ada | Tidak ada | Ya |
+| F2 | Negatif | Isian bertanda petik dan HTML ditolak di profil, alamat, dan login | Teks kembali utuh, data tetap | Sesuai | Ya |
+| F3 | Negatif | Buka kategori yang tidak punya produk | Kosong dengan pesan, bukan semua produk | Sesuai, 4 kategori | Ya |
+| F4 | Positif | Kirim ulang nama bertanda petik | Tersimpan benar | Sesuai | Ya |
+| F5 | Positif | Menu, beranda, dan filter katalog | Sama dengan database | Sama, 10 kategori | Ya |
+| F6 | Positif | Tambah, ganti nama, dan hapus kategori lewat admin | Ketiganya langsung ikut | Sesuai | Ya |
+| F7 | Positif | Jumlah produk tiap kategori di katalog | Sama dengan database | Sama | Ya |
+| F8 | Positif | Add to Cart dan Buy Now setelah Chat Seller dihapus | Sejajar, Add to Cart berfungsi | Sesuai. Buy Now hanya dicek tampilannya | Ya |
+| F9 | Positif | 23 kategori dan nama 50 huruf, lebar 320 sampai 1280 | Tidak melebar, daftar menu bisa digulir | Sesuai | Ya |
+| F10 | Positif | 87 halaman dibanding commit terakhir | Hanya menu kategori dan chat yang berbeda | Sesuai | Ya |
+
+### Catatan
+- Kategori tanpa produk tetap tampil di menu.
+- Kategori di footer (T-Shirts, Shirts, dan seterusnya) masih ditulis langsung, di luar M23.
 
 ---
 
@@ -879,3 +951,6 @@ Status: **Belum**
 | 2 Jan 2027 | 6.4: kolom `stores.is_active` (migration dijalankan di `ecommerce_db` setelah disetujui) dan halaman Seller Management. Lulus 33 uji di salinan |
 | 2 Jan 2027 | 6.5: produk dan halaman toko yang nonaktif, ditolak, atau menunggu tidak bisa dilihat dan dibeli. Akun yang diblokir langsung dikeluarkan. Lulus 43 uji di salinan |
 | 2 Jan 2027 | 6.6: halaman Categories (tambah, ganti nama, hapus kalau kosong). Ditemukan M23. Lulus 37 uji di salinan |
+| 2 Jan 2027 | 6.7: lima angka di Dashboard dan halaman My Profile admin. Lulus 28 uji di salinan |
+| 2 Jan 2027 | 6.8: `approval_logs.acted_by` menjadi RESTRICT, migration dijalankan di `ecommerce_db` setelah disetujui, `database/schema.sql` diekspor ulang. Tahap 6 lulus |
+| 2 Jan 2027 | Sebelum 7A: M23 dan bug tanda petik diperbaiki, fitur chat dihapus dari semua tampilan. K7, K11, dan K15 disetujui |

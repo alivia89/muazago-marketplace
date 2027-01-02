@@ -98,6 +98,15 @@
 #mzDecision form .mz-btn:disabled { opacity: .6; cursor: progress; }
 #mzDecision .mz-review-message { margin-top: 18px; }
 
+/* DASHBOARD DAN PROFIL (admin) */
+.mz-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.mz-stat { min-width: 0; padding: 18px; border: 1px solid var(--mz-border); border-radius: 12px; background: #fff; text-decoration: none; }
+a.mz-stat:hover, a.mz-stat:focus-visible { border-color: var(--mz-brand-green); }
+.mz-stat span { display: block; color: var(--mz-grey); font-size: 12px; }
+.mz-stat strong { display: block; margin-top: 8px; color: var(--mz-black); font-size: 26px; font-weight: 700; line-height: 1.2; }
+.mz-admin-profile { max-width: 640px; }
+.mz-admin-profile button.mz-btn { font-size: 12px; font-weight: 600; }
+
 /* KATEGORI (admin) */
 .mz-category-add { display: flex; align-items: flex-start; gap: 12px; max-width: 520px; margin-bottom: 22px; }
 .mz-category-add .mz-field, .mz-category-rename .mz-field { flex: 1; margin-top: 0; }

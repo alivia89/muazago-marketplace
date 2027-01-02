@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\CategoryModel;
 use App\Models\ProductModel;
 
 class Home extends BaseController
@@ -204,7 +205,7 @@ class Home extends BaseController
 
             'catalogProducts' => $products,
 
-            'selectedCategory' => $this->slug(
+            'selectedCategory' => CategoryModel::slug(
                 (string) ($this->request->getGet('category') ?? '')
             ),
 
@@ -294,7 +295,7 @@ class Home extends BaseController
                     ? 'Vintage'
                     : 'Ready Stock';
 
-            $product['categoryKey'] = $this->slug(
+            $product['categoryKey'] = CategoryModel::slug(
                 $product['category']
             );
 
@@ -324,7 +325,7 @@ class Home extends BaseController
                 (string) ($product['category'] ?? '')
             );
 
-            $slug = $this->slug($name);
+            $slug = CategoryModel::slug($name);
 
             if ($slug !== '') {
                 $categories[$slug] = [
@@ -337,22 +338,5 @@ class Home extends BaseController
         ksort($categories);
 
         return array_values($categories);
-    }
-
-
-    /**
-     * Generate URL-friendly category slug.
-     */
-    private function slug(string $value): string
-    {
-        $value = strtolower(trim($value));
-
-        $value = preg_replace(
-            '/[^a-z0-9]+/',
-            '-',
-            $value
-        );
-
-        return trim((string) $value, '-');
     }
 }

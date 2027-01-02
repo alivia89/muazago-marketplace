@@ -157,9 +157,6 @@ $categoryUrl = static function (string $slug) use ($baseStoreUrl, $searchTerm, $
                     Independent seller
                 </span>
                 <div class="mz-store-action-buttons">
-                    <button type="button" class="mz-store-outline-button" data-store-action="message">
-                        <ion-icon name="chatbubble-outline"></ion-icon> Message
-                    </button>
                     <button type="button" class="mz-store-outline-button" data-store-action="follow">
                         <ion-icon name="heart-outline"></ion-icon> Follow
                     </button>
@@ -276,7 +273,7 @@ $categoryUrl = static function (string $slug) use ($baseStoreUrl, $searchTerm, $
 
         <section class="mz-store-reviews-section" id="store-reviews" data-store-tab-panel="reviews" hidden>
             <div class="mz-store-empty">
-                <ion-icon name="chatbox-ellipses-outline"></ion-icon>
+                <ion-icon name="star-outline"></ion-icon>
                 <h2>No store reviews yet</h2>
                 <p>Customer reviews will appear here when the review feature is available.</p>
             </div>

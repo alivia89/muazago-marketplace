@@ -14,20 +14,8 @@ $catalogProducts = $catalogProducts ?? [];
 $selectedCategory = $selectedCategory ?? '';
 $searchTerm = $searchTerm ?? '';
 
-$categoryOptions = [];
-
-foreach ($catalogProducts as $product) {
-    $label = trim((string) ($product['category'] ?? 'Other'));
-
-    $slug = strtolower(trim(
-        (string) preg_replace('/[^a-z0-9]+/i', '-', $label),
-        '-'
-    ));
-
-    if ($slug !== '') {
-        $categoryOptions[$slug] = $label;
-    }
-}
+// Semua kategori, supaya kategori tanpa produk tampil kosong, bukan menampilkan semua produk
+$categoryOptions = array_column(\App\Models\CategoryModel::menu(), 'name', 'slug');
 
 ksort($categoryOptions);
 ?>

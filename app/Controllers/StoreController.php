@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\CategoryModel;
 use App\Models\StorefrontModel;
 use CodeIgniter\Exceptions\PageNotFoundException;
 
@@ -48,7 +49,7 @@ class StoreController extends BaseController
                 continue;
             }
 
-            $categoryMap[$this->slug($categoryName)] = [
+            $categoryMap[CategoryModel::slug($categoryName)] = [
                 'id' => (int) ($categoryRow['category_id'] ?? 0),
                 'name' => $categoryName,
                 'count' => (int) ($categoryRow['item_count'] ?? 0),
@@ -234,13 +235,5 @@ class StoreController extends BaseController
         unset($product);
 
         return $products;
-    }
-
-    private function slug(string $value): string
-    {
-        $value = strtolower(trim($value));
-        $value = preg_replace('/[^a-z0-9]+/', '-', $value);
-
-        return trim((string) $value, '-');
     }
 }

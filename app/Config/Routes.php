@@ -135,6 +135,8 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
         $routes->get('shops', 'Admin\SellerManagementController::index');
         $routes->get('shops/(:num)', 'Admin\SellerManagementController::show/$1');
         $routes->get('categories', 'Admin\CategoryController::index');
+        $routes->get('profile', 'Admin\AdminProfileController::index');
+        $routes->post('profile', 'Admin\AdminProfileController::update', ['filter' => 'csrf']);
     });
 
     // Admin - Seller Approval

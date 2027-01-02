@@ -66,7 +66,7 @@ $error = session('error');
                 <label for="email">Email Address <b>*</b></label>
                 <div class="mz-login-input">
                     <ion-icon name="mail-outline"></ion-icon>
-                    <input type="email" id="email" name="email" value="<?= esc(old('email'), 'attr') ?>" placeholder="name@email.com" autocomplete="email" required autofocus>
+                    <input type="email" id="email" name="email" value="<?= esc(old('email', null, false), 'attr') ?>" placeholder="name@email.com" autocomplete="email" required autofocus>
                 </div>
                 <small>A one-click sign-in &amp; registration link will be sent to this email.</small>
 

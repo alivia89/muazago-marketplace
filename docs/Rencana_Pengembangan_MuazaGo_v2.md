@@ -391,7 +391,7 @@ order_items -> orders -> stores (orders.store_id)
 
 Jangan menambah kolom penjual di `order_items` hanya untuk ini.
 
-Setelah 3B.4, relasi berikut **masih** ON DELETE CASCADE dan perlu ditinjau di tahap pembayaran dan admin: `order_items` dan `payments` ke `orders`, `payments` ke `payment_methods` dan `currencies`, serta `approval_logs` ke `users`. Selama itu, baris `orders` jangan dihapus, karena item dan pembayarannya ikut hilang.
+Setelah 3B.4, relasi berikut **masih** ON DELETE CASCADE dan perlu ditinjau di tahap pembayaran: `order_items` dan `payments` ke `orders`, serta `payments` ke `payment_methods` dan `currencies`. Relasi `approval_logs` ke `users` sudah RESTRICT sejak 6.8 (2 Jan 2027). Selama itu, baris `orders` jangan dihapus, karena item dan pembayarannya ikut hilang.
 
 ## 12. Aturan Akses dan Keamanan
 

@@ -3,6 +3,7 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
+use App\Models\CategoryModel;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -101,7 +102,7 @@ class CategoryController extends BaseController
             }
 
             foreach ($names as $otherId => $other) {
-                if ($otherId !== $id && $this->slug($other) === $this->slug($name)) {
+                if ($otherId !== $id && CategoryModel::slug($other) === CategoryModel::slug($name)) {
                     $db->transRollback();
 
                     return $this->reply(422, mb_strtolower($other) === mb_strtolower($name)
@@ -141,17 +142,11 @@ class CategoryController extends BaseController
         }
 
         // Filter katalog memakai slug dari nama, jadi nama tanpa huruf atau angka biasa tidak bisa dipilih pembeli
-        if (preg_match('/\p{C}/u', $name) || $this->slug($name) === '') {
+        if (preg_match('/\p{C}/u', $name) || CategoryModel::slug($name) === '') {
             throw new InvalidArgumentException('Use letters (A to Z) or numbers in the name.');
         }
 
         return $name;
-    }
-
-    /** Harus sama dengan Home::slug(), StoreController::slug(), dan catalog/index.php. */
-    private function slug(string $value): string
-    {
-        return trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(trim($value))), '-');
     }
 
     private function failed($db, Throwable $e)

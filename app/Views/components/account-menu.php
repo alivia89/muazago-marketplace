@@ -4,7 +4,6 @@
  * $inSeller = true menyembunyikan link belanja dan link toko.
  */
 $inSeller = $inSeller ?? false;
-$showSoon = $showSoon ?? false;
 $accountId = (int) session()->get('user_id');
 $accountUsername = (string) session()->get('username');
 $accountFullName = trim((string) session()->get('full_name'));
@@ -13,7 +12,8 @@ $accountHere = '/' . ltrim(uri_string(), '/') . ($accountQuery !== '' ? '?' . $a
 
 // Link toko atau Admin Panel: [alamat, teks, ikon]. Dibaca dari database, bukan sesi, supaya langsung berubah setelah keputusan admin.
 $shopLink = null;
-if ($accountId > 0 && ! $inSeller) {
+$profileUrl = 'profile';
+if ($accountId > 0) {
     $shopAccount = db_connect()->table('users u')
         ->select('u.role, s.approval_status')
         ->join('stores s', 's.user_id = u.id', 'left')
@@ -25,6 +25,7 @@ if ($accountId > 0 && ! $inSeller) {
         $shopLink = null; // akun sudah tidak ada
     } elseif ($shopAccount['role'] === 'admin') {
         $shopLink = ['admin', 'Admin Panel', 'shield-checkmark-outline'];
+        $profileUrl = 'admin/profile';
     } elseif ($shopStatus === 'approved') {
         $shopLink = $shopAccount['role'] === 'seller' ? ['seller/listings', 'Shop Manager', 'storefront-outline'] : null;
     } else {
@@ -58,17 +59,11 @@ if ($accountId > 0 && ! $inSeller) {
                 <?php if ($accountUsername !== ''): ?><small>@<?= esc($accountUsername) ?></small><?php endif; ?>
             </div>
 
-            <a href="<?= site_url('profile') ?>">
+            <a href="<?= site_url($profileUrl) ?>">
                 <ion-icon name="person-outline"></ion-icon> My Profile
             </a>
 
 <?php if (! $inSeller): ?>
-<?php if ($showSoon): ?>
-            <a href="#messages">
-                <ion-icon name="chatbubble-outline"></ion-icon> Messages
-            </a>
-<?php endif; ?>
-
             <a href="<?= site_url('orders') ?>">
                 <ion-icon name="bag-handle-outline"></ion-icon> My Orders
             </a>

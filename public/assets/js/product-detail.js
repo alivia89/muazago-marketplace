@@ -347,15 +347,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-            if (action === 'chat') {
-
-                showToast(
-                    'Fitur Chat Seller akan dihubungkan pada tahap berikutnya.'
-                );
-
-                return;
-            }
-
             const noVariants = root.dataset.noVariants === '1';
 
             if (!noVariants && !selectedVariant) {

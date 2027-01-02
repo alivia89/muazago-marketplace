@@ -147,7 +147,7 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
                                 <ion-icon name="person-outline"></ion-icon>
                                 <input type="text" id="full_name" name="full_name" maxlength="120" required
                                        class="<?= $bad($errors, 'full_name') ?>"
-                                       value="<?= esc(old('full_name', $fullName)) ?>">
+                                       value="<?= esc(old('full_name', $fullName, false)) ?>">
                             </div>
                             <?= $err($errors, 'full_name') ?>
                         </div>
@@ -159,7 +159,7 @@ $expLabel = static fn (array $c): string => sprintf('%02d/%02d', (int) $c['exp_m
                                 <input type="text" id="username" name="username" maxlength="30" required
                                        autocapitalize="none" spellcheck="false"
                                        class="<?= $bad($errors, 'username') ?>"
-                                       value="<?= esc(old('username', $username)) ?>">
+                                       value="<?= esc(old('username', $username, false)) ?>">
                             </div>
                             <small>3 to 30 characters: lowercase letters, digits, and single hyphens.</small>
                             <?= $err($errors, 'username') ?>

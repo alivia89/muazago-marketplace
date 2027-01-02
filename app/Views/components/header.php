@@ -10,7 +10,6 @@ $headerUserId = (int) session()->get('user_id');
 $wishlistCount = 0;
 $wishlistPreview = [];
 $cartCount = 0;
-$headerShowSoon = $headerShowSoon ?? false; // tautan Messages (halamannya belum ada)
 
 if ($headerUserId > 0) {
     $wishlistModel = new \App\Models\WishlistModel();
@@ -63,10 +62,6 @@ $wishlistImage = static function (?string $path): string {
             </form>
 
             <div class="mz-header-actions" aria-label="Account shortcuts">
-
-                <a href="#messages" class="mz-icon-button" aria-label="Messages">
-                    <ion-icon name="chatbubble-outline"></ion-icon>
-                </a>
 
                 <a href="#notifications" class="mz-icon-button" aria-label="Notifications">
                     <ion-icon name="notifications-outline"></ion-icon>
@@ -140,7 +135,7 @@ $wishlistImage = static function (?string $path): string {
                 </a>
 
                 <!-- ACCOUNT MENU -->
-                <?= view('components/account-menu', ['showSoon' => $headerShowSoon]) ?>
+                <?= view('components/account-menu') ?>
 
             </div>
         </div>
@@ -174,133 +169,14 @@ $wishlistImage = static function (?string $path): string {
                     <!-- LEFT CATEGORY LIST -->
                     <div class="mz-mega-category-list">
 
-                        <a href="<?= site_url('catalog') . '?category=clothes' ?>"
-                           class="is-active">
-
-                            <img src="<?= base_url('assets/images/icons/tee.svg') ?>"
-                                 alt="" width="22" height="22">
-
-                            <span>Clothes</span>
-
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                            <img src="<?= base_url('assets/images/icons/dress.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>Dresses</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                            <img src="<?= base_url('assets/images/icons/dress.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>Dress &amp; Frock</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                            <img src="<?= base_url('assets/images/icons/coat.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>Hoodies &amp; Sweatshirts</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=jacket' ?>">
-                            <img src="<?= base_url('assets/images/icons/jacket.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>Jacket</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=mens-fashion' ?>">
-                            <img src="<?= base_url('assets/images/icons/tee.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>Shirt</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                            <img src="<?= base_url('assets/images/icons/shorts.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>Shorts &amp; Jeans</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                            <img src="<?= base_url('assets/images/icons/dress.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>Skirts</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                            <img src="<?= base_url('assets/images/icons/tee.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>T-Shirts</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                        <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                            <img src="<?= base_url('assets/images/icons/tee.svg') ?>"
-                                 alt="" width="22" height="22">
-                            <span>Tops</span>
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </a>
-
-                    </div>
-
-                    <!-- SUBCATEGORIES -->
-                    <div class="mz-mega-subcategories">
-
-                        <span class="mz-mega-eyebrow">CLOTHES</span>
-
-                        <h3>
-                            Clothes
-                            <ion-icon name="chevron-forward-outline"></ion-icon>
-                        </h3>
-
-                        <a href="<?= site_url('catalog') ?>">
-                            View all
-                        </a>
-
-                        <ul>
-                            <li>
-                                <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                                    T-Shirts &amp; Tops
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="<?= site_url('catalog') . '?category=mens-fashion' ?>">
-                                    Shirts
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                                    Hoodies &amp; Sweaters
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="<?= site_url('catalog') . '?category=jacket' ?>">
-                                    Jackets &amp; Outerwear
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                                    Pants &amp; Trousers
-                                </a>
-                            </li>
-
-                            <li>
-                                <a href="<?= site_url('catalog') . '?category=clothes' ?>">
-                                    Dresses &amp; Skirts
-                                </a>
-                            </li>
-                        </ul>
+                        <?php foreach (\App\Models\CategoryModel::menu() as $menuCategory): ?>
+                            <a href="<?= site_url('catalog') . '?category=' . $menuCategory['slug'] ?>">
+                                <img src="<?= base_url('assets/images/icons/' . $menuCategory['icon']) ?>"
+                                     alt="" width="22" height="22">
+                                <span><?= esc($menuCategory['name']) ?></span>
+                                <ion-icon name="chevron-forward-outline"></ion-icon>
+                            </a>
+                        <?php endforeach; ?>
 
                     </div>
 
