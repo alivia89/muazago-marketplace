@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 berjalan, 4.1 sampai 4.4 selesai. Berikutnya 4.5: kelola foto.
+**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 berjalan, 4.1 sampai 4.6 selesai. Berikutnya 4.7: uji menyeluruh.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -14,7 +14,7 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 | Urutan | Tahap | Isi | Uji negatif | Uji positif | Status |
 |---|---|---|---|---|---|
 | 1 | 4.0 | Perbaikan kecil | 6 / 6 | 7 / 7 | Lulus 30 Des 2026 |
-| 2 | 4 | Halaman dan form Listings seller | 10 / 12 | 4 / 8 | Berjalan |
+| 2 | 4 | Halaman dan form Listings seller | 12 / 12 | 7 / 8 | Berjalan |
 | 3 | 5 | Pendaftaran seller | 0 / 8 | 0 / 3 | Belum |
 | 4 | 6 | Menu admin tanpa komisi | 0 / 8 | 0 / 5 | Belum |
 | 5 | 7A | Seller menyetujui pesanan | 0 / 5 | 0 / 3 | Belum |
@@ -54,9 +54,9 @@ Total uji tahap 4.0 sampai 7D: 97 (58 negatif, 39 positif).
 | M7 | Rendah | 4.0 | Selesai 30 Des 2026 |
 | M8 | Sedang | 8, menunggu K1 | Belum |
 | M9 | Sedang | 4, 6 | Sisi seller selesai 30 Des 2026, admin (6) belum |
-| M10 | Sedang | 4.0 (pembeli), 4 (seller) | Pembeli selesai 30 Des 2026. Seller: semua balasan `SellerProductController` mengirim token baru dan form tambah (4.3) dan edit (4.4) menyimpannya, kelola foto (4.5) belum |
+| M10 | Sedang | 4.0 (pembeli), 4 (seller) | Selesai 1 Jan 2027. Pembeli 30 Des 2026, seller lewat 4.3 sampai 4.5 |
 | M11 | Rendah | 4 | Selesai 30 Des 2026 |
-| M12 | Rendah | 4 | Belum |
+| M12 | Rendah | 4 | Selesai 1 Jan 2027 |
 | M13 | Sedang | 5 | Belum |
 | M14 | Tinggi | 6 | Belum. Tetap di tahap 6, tidak ditarik lebih awal |
 | M15 | Tinggi | 6 | Belum |
@@ -189,12 +189,12 @@ Status: **Berjalan**
 - [x] 4.2 Daftar produk (M11)
 - [x] 4.3 Form tambah
 - [x] 4.4 Form edit
-- [ ] 4.5 Kelola foto (M10 sisi seller, M12)
-- [ ] 4.6 Aktif/nonaktif dan hapus
+- [x] 4.5 Kelola foto (M10 sisi seller, M12)
+- [x] 4.6 Aktif/nonaktif dan hapus
 - [ ] 4.7 Uji menyeluruh
 
 ### Perubahan
-- File diubah: `app/Config/Routes.php`, `app/Filters/SellerFilter.php`, `app/Views/components/header.php` (4.1), `app/Models/SellerProductModel.php` (4.2, kolom `category_name` dan `main_image`, pencarian nama), `app/Controllers/Seller/SellerProductController.php` (4.3, `csrfHash` di semua balasan POST dan pesan sukses; 4.4, pesan sukses setelah edit), `app/Views/seller/listings/index.php` (4.3, tombol Add a listing; 4.4, link Edit), `app/Controllers/Seller/SellerListingController.php`, `app/Views/seller/listings/form.php`, `public/assets/js/seller-listings.js`, `public/assets/css/seller.css` (4.4, form tambah dipakai juga untuk edit)
+- File diubah: `app/Config/Routes.php`, `app/Filters/SellerFilter.php`, `app/Views/components/header.php` (4.1), `app/Models/SellerProductModel.php` (4.2, kolom `category_name` dan `main_image`, pencarian nama), `app/Controllers/Seller/SellerProductController.php` (4.3, `csrfHash` di semua balasan POST dan pesan sukses; 4.4, pesan sukses setelah edit; 4.5, foto terakhir tidak bisa dihapus dan balasan foto memuat daftar foto terbaru; 4.6, pesan sukses setelah aktif/nonaktif dan hapus), `app/Views/seller/listings/index.php` (4.3, tombol Add a listing; 4.4, link Edit; 4.6, tombol Deactivate/Activate dan Delete), `app/Controllers/Seller/SellerListingController.php`, `app/Views/seller/listings/form.php`, `public/assets/js/seller-listings.js`, `public/assets/css/seller.css` (4.4, form tambah dipakai juga untuk edit; tiga file terakhir juga diubah di 4.5, dua terakhir di 4.6)
 - File baru: `app/Controllers/Seller/SellerListingController.php`, `app/Views/components/seller-sidebar.php`, `app/Views/components/seller-topbar.php`, `app/Views/components/account-menu.php`, `app/Views/components/page-scripts.php`, `app/Views/seller/listings/index.php`, `app/Views/seller/denied.php`, `public/assets/css/seller.css` (4.1), `app/Views/seller/listings/form.php`, `public/assets/js/seller-listings.js` (4.3)
 - Kolom atau tabel baru:
 - Endpoint baru: `GET seller/listings` (4.1, halaman), `GET seller/listings/new` (4.3, halaman), `GET seller/listings/(:num)/edit` (4.4, halaman)
@@ -212,15 +212,15 @@ Status: **Berjalan**
 | 8 | Negatif | Ukuran sama dua kali | Ditolak | Ditolak di browser dan server (422), `m` dan `M` dianggap sama | Salinan | Ya |
 | 9 | Negatif | Nama produk berisi `<script>` | Tampil sebagai teks, tidak dijalankan | Tampil sebagai teks di daftar, detail produk, dan katalog | Salinan | Ya |
 | 10 | Negatif | Klik simpan dua kali cepat | Hanya satu produk | Satu produk, di jeda 0, 40, dan 150 ms, ditambah Enter | Salinan | Ya |
-| 11 | Negatif | Hapus foto terakhir | 422, foto tetap 1 | | | |
-| 12 | Negatif | Batalkan konfirmasi hapus | Produk tetap ada | | | |
+| 11 | Negatif | Hapus foto terakhir | 422, foto tetap 1 | 422, foto tetap 1. Dua foto terakhir dihapus bersamaan dari 2 sesi: satu berhasil, satu 422 (10 dari 10) | Salinan | Ya |
+| 12 | Negatif | Batalkan konfirmasi hapus | Produk tetap ada | Produk tetap ada, tidak ada kiriman ke server | Salinan | Ya |
 | 13 | Positif | Daftar produk | Produk 7 dan 8 tampil, stok 8 dan 3, produk 6 tidak ada | Sesuai target. Kategori, harga, foto utama, status, pencarian, dan filter juga benar. Produk toko lain tidak tampil | Salinan | Ya |
 | 14 | Positif | Tambah produk `single` dan `variant` | Tersimpan, tampil di daftar dan katalog | Tersimpan dan tampil. Preloved juga masuk Vintage Archive. Foto pertama jadi foto utama | Salinan | Ya |
 | 15 | Positif | Edit nama, harga, kategori, dan stok | Berubah di database dan katalog | Berubah di database, daftar, detail produk, dan katalog. Kondisi, tipe, status, dan foto tetap | Salinan | Ya |
 | 16 | Positif | Tambah ukuran baru | Bertambah, ID ukuran lama tetap | XXL bertambah (dikirim `xxl`), ID 22 sampai 25 tetap | Salinan | Ya |
-| 17 | Positif | Tambah lalu hapus foto tanpa memuat ulang halaman | Keduanya berhasil (bukti M10 sisi seller beres) | | | |
-| 18 | Positif | Nonaktifkan, aktifkan, lalu hapus | Sesuai aturan 3B.3E | | | |
-| 19 | Positif | Jalankan ulang uji 3B.3E | Tetap lulus | | | |
+| 17 | Positif | Tambah lalu hapus foto tanpa memuat ulang halaman | Keduanya berhasil (bukti M10 sisi seller beres) | Tambah, hapus, tambah 2, hapus, lalu Save changes berhasil semua. Isian teks tidak hilang | Salinan | Ya |
+| 18 | Positif | Nonaktifkan, aktifkan, lalu hapus | Sesuai aturan 3B.3E | Sesuai di daftar seller, katalog, detail produk, wishlist, dan keranjang pembeli. Baris produk dan file foto tetap ada setelah dihapus | Salinan | Ya |
+| 19 | Positif | Jalankan ulang uji 3B.3E | Tetap lulus | 15 dari 15 uji di `MuazaGo_3B3E_test.js` lulus (produk 6 dikembalikan dulu di salinan) | Salinan | Ya |
 | 20 | Positif | Tampilan ponsel dan keyboard | Bisa dipakai, setiap isian punya label | | | |
 
 ### Hasil uji form edit (4.4)
@@ -253,11 +253,60 @@ Edge headless, 30 Des 2026, salinan database dan folder foto terpisah. 38 uji lu
 
 Tabel ini menggabungkan uji yang sejenis. Sisanya: tidak ada error JavaScript, pesan sukses hanya tampil sekali, dan foto beralamat URL penuh tampil benar.
 
+### Hasil uji kelola foto (4.5)
+Edge headless, 1 Jan 2027, salinan database dan folder foto terpisah. 29 uji lulus (20 negatif, 9 positif).
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| P1 | Negatif | Tambah dan hapus foto produk toko lain, terhapus, tidak ada, atau foto milik produk lain | 404, data dan file tetap | Sesuai, 8 dari 8 | Ya |
+| P2 | Negatif | Kiriman kosong, melebihi sisa tempat, bukan gambar, lebih dari 2 MiB, atau campuran bagus dan rusak | 422, tidak ada file tersisa | Sesuai, 5 dari 5 | Ya |
+| P3 | Negatif | Tanpa token, dan akun pembeli | 403, data tetap | Sesuai | Ya |
+| P4 | Negatif | Hapus foto terakhir, lewat form dan langsung ke server | Ditolak, foto tetap 1 | Sesuai | Ya |
+| P5 | Negatif | Dua foto terakhir dihapus bersamaan (2 sesi, 2 server) | Sisa 1 | Sisa 1, 10 dari 10 | Ya |
+| P6 | Negatif | Dua sesi menambah saat sisa 1 tempat | Maksimal 5 | Tetap 5, 5 dari 5 | Ya |
+| P7 | Negatif | Konfirmasi hapus dibatalkan | Foto tetap, tidak ada kiriman | Sesuai | Ya |
+| P8 | Negatif | Pilih file salah di form edit | Alasan tampil, tidak dikirim | Sesuai, 4 jenis | Ya |
+| P9 | Negatif | Pilih 5 file saat sisa 3 | 3 tersimpan, 2 ditolak dengan alasan | Sesuai | Ya |
+| P10 | Negatif | Tab lama, koneksi putus, sesi habis, produk atau foto sudah dihapus sesi lain | Ada pesan yang sesuai, data tetap | Sesuai, 5 dari 5 | Ya |
+| P11 | Negatif | Klik hapus beruntun dan Save changes saat foto diproses | Satu kiriman | Satu kiriman | Ya |
+| P12 | Positif | Lihat uji 17 | Semua berhasil | Sesuai | Ya |
+| P13 | Positif | Hapus foto utama | Foto berikutnya jadi utama | Sesuai di form, daftar, katalog, dan detail produk | Ya |
+| P14 | Positif | JPEG, PNG, dan foto beralamat URL penuh | Tampil, urutan tetap setelah dimuat ulang | Sesuai | Ya |
+| P15 | Positif | Keyboard dan layar 375 piksel | Fokus tidak hilang, tidak melebar | Sesuai | Ya |
+| P16 | Keduanya | Uji ulang form tambah (4.3) dan simpan edit (4.4) | Tetap jalan | Sesuai | Ya |
+| P17 | Positif | File di folder foto dibandingkan dengan `product_images` | Sama persis | Sama persis, tanpa error JavaScript | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
+### Hasil uji aktif/nonaktif dan hapus (4.6)
+Edge headless, 2 Jan 2027, salinan database dan folder foto terpisah. 39 uji lulus (24 negatif, 15 positif), termasuk 15 uji dari skrip 3B.3E.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| H1 | Negatif | Kiriman langsung: toko lain, terhapus, tidak ada, `is_active` salah | 404 atau 422, data tetap | Sesuai, 8 dari 8 | Ya |
+| H2 | Negatif | Tanpa token, dan akun pembeli | 403, data tetap | Sesuai | Ya |
+| H3 | Negatif | Konfirmasi hapus dibatalkan | Produk tetap | Sesuai | Ya |
+| H4 | Negatif | Tab lama, koneksi putus, sesi habis, sudah dihapus sesi lain, toko dicabut | Ada pesan yang sesuai, data tetap | Sesuai, 5 dari 5 | Ya |
+| H5 | Negatif | Klik beruntun di beberapa tombol | Satu kiriman | Satu kiriman | Ya |
+| H6 | Negatif | Menonaktifkan produk yang sudah dinonaktifkan tab lain | Tetap nonaktif | Sesuai | Ya |
+| H7 | Negatif | Nama berisi kutip dan skrip | Tampil sebagai teks di konfirmasi | Sesuai | Ya |
+| H8 | Positif | Nonaktifkan lalu aktifkan | Hilang lalu muncul lagi untuk pembeli, di keranjang ditandai | Sesuai | Ya |
+| H9 | Positif | Nonaktifkan dari tab Active dengan pencarian | Tetap di halaman yang sama, angka tab berubah | Sesuai | Ya |
+| H10 | Positif | Hapus produk | Hilang dari semua halaman, baris dan foto tetap ada | Sesuai | Ya |
+| H11 | Positif | Hapus semua produk | Tampilan kosong | Sesuai | Ya |
+| H12 | Positif | Keyboard dan layar 375 piksel | Bisa dipakai, nama tombol jelas | Sesuai | Ya |
+| H13 | Positif | Uji ulang tambah, edit, dan foto | Tetap jalan | Sesuai | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
 ### Catatan
-- Di form edit, foto hanya ditampilkan. Tambah dan hapus foto dikerjakan di 4.5.
+- **Kondisi produk tetap dikunci setelah terbit (diputuskan 1 Jan 2027).** Salah pilih kondisi: buat listing baru, lalu hapus yang lama.
+- Deactivate dan Activate tanpa konfirmasi karena bisa dibalik. Delete selalu minta konfirmasi karena tidak bisa dikembalikan.
+- Di form edit, perubahan foto langsung tersimpan, tidak menunggu Save changes. Cancel tidak membatalkannya. Ini tertulis di form.
+- Urutan foto belum bisa diatur. Foto utama berganti hanya kalau foto pertama dihapus.
 - Halaman 404 memakai halaman bawaan CI4, sama seperti halaman lain.
 - Stok yang disimpan dari form edit menimpa angka di database. Setelah `pay()` mengurangi stok (tahap 8), form yang sudah lama terbuka bisa mengembalikan stok yang baru terjual. Perlu diputuskan di tahap 8.
-- Yang belum diuji di 4.4: ponsel sungguhan dan pembaca layar.
+- Yang belum diuji di 4.4 sampai 4.6: ponsel sungguhan dan pembaca layar.
 
 ---
 
@@ -542,3 +591,5 @@ Status: **Belum**
 | 30 Des 2026 | 4.2: daftar produk seller dengan pencarian nama dan filter Active/Inactive, lulus 13 uji di Edge (salinan), uji halaman 4.1 tetap lulus. Isi JSON `seller/products` yang lama tidak berubah, hanya bertambah dua kolom. Belum ada pembagian halaman |
 | 30 Des 2026 | 4.3: form tambah produk (`seller/listings/new`) lulus 18 uji di Edge (salinan database dan folder foto terpisah), uji daftar produk 4.2 tetap lulus. Kalau ditolak server, isian dan foto tidak hilang |
 | 30 Des 2026 | 4.4: form edit produk (`seller/listings/{id}/edit`) memakai ulang form dan skrip 4.3, lulus 38 uji di Edge (salinan database dan folder foto terpisah), termasuk uji ulang form tambah |
+| 1 Jan 2027 | 4.5: tambah dan hapus foto di form edit, minimal 1 foto (K10, M12), lulus 29 uji di Edge (salinan database dan folder foto terpisah), termasuk uji ulang form tambah dan edit |
+| 2 Jan 2027 | 4.6: tombol Deactivate/Activate dan Delete di daftar Listings, lulus 39 uji di Edge (salinan database dan folder foto terpisah), termasuk 15 uji skrip 3B.3E. Kondisi produk diputuskan tetap dikunci |

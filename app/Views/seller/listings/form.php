@@ -40,7 +40,7 @@ $imageSrc = static fn (string $path): string => preg_match('#^https?://#i', $pat
         <main class="mz-seller-content">
             <form class="mz-listing-form" id="mzListingForm" method="post" enctype="multipart/form-data" novalidate
                 action="<?= site_url('seller/products' . ($editing ? '/' . $product['id'] : '')) ?>"
-                <?php if ($editing): /* off: browser tidak mengisi ulang nilai lama saat halaman dibuka lewat Back */ ?>data-editing autocomplete="off"<?php endif; ?>
+                <?php if ($editing): /* data-base-url: alamat dasar foto. off: browser tidak mengisi ulang nilai lama saat halaman dibuka lewat Back */ ?>data-editing data-base-url="<?= base_url('/') ?>" autocomplete="off"<?php endif; ?>
 
                 data-done-url="<?= site_url('seller/listings') ?>">
 
@@ -52,33 +52,30 @@ $imageSrc = static fn (string $path): string => preg_match('#^https?://#i', $pat
                         <span class="mz-section-icon"><ion-icon name="images-outline"></ion-icon></span>
                         <div>
                             <h3>Photos</h3>
-                            <p><?= $editing ? 'Photos cannot be changed here yet.' : 'Add 1 to 5 photos.' ?> The first one is your main photo.</p>
+                            <p><?= $editing ? 'Keep' : 'Add' ?> 1 to 5 photos. The first one is your main photo.<?= $editing ? ' Photo changes are saved right away.' : '' ?></p>
                         </div>
                     </div>
 
-                    <?php if ($editing): ?>
-                    <div class="mz-photo-grid">
-                        <?php foreach ($product['images'] as $index => $image): ?>
-                            <div class="mz-photo-item">
+                    <div class="mz-photo-grid" id="mzPhotoGrid">
+                        <?php /* digambar ulang oleh seller-listings.js, lengkap dengan tombol hapus */ ?>
+                        <?php foreach ($product['images'] ?? [] as $index => $image): ?>
+                            <div class="mz-photo-item" data-image-id="<?= (int) $image['id'] ?>">
                                 <img src="<?= esc($imageSrc($image['image_url']), 'attr') ?>" alt="Photo <?= $index + 1 ?>">
                                 <?php if ($index === 0): ?><span>Main</span><?php endif; ?>
                             </div>
                         <?php endforeach; ?>
-                    </div>
-                    <?php else: ?>
-                    <div class="mz-photo-grid" id="mzPhotoGrid">
                         <label class="mz-photo-add" id="mzPhotoAdd">
                             <ion-icon name="image-outline"></ion-icon>
-                            <span>Add photos</span>
+                            <span id="mzPhotoLabel">Add photos</span>
                             <small id="mzPhotoLeft">5 remaining</small>
                             <input type="file" id="photos" accept="image/jpeg,image/png" multiple aria-describedby="photosHint photosError">
                         </label>
                     </div>
                     <div class="mz-field">
                         <small id="photosHint">JPEG or PNG, up to 2 MB and 3000 x 3000 pixels each.</small>
-                        <small class="mz-field-error" id="photosError" hidden></small>
+                        <small id="photosStatus" role="status"></small>
+                        <small class="mz-field-error" id="photosError" role="alert" hidden></small>
                     </div>
-                    <?php endif; ?>
                 </section>
 
                 <!-- ITEM DETAILS -->

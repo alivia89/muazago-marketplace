@@ -1,3 +1,85 @@
+// Halaman Listings seller: kiriman ke server, tombol di daftar produk, lalu form tambah dan edit.
+
+/**
+ * Kirim POST ke server. Kembalikan isi balasan, atau lempar Error yang pesannya siap ditampilkan.
+ * Token CSRF berganti tiap POST, jadi panggil bergiliran: tiap bagian di bawah mengunci tombolnya selama menunggu.
+ */
+async function sellerPost(url, data) {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]');
+    const csrfHeader = document.querySelector('meta[name="csrf-header"]');
+    let response;
+    try {
+        response = await fetch(url, {
+            method: 'POST',
+            headers: { [csrfHeader.content]: csrfToken.content, 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: data
+        });
+    } catch (e) {
+        throw new Error('Could not reach the server. Check your connection and try again.');
+    }
+    const result = await response.json().catch(() => ({}));
+
+    // Simpan token baru sebelum mengecek hasil, karena token tetap berganti walaupun ditolak
+    if (result.csrfHash) csrfToken.content = result.csrfHash;
+    if (response.ok && result.success) return result;
+
+    let text = result.message || 'Your listing could not be saved. Please try again.';
+    if (response.status === 401) text = 'You have been signed out. Please sign in again to continue.';
+    // 403 dari filter CSRF tidak punya "success", 403 dari filter seller punya pesan sendiri
+    else if (response.status === 403 && result.success !== false) text = 'This page is out of date. Please reload it and try again.';
+
+    const error = new Error(text);
+    error.data = result.data;
+    throw error;
+}
+
+// Daftar produk: aktifkan, nonaktifkan, dan hapus
+(function () {
+    const table = document.getElementById('mzListingTable');
+    if (!table) return;
+
+    const message = document.getElementById('mzListMessage');
+    const buttons = table.querySelectorAll('button[data-url]');
+    let sending = false;
+
+    table.addEventListener('click', async function (e) {
+        const button = e.target.closest('button[data-url]');
+        if (!button || sending) return;
+
+        const data = new FormData();
+        if (button.hasAttribute('data-active')) {
+            data.append('is_active', button.dataset.active);
+        } else if (!window.confirm('Delete "' + button.dataset.delete + '"? This cannot be undone.')) {
+            return;
+        }
+
+        const label = button.textContent;
+        sending = true;
+        message.hidden = true;
+        buttons.forEach((item) => { item.disabled = true; });
+        button.textContent = button.dataset.busy;
+
+        try {
+            await sellerPost(button.dataset.url, data);
+            window.location.reload(); // angka tab, status, dan pesan sukses dari server. Tombol tetap terkunci
+        } catch (error) {
+            sending = false;
+            buttons.forEach((item) => { item.disabled = false; });
+            button.textContent = label;
+            message.textContent = error.message;
+            message.hidden = false;
+            message.scrollIntoView({ block: 'center' });
+            message.focus({ preventScroll: true });
+        }
+    });
+
+    // Halaman yang dipulihkan lewat tombol Back bisa memuat status dan token lama
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) window.location.reload();
+    });
+})();
+
 // Form tambah dan edit produk seller. Pemeriksaan di sini hanya supaya pesannya cepat, server tetap yang menentukan.
 (function () {
     const form = document.getElementById('mzListingForm');
@@ -6,21 +88,19 @@
     const MAX_PHOTOS = 5;
     const MAX_BYTES = 2 * 1024 * 1024;
     const MAX_SIDE = 3000;
-    const OUT_OF_DATE = 'This page is out of date. Please reload it and try again.';
 
-    // Saat edit: kondisi, tipe, dan nama ukuran lama terkunci, dan foto tidak ikut dikirim
+    // Saat edit: kondisi, tipe, dan nama ukuran lama terkunci.
+    // Foto langsung disimpan lewat seller/products/{id}/images, jadi tidak ikut dikirim tombol Save changes
     const editing = form.hasAttribute('data-editing');
 
     const byId = (id) => document.getElementById(id);
     const message = byId('mzFormMessage');
     const publish = byId('mzPublish');
     const publishLabel = publish.textContent;
-    const photoInput = byId('photos'); // null saat edit
+    const photoInput = byId('photos');
     const sizeRows = byId('mzSizeRows');
-    const csrfToken = document.querySelector('meta[name="csrf-token"]');
-    const csrfHeader = document.querySelector('meta[name="csrf-header"]').content;
 
-    const photos = []; // { file, url }, urutannya sama dengan urutan simpan
+    const photos = []; // { file, url } saat tambah, { id, url } saat edit. Urutannya sama dengan urutan simpan
     let checking = 0; // foto yang ukurannya masih dibaca
     let sending = false;
 
@@ -69,8 +149,13 @@
             remove.type = 'button';
             remove.textContent = '\u00d7';
             remove.setAttribute('aria-label', 'Remove photo ' + (index + 1));
+            remove.disabled = editing && sending;
             remove.addEventListener('click', function () {
                 if (sending) return;
+                if (editing) {
+                    removeSaved(photo, index);
+                    return;
+                }
                 URL.revokeObjectURL(photo.url);
                 photos.splice(photos.indexOf(photo), 1);
                 setError('photos', '');
@@ -90,11 +175,80 @@
         byId('mzPhotoAdd').hidden = photos.length >= MAX_PHOTOS;
     }
 
-    if (photoInput) photoInput.addEventListener('change', async function () {
+    /** Edit: ganti daftar foto dengan yang benar-benar ada di server. */
+    function useSaved(data) {
+        if (!data || !Array.isArray(data.images)) return;
+        const saved = data.images.map((image) => ({
+            id: image.id,
+            url: new URL(image.image_url.replace(/^\/+/, ''), form.dataset.baseUrl).href
+        }));
+        photos.splice(0, photos.length, ...saved);
+    }
+
+    /** Edit: kunci form selama foto diproses, supaya token CSRF tidak dipakai dua kiriman sekaligus. */
+    function setPhotoBusy(on, label) {
+        sending = on;
+        publish.disabled = on;
+        photoInput.disabled = on;
+        byId('mzPhotoLabel').textContent = on ? label : 'Add photos';
+        drawPhotos();
+        if (on) return;
+        // Fokus hilang saat tombolnya dikunci atau digambar ulang
+        if (!byId('mzPhotoAdd').hidden) photoInput.focus({ preventScroll: true });
+        else form.querySelector('.mz-photo-item:nth-of-type(' + photos.length + ') button').focus({ preventScroll: true });
+    }
+
+    async function removeSaved(photo, index) {
+        byId('photosStatus').textContent = '';
+        setError('photos', '');
+        if (photos.length < 2) {
+            setError('photos', 'A listing needs at least 1 photo. Add another photo before removing this one.');
+            return;
+        }
+        if (!window.confirm('Remove this photo? This cannot be undone.' + (index === 0 ? ' The next photo will become your main photo.' : ''))) return;
+
+        setPhotoBusy(true, 'Removing...');
+        let problem = '';
+        try {
+            useSaved((await sellerPost(form.action + '/images/' + photo.id + '/delete', new FormData())).data);
+            byId('photosStatus').textContent = 'Photo removed.';
+        } catch (error) {
+            useSaved(error.data);
+            problem = error.message;
+        }
+        setPhotoBusy(false);
+        setError('photos', problem);
+    }
+
+    /** Kembalikan pesan gagal, atau teks kosong kalau tersimpan. */
+    async function uploadPhotos(added) {
+        const data = new FormData();
+        added.forEach((photo) => data.append('images[]', photo.file, photo.file.name));
+        try {
+            useSaved((await sellerPost(form.action + '/images', data)).data);
+            byId('photosStatus').textContent = added.length === 1 ? 'Photo added.' : added.length + ' photos added.';
+            return '';
+        } catch (error) {
+            useSaved(error.data);
+            return error.message;
+        } finally {
+            added.forEach((photo) => URL.revokeObjectURL(photo.url));
+        }
+    }
+
+    photoInput.addEventListener('change', async function () {
         const files = Array.from(photoInput.files);
         const problems = [];
         photoInput.value = ''; // supaya file yang sama bisa dipilih lagi
-        if (sending) return;
+        if (sending || files.length === 0) return;
+
+        const added = editing ? [] : photos;
+        const total = () => (editing ? photos.length + added.length : photos.length);
+        byId('photosStatus').textContent = '';
+        if (editing) {
+            setError('photos', '');
+            setPhotoBusy(true, 'Uploading...');
+        }
 
         checking++;
         for (const file of files) {
@@ -115,19 +269,26 @@
             } catch (e) {
                 problem = file.name + ' could not be read as an image.';
             }
-            if (problem === '' && photos.length >= MAX_PHOTOS) problem = file.name + ' was not added. You can add up to 5 photos.';
+            if (problem === '' && total() >= MAX_PHOTOS) problem = file.name + ' was not added. You can add up to 5 photos.';
 
             if (problem !== '') {
                 URL.revokeObjectURL(url);
                 problems.push(problem);
             } else {
-                photos.push({ file: file, url: url });
+                added.push({ file: file, url: url });
             }
         }
         checking--;
 
+        if (editing) {
+            const failed = added.length ? await uploadPhotos(added) : '';
+            if (failed !== '') problems.push(failed);
+            setPhotoBusy(false);
+        } else {
+            drawPhotos();
+        }
         setError('photos', problems.join(' '));
-        drawPhotos();
+
     });
 
     // ---------- tipe dan ukuran ----------
@@ -249,29 +410,11 @@
 
         setSending(true);
         try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                headers: { [csrfHeader]: csrfToken.content, 'X-Requested-With': 'XMLHttpRequest', Accept: 'application/json' },
-                credentials: 'same-origin',
-                body: data
-            });
-            const result = await response.json().catch(() => ({}));
-
-            // Simpan token baru sebelum mengecek hasil, karena token tetap berganti walaupun ditolak
-            if (result.csrfHash) csrfToken.content = result.csrfHash;
-
-            if (response.ok && result.success) {
-                window.location.href = form.dataset.doneUrl; // tombol tetap terkunci sampai pindah halaman
-                return;
-            }
-
-            if (response.status === 401) throw new Error('You have been signed out. Please sign in again to save this listing.');
-            // 403 dari filter CSRF tidak punya "success", 403 dari filter seller punya pesan sendiri
-            if (response.status === 403 && result.success !== false) throw new Error(OUT_OF_DATE);
-            throw new Error(result.message || 'Your listing could not be saved. Please try again.');
+            await sellerPost(form.action, data);
+            window.location.href = form.dataset.doneUrl; // tombol tetap terkunci sampai pindah halaman
         } catch (error) {
             setSending(false);
-            showMessage(error instanceof TypeError ? 'Could not reach the server. Check your connection and try again.' : error.message);
+            showMessage(error.message);
         }
     });
 
@@ -280,5 +423,11 @@
         if (e.persisted) window.location.reload();
     });
 
+    if (editing) {
+        form.querySelectorAll('.mz-photo-item').forEach(function (item) {
+            photos.push({ id: item.dataset.imageId, url: item.querySelector('img').src });
+        });
+        drawPhotos();
+    }
     syncType();
 })();

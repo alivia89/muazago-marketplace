@@ -25,6 +25,9 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#ffffff">
 
+    <meta name="csrf-header" content="<?= csrf_header() ?>">
+    <meta name="csrf-token" content="<?= csrf_hash() ?>">
+
     <title><?= esc($title) ?> - Shop Manager - MuazaGo</title>
 
     <link rel="stylesheet" href="<?= base_url('assets/css/components.css') ?>">
@@ -50,6 +53,8 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
             <?php if (session('success')): ?>
                 <div class="mz-flash" role="status"><ion-icon name="checkmark-circle-outline"></ion-icon> <?= esc(session('success')) ?></div>
             <?php endif; ?>
+
+            <div class="mz-flash is-error" id="mzListMessage" role="alert" tabindex="-1" hidden></div>
 
             <div class="mz-listing-tools">
                 <nav class="mz-orders-filters" aria-label="Filter listings by status">
@@ -84,7 +89,7 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
 
             <?php else: ?>
 
-                <table class="mz-listing-table">
+                <table class="mz-listing-table" id="mzListingTable">
                     <thead>
                         <tr>
                             <th scope="col">Product</th>
@@ -97,11 +102,12 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
                     </thead>
                     <tbody>
                         <?php foreach ($products as $product): ?>
+                            <?php $active = $product['is_active'] === 1; $name = esc($product['name'], 'attr'); ?>
                             <tr>
                                 <td class="mz-listing-product">
                                     <img src="<?= esc($imageSrc($product['main_image']), 'attr') ?>" alt="" width="46" height="54" loading="lazy">
                                     <div>
-                                        <?php if ($product['is_active'] === 1): ?>
+                                        <?php if ($active): ?>
                                             <a href="<?= site_url('product/' . $product['id']) ?>"><?= esc($product['name']) ?></a>
                                         <?php else: /* halaman produknya 404 */ ?>
                                             <strong><?= esc($product['name']) ?></strong>
@@ -116,7 +122,13 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
                                     <?php if ($product['availability'] !== 'Available'): ?><small class="mz-listing-warn"><?= esc($product['availability']) ?></small><?php endif; ?>
                                 </td>
                                 <td data-label="Status"><span class="mz-status is-<?= strtolower($product['status']) ?>"><?= $product['status'] ?></span></td>
-                                <td data-label="Action"><a class="mz-listing-edit" href="<?= site_url('seller/listings/' . $product['id'] . '/edit') ?>" aria-label="Edit <?= esc($product['name'], 'attr') ?>">Edit</a></td>
+                                <td data-label="Action">
+                                    <div class="mz-listing-actions">
+                                        <a class="mz-listing-edit" href="<?= site_url('seller/listings/' . $product['id'] . '/edit') ?>" aria-label="Edit <?= $name ?>">Edit</a>
+                                        <button type="button" class="mz-link-btn" data-url="<?= site_url('seller/products/' . $product['id'] . '/toggle-active') ?>" data-active="<?= $active ? 0 : 1 ?>" data-busy="Saving..." aria-label="<?= $active ? 'Deactivate' : 'Activate' ?> <?= $name ?>"><?= $active ? 'Deactivate' : 'Activate' ?></button>
+                                        <button type="button" class="mz-link-btn is-danger" data-url="<?= site_url('seller/products/' . $product['id'] . '/delete') ?>" data-delete="<?= $name ?>" data-busy="Deleting..." aria-label="Delete <?= $name ?>">Delete</button>
+                                    </div>
+                                </td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>
@@ -131,6 +143,7 @@ $conditions = ['preloved' => 'Preloved', 'ready_stock' => 'Ready stock'];
 </div>
 
 <?= $this->include('components/page-scripts') ?>
+<script src="<?= base_url('assets/js/seller-listings.js') ?>"></script>
 
 <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
 <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>

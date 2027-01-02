@@ -1,7 +1,7 @@
 # MuazaGo — konteks proyek untuk Claude Code
 
 Simpan di root proyek dengan nama `CLAUDE.md`. Claude Code membacanya otomatis tiap sesi.
-Terakhir diperbarui: 30 Desember 2026.
+Terakhir diperbarui: 2 Januari 2027.
 
 ## Proyek
 Marketplace fashion MuazaGo, CodeIgniter 4, PHP, MySQL. Proyek PKL D-III Manajemen Informatika.
@@ -45,6 +45,7 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 ### Produk (seller)
 - `SellerProductInput` memvalidasi input (`parse()` untuk tambah, `parseUpdate()` untuk edit) dan melempar `InvalidArgumentException`, yang dibalas 422. Kolom yang tidak dikenal saat edit ditolak.
 - Form tambah dan edit memakai satu view (`seller/listings/form.php`, `$product` null berarti tambah) dan satu skrip (`seller-listings.js`, mode edit dibaca dari `data-editing`). Perubahan di salah satunya harus diuji di kedua form.
+- Di form edit, tambah dan hapus foto langsung tersimpan lewat `seller/products/{id}/images`, terpisah dari Save changes. Semua kiriman di `seller-listings.js` lewat `sellerPost()` dan dikunci `sending`, jadi bergiliran tanpa antrean. File ini juga menangani tombol Deactivate/Activate dan Delete di daftar Listings.
 - Operasi tulis: transaksi, kunci produk dengan `SELECT ... FOR UPDATE` yang menyertakan `store_id`, lalu commit. File foto yang sudah tersimpan dihapus kalau transaksinya gagal.
 - `is_vintage` diisi otomatis: preloved = 1. Label "Vintage" dan Vintage Archive membaca kolom ini.
 - Pencarian dengan `like()`: CI4 tidak mengamankan `%`, `_`, dan `!` di kata pencarian. Contoh cara mengamankannya ada di `SellerProductModel::listForStore()`.
@@ -102,7 +103,7 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.3E | Nonaktifkan dan hapus produk (soft delete) | Lulus 29 Des 2026 (catatan soal `cartdeleted` ada di file progress) |
 | 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
-| 4 | Halaman dan form Listings seller | Berjalan, 4.1 sampai 4.4 selesai 30 Des 2026 |
+| 4 | Halaman dan form Listings seller | Berjalan, 4.1 sampai 4.6 selesai 2 Jan 2027 |
 | 5 sampai 9 | Pendaftaran, admin, pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
@@ -125,11 +126,11 @@ Produk tanpa pilihan ukuran:
 
 ### Edit produk (3B.3C)
 Boleh diubah: nama, deskripsi, kategori, harga, stok, jumlah per ukuran, tambah ukuran baru.
-Tidak boleh: kondisi, tipe, toko, nama ukuran lama, foto, hapus ukuran. Ukuran habis diisi 0 supaya ID varian tetap, karena dipakai riwayat pesanan.
+Tidak boleh: kondisi (dipastikan tetap dikunci, 1 Jan 2027), tipe, toko, nama ukuran lama, foto, hapus ukuran. Ukuran habis diisi 0 supaya ID varian tetap, karena dipakai riwayat pesanan.
 
 ### Foto
 Maksimal 5 per produk, JPEG atau PNG, maks 2 MiB dan 3000 x 3000 piksel.
-Minimal 1 foto per produk (K10, 29 Des 2026). Saat edit belum diterapkan: `deleteImage()` masih mengizinkan foto terakhir dihapus, dikerjakan di tahap 4.
+Minimal 1 foto per produk (K10, 29 Des 2026). Sejak 4.5 `deleteImage()` menolak hapus foto terakhir dengan 422.
 
 ## Bahaya di skema database
 
@@ -230,4 +231,4 @@ Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Ren
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok selesai di tahap 8.
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
 - CSRF belum aktif untuk pendaftaran seller (tahap 5) dan persetujuan admin (tahap 6).
-- Halaman seller baru daftar Listings (4.2), form tambah (4.3), dan form edit (4.4). Kelola foto, aktif/nonaktif, dan hapus belum punya halaman. Halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
+- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.

@@ -264,13 +264,15 @@ class SellerProductController extends BaseController
                 }
             }
             if ($e instanceof \InvalidArgumentException) {
-                return $this->reply(422, $e->getMessage());
+                return $this->reply(422, $e->getMessage(), ['images' => $this->photos($id)]);
             }
             log_message('error', 'Add images failed: ' . $e->getMessage());
             return $this->reply(500, 'Could not save images. Check server logs.');
         }
 
-        return $this->reply(200, 'Images added.', ['product_id' => $id, 'total_images' => $current + count($paths)]);
+        return $this->reply(200, 'Images added.', [
+            'product_id' => $id, 'total_images' => $current + count($paths), 'images' => $this->photos($id),
+        ]);
     }
 
     public function deleteImage(int $id, int $imageId)
@@ -293,7 +295,12 @@ class SellerProductController extends BaseController
                 ->where('id', $imageId)->where('product_id', $id)->get()->getRowArray() : null;
             if (!$image) {
                 $db->transRollback();
-                return $this->reply(404, 'Image not found.');
+                return $this->reply(404, 'Image not found.', $product ? ['images' => $this->photos($id)] : []);
+            }
+            // K10: minimal 1 foto. Produk sudah dikunci, jadi dua hapus bersamaan tidak bisa menghabiskan foto.
+            if ($db->table('product_images')->where('product_id', $id)->countAllResults() < 2) {
+                $db->transRollback();
+                return $this->reply(422, 'A listing needs at least 1 photo. Add another photo before removing this one.', ['images' => $this->photos($id)]);
             }
             if (!$db->table('product_images')->where('id', $imageId)->where('product_id', $id)->delete()) {
                 throw new \RuntimeException('Image delete failed.');
@@ -315,8 +322,15 @@ class SellerProductController extends BaseController
             log_message('error', 'Image file not removed: ' . $path);
         }
 
-        $left = $db->table('product_images')->where('product_id', $id)->countAllResults();
-        return $this->reply(200, 'Image deleted.', ['product_id' => $id, 'total_images' => $left]);
+        $left = $this->photos($id);
+        return $this->reply(200, 'Image deleted.', ['product_id' => $id, 'total_images' => count($left), 'images' => $left]);
+    }
+
+    /** Foto produk saat ini, yang pertama foto utama. Panggil hanya setelah produk dipastikan milik toko ini. */
+    private function photos(int $id): array
+    {
+        return db_connect()->table('product_images')->select('id, image_url')
+            ->where('product_id', $id)->orderBy('id', 'ASC')->get()->getResultArray();
     }
 
     /** Aktifkan (is_active=1) atau sembunyikan (is_active=0) produk milik toko sendiri. */
@@ -330,17 +344,19 @@ class SellerProductController extends BaseController
         return $this->changeStatus(
             $id,
             ['is_active' => (int) $value],
-            $value === '1' ? 'Product activated.' : 'Product deactivated.'
+            $value === '1' ? 'Product activated.' : 'Product deactivated.',
+            $value === '1' ? 'Your listing is active. Buyers can see it again.' : 'Your listing is inactive. Buyers can no longer see it.'
         );
     }
 
     /** Soft delete: baris dan file foto tetap ada supaya riwayat pesanan utuh. */
     public function delete(int $id)
     {
-        return $this->changeStatus($id, ['deleted_at' => date('Y-m-d H:i:s')], 'Product deleted.');
+        return $this->changeStatus($id, ['deleted_at' => date('Y-m-d H:i:s')], 'Product deleted.', 'Your listing has been deleted.');
     }
 
-    private function changeStatus(int $id, array $change, string $message)
+    /** $flash tampil di halaman Listings setelah dimuat ulang. */
+    private function changeStatus(int $id, array $change, string $message, string $flash)
     {
         $storeId = (new SellerProductModel())->approvedStoreId((int) session()->get('user_id'));
         if (!$storeId) {
@@ -374,6 +390,8 @@ class SellerProductController extends BaseController
             log_message('error', 'Change product status failed: ' . $e->getMessage());
             return $this->reply(500, 'Could not update product. Check server logs.');
         }
+
+        session()->setFlashdata('success', $flash);
 
         return $this->reply(200, $message, ['product_id' => $id] + $change);
     }
