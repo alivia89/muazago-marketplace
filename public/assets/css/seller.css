@@ -82,6 +82,20 @@
 .mz-listing-table small.mz-listing-warn { color: #b54708; font-weight: 600; }
 .mz-status.is-active { background: #edf6f0; color: #116b42; }
 
+/* HALAMAN PENOLAKAN */
+.mz-denied-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+
+/* PENDAFTARAN SELLER (halaman pembeli, memakai kartu dan isian addresses.css) */
+.mz-apply { max-width: 860px; }
+.mz-apply > .mz-flash { margin: 0 0 20px; }
+.mz-apply-reason { align-items: flex-start; }
+.mz-apply-reason > div { min-width: 0; overflow-wrap: anywhere; }
+.mz-apply-reason p { margin-top: 4px; white-space: pre-line; }
+.mz-apply .mz-btn:disabled { opacity: .6; cursor: progress; }
+.mz-apply-summary > div { margin-top: 16px; }
+.mz-apply-summary dt { color: var(--mz-grey); font-size: 11px; }
+.mz-apply-summary dd { margin: 4px 0 0; color: var(--mz-black); font-size: 13px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+
 /* FORM PRODUK (isian memakai .mz-field, pilihan memakai .mz-default-box) */
 .mz-listing-form { max-width: 860px; display: flex; flex-direction: column; gap: 20px; }
 .mz-listing-form [hidden] { display: none; }

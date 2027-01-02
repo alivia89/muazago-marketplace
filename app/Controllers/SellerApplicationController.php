@@ -9,6 +9,29 @@ class SellerApplicationController extends BaseController
 {
     private const MAX_DESCRIPTION = 500;
 
+    /** Halaman form atau status pengajuan. GET /seller/apply */
+    public function form()
+    {
+        $userId = (int) session()->get('user_id');
+        $db = db_connect();
+
+        $store = $db->table('stores')->where('user_id', $userId)->get()->getRowArray();
+
+        if (strtolower((string) ($store['approval_status'] ?? '')) === 'approved') {
+            return redirect()->to(site_url('seller/listings'));
+        }
+
+        // Role dibaca dari database karena yang di sesi bisa sudah lama
+        $user = $db->table('users')->select('role')->where('id', $userId)->get()->getRowArray();
+
+        return view('seller/apply', [
+            'title'     => 'Sell on MuazaGo',
+            'store'     => $store,
+            'isAdmin'   => strtolower((string) ($user['role'] ?? '')) === 'admin',
+            'countries' => AddressModel::COUNTRIES,
+        ]);
+    }
+
     /**
      * Check current seller application status.
      *
@@ -90,7 +113,8 @@ class SellerApplicationController extends BaseController
         ) {
             return $this->fail(
                 'Store name must contain 2-100 characters.',
-                422
+                422,
+                'store_name'
             );
         }
 
@@ -104,7 +128,8 @@ class SellerApplicationController extends BaseController
         ) {
             return $this->fail(
                 'Store username must use lowercase letters, numbers, and hyphens. It cannot start or end with a hyphen.',
-                422
+                422,
+                'store_username'
             );
         }
 
@@ -112,14 +137,16 @@ class SellerApplicationController extends BaseController
         if (!isset(AddressModel::COUNTRIES[$country])) {
             return $this->fail(
                 'Please select a country from the list.',
-                422
+                422,
+                'country'
             );
         }
 
         if (mb_strlen($description) > self::MAX_DESCRIPTION) {
             return $this->fail(
                 'Shop description cannot exceed ' . self::MAX_DESCRIPTION . ' characters.',
-                422
+                422,
+                'description'
             );
         }
 
@@ -196,7 +223,8 @@ class SellerApplicationController extends BaseController
         if ($usernameQuery->countAllResults() > 0) {
             return $this->fail(
                 'Store username is already taken.',
-                409
+                409,
+                'store_username'
             );
         }
 
@@ -256,7 +284,8 @@ class SellerApplicationController extends BaseController
                     $hasStore
                         ? 'Your store application is still pending.'
                         : 'Store username is already taken.',
-                    409
+                    409,
+                    $hasStore ? null : 'store_username'
                 );
             }
 
@@ -310,14 +339,16 @@ class SellerApplicationController extends BaseController
     /**
      * Standard JSON error response.
      * Token ikut dikirim karena berganti setiap POST, termasuk saat ditolak.
+     * $field: isian yang salah, supaya pesannya tampil di isian itu.
      */
-    private function fail(string $message, int $status)
+    private function fail(string $message, int $status, ?string $field = null)
     {
         return $this->response
             ->setStatusCode($status)
             ->setJSON([
                 'success' => false,
                 'message' => $message,
+                'data' => ['field' => $field],
                 'csrfHash' => csrf_hash(),
             ]);
     }

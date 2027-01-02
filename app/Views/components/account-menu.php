@@ -1,7 +1,7 @@
 <?php
 /**
  * Menu akun, dipakai header marketplace dan bar atas halaman seller.
- * $inSeller = true menyembunyikan link belanja dan Shop Manager.
+ * $inSeller = true menyembunyikan link belanja dan link toko.
  */
 $inSeller = $inSeller ?? false;
 $showSoon = $showSoon ?? false;
@@ -10,6 +10,23 @@ $accountUsername = (string) session()->get('username');
 $accountFullName = trim((string) session()->get('full_name'));
 $accountQuery = service('request')->getUri()->getQuery();
 $accountHere = '/' . ltrim(uri_string(), '/') . ($accountQuery !== '' ? '?' . $accountQuery : '');
+
+// Link toko: [alamat, teks]. Dibaca dari database, bukan sesi, supaya langsung berubah setelah keputusan admin.
+$shopLink = null;
+if ($accountId > 0 && ! $inSeller) {
+    $shopAccount = db_connect()->table('users u')
+        ->select('u.role, s.approval_status')
+        ->join('stores s', 's.user_id = u.id', 'left')
+        ->where('u.id', $accountId)
+        ->get()->getRowArray() ?? ['role' => 'admin', 'approval_status' => null]; // akun sudah tidak ada: tanpa link
+    $shopStatus = strtolower((string) $shopAccount['approval_status']);
+
+    if ($shopStatus === 'approved') {
+        $shopLink = $shopAccount['role'] === 'seller' ? ['seller/listings', 'Shop Manager'] : null;
+    } elseif ($shopAccount['role'] !== 'admin') {
+        $shopLink = ['seller/apply', $shopStatus === '' ? 'Sell now' : 'My application'];
+    }
+}
 ?>
 <div class="mz-account-menu" data-account-menu>
 
@@ -52,15 +69,9 @@ $accountHere = '/' . ltrim(uri_string(), '/') . ($accountQuery !== '' ? '?' . $a
                 <ion-icon name="bag-handle-outline"></ion-icon> My Orders
             </a>
 
-<?php if (session()->get('role') === 'seller'): ?>
-            <a href="<?= site_url('seller/listings') ?>">
-                <ion-icon name="storefront-outline"></ion-icon> Shop Manager
-            </a>
-<?php endif; ?>
-
-<?php if ($showSoon): ?>
-            <a href="#sell-now">
-                <ion-icon name="storefront-outline"></ion-icon> Sell now
+<?php if ($shopLink !== null): ?>
+            <a href="<?= site_url($shopLink[0]) ?>">
+                <ion-icon name="storefront-outline"></ion-icon> <?= $shopLink[1] ?>
             </a>
 <?php endif; ?>
 <?php endif; ?>

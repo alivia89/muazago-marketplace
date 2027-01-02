@@ -63,6 +63,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('ready-stock', 'Home::readyStock');
 
     // Seller Application
+    $routes->get('seller/apply', 'SellerApplicationController::form');
     $routes->get(
         'seller/application/status',
         'SellerApplicationController::status'

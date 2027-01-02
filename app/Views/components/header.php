@@ -10,7 +10,7 @@ $headerUserId = (int) session()->get('user_id');
 $wishlistCount = 0;
 $wishlistPreview = [];
 $cartCount = 0;
-$headerShowSoon = $headerShowSoon ?? false; // tautan Messages & Sell now (halamannya belum ada)
+$headerShowSoon = $headerShowSoon ?? false; // tautan Messages (halamannya belum ada)
 
 if ($headerUserId > 0) {
     $wishlistModel = new \App\Models\WishlistModel();

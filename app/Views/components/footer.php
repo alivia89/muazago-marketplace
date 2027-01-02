@@ -63,7 +63,7 @@
 
                     <div class="mz-site-footer-column">
                         <h4>SERVICES</h4>
-                        <a href="#sell">Start Selling</a>
+                        <a href="<?= site_url('seller/apply') ?>">Start Selling</a>
                         <a href="#orders">My Orders</a>
                         <a href="#checkout">Checkout And Payment</a>
                         <a href="#help">Help Center</a>

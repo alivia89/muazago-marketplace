@@ -24,7 +24,7 @@ async function sellerPost(url, data) {
     if (result.csrfHash) csrfToken.content = result.csrfHash;
     if (response.ok && result.success) return result;
 
-    let text = result.message || 'Your listing could not be saved. Please try again.';
+    let text = result.message || 'Your changes could not be saved. Please try again.';
     if (response.status === 401) text = 'You have been signed out. Please sign in again to continue.';
     // 403 dari filter CSRF tidak punya "success", 403 dari filter seller punya pesan sendiri
     else if (response.status === 403 && result.success !== false) text = 'This page is out of date. Please reload it and try again.';

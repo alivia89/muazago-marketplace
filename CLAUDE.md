@@ -56,8 +56,9 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 - `cart-actions.js` menangani tombol `data-cart-action` di semua kartu produk, `wishlist.js` menangani `data-wishlist-toggle`. Alamat server dibaca dari `window.MZ`, dicetak di `components/header.php`.
 - Halaman keranjang dan wishlist punya skrip inline sendiri dan tidak memuat dua file itu.
 - `public/src/` tidak dimuat view mana pun.
+- Pendaftaran seller ada di `seller/apply` (`seller/apply.php`, `seller-apply.js`), memakai header marketplace. Isinya mengikuti status toko, toko Approved dialihkan ke Listings. Skripnya memakai `sellerPost()`, jadi `seller-listings.js` harus dimuat lebih dulu. Link-nya ada di menu akun, footer, dan halaman penolakan.
 - Halaman seller punya tampilan sendiri, tanpa `components/header` dan `components/footer`: `components/seller-sidebar`, `components/seller-topbar`, dan `components/page-scripts`, gayanya di `seller.css`. Menu baru ditambahkan di sidebar hanya kalau halamannya sudah ada. Halaman ini tidak punya `window.MZ`.
-- `components/account-menu` (menu akun) dan `components/page-scripts` (dropdown dan kunci form POST) dipakai bersama oleh header marketplace dan halaman seller. `header.php` sudah memanggil keduanya, jadi jangan dipanggil dua kali.
+- `components/account-menu` (menu akun) dan `components/page-scripts` (dropdown dan kunci form POST) dipakai bersama oleh header marketplace dan halaman seller. `header.php` sudah memanggil keduanya, jadi jangan dipanggil dua kali. Link toko di menu akun (Sell now, My application, Shop Manager) membaca role dan status toko dari database, bukan sesi.
 - Nama view di `view()` harus sama persis dengan nama folder dan filenya, termasuk huruf besar (`Auth/login`). Windows tidak membedakannya, server Linux membedakan.
 - Harga di view katalog sudah berupa teks `$1,234.00`. Data dari pengguna ditampilkan dengan `esc()`, di JavaScript dengan `textContent`.
 
@@ -104,7 +105,7 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
 | 4 | Halaman dan form Listings seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
-| 5 | Pendaftaran seller | Berjalan. 5.1 (migration kolom toko), 5.2 (validasi dan role), dan 5.3 (CSRF) selesai 2 Jan 2027, berikutnya 5.4 |
+| 5 | Pendaftaran seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
 | 6 sampai 9 | Admin, pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
@@ -238,4 +239,4 @@ Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Ren
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok dan penyimpanan tarif komisi selesai di tahap 8 (langkah 8.7).
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
 - CSRF belum aktif untuk persetujuan admin (tahap 6).
-- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
+- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin belum ada. Persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.

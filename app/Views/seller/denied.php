@@ -50,7 +50,14 @@ if ($storeStatus === 'pending') {
             <?php if ($storeStatus === 'rejected' && $reason !== ''): ?>
                 <p><strong>Reason:</strong> <?= esc($reason) ?></p>
             <?php endif; ?>
-            <a href="<?= site_url('/') ?>" class="mz-btn">Back to MuazaGo</a>
+            <?php if ($storeStatus === 'rejected'): ?>
+                <div class="mz-denied-actions">
+                    <a href="<?= site_url('seller/apply') ?>" class="mz-btn">Apply again</a>
+                    <a href="<?= site_url('/') ?>" class="mz-back-btn">Back to MuazaGo</a>
+                </div>
+            <?php else: ?>
+                <a href="<?= site_url('/') ?>" class="mz-btn">Back to MuazaGo</a>
+            <?php endif; ?>
         </div>
     </div>
 </main>

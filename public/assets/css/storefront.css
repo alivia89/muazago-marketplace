@@ -161,6 +161,8 @@
     color: #78847c;
     font-size: 10px;
     line-height: 1.6;
+    white-space: pre-line; /* baris baru dari seller tetap tampil */
+    overflow-wrap: anywhere; /* kata atau link panjang tidak melebarkan halaman */
 }
 
 .mz-store-actions {
