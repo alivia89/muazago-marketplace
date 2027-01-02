@@ -17,7 +17,7 @@ class SellerProductModel extends Model
         }
 
         $stores = $this->db->table('stores')->select('id')
-            ->where('user_id', $userId)->where('approval_status', 'Approved')
+            ->where('user_id', $userId)->where('approval_status', 'Approved')->where('is_active', 1)
             ->get(2)->getResultArray();
 
         return count($stores) === 1 ? (int) $stores[0]['id'] : 0;

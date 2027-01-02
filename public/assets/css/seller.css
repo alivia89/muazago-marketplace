@@ -1,5 +1,5 @@
 /* =========================================
-   MUAZAGO - HALAMAN SELLER (terpisah dari header dan footer marketplace)
+   MUAZAGO - HALAMAN SELLER DAN ADMIN (terpisah dari header dan footer marketplace)
    Menu memakai profile.css (.mz-hub, .mz-avatar), menu akun memakai style.css,
    tampilan kosong memakai orders.css (.mz-orders-empty). Di sini hanya kerangkanya.
 ========================================= */
@@ -17,6 +17,7 @@
 .mz-seller-shop > div { flex: 1; min-width: 0; }
 .mz-seller-shop strong { display: block; color: var(--mz-black); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
 .mz-seller-shop a { color: var(--mz-brand-green); font-size: 11px; text-decoration: none; }
+.mz-seller-shop small { color: var(--mz-grey); font-size: 11px; }
 .mz-seller-shop a:hover { text-decoration: underline; }
 
 .mz-seller-menu { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; overflow-y: auto; }
@@ -80,7 +81,22 @@
 .mz-seller-content > .mz-flash[hidden] { display: none; }
 .mz-listing-table small { display: block; margin-top: 3px; color: var(--mz-grey); font-size: 11px; }
 .mz-listing-table small.mz-listing-warn { color: #b54708; font-weight: 600; }
-.mz-status.is-active { background: #edf6f0; color: #116b42; }
+.mz-status.is-active, .mz-status.is-approved { background: #edf6f0; color: #116b42; }
+.mz-status.is-pending { background: #fff7e8; color: #b54708; }
+
+/* PENGAJUAN SELLER (admin). Ringkasannya memakai .mz-apply-summary */
+.mz-review-person { min-width: 0; overflow-wrap: anywhere; }
+.mz-listing-product small { overflow-wrap: anywhere; }
+.mz-review-head > div { flex: 1; min-width: 0; }
+.mz-review-head h3 { overflow-wrap: anywhere; }
+.mz-review-head a { color: var(--mz-brand-green); }
+.mz-review-head .mz-status { font-style: normal; }
+.mz-review-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.mz-review-summary .is-wide { grid-column: 1 / -1; }
+#mzDecision form { margin-top: 18px; }
+#mzDecision form .mz-btn { margin-top: 16px; }
+#mzDecision form .mz-btn:disabled { opacity: .6; cursor: progress; }
+#mzDecision .mz-review-message { margin-top: 18px; }
 
 /* HALAMAN PENOLAKAN */
 .mz-denied-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }

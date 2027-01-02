@@ -1,6 +1,6 @@
 <?php
 /**
- * Menu akun, dipakai header marketplace dan bar atas halaman seller.
+ * Menu akun, dipakai header marketplace dan bar atas halaman seller serta admin.
  * $inSeller = true menyembunyikan link belanja dan link toko.
  */
 $inSeller = $inSeller ?? false;
@@ -11,20 +11,24 @@ $accountFullName = trim((string) session()->get('full_name'));
 $accountQuery = service('request')->getUri()->getQuery();
 $accountHere = '/' . ltrim(uri_string(), '/') . ($accountQuery !== '' ? '?' . $accountQuery : '');
 
-// Link toko: [alamat, teks]. Dibaca dari database, bukan sesi, supaya langsung berubah setelah keputusan admin.
+// Link toko atau Admin Panel: [alamat, teks, ikon]. Dibaca dari database, bukan sesi, supaya langsung berubah setelah keputusan admin.
 $shopLink = null;
 if ($accountId > 0 && ! $inSeller) {
     $shopAccount = db_connect()->table('users u')
         ->select('u.role, s.approval_status')
         ->join('stores s', 's.user_id = u.id', 'left')
         ->where('u.id', $accountId)
-        ->get()->getRowArray() ?? ['role' => 'admin', 'approval_status' => null]; // akun sudah tidak ada: tanpa link
-    $shopStatus = strtolower((string) $shopAccount['approval_status']);
+        ->get()->getRowArray();
+    $shopStatus = strtolower((string) ($shopAccount['approval_status'] ?? ''));
 
-    if ($shopStatus === 'approved') {
-        $shopLink = $shopAccount['role'] === 'seller' ? ['seller/listings', 'Shop Manager'] : null;
-    } elseif ($shopAccount['role'] !== 'admin') {
-        $shopLink = ['seller/apply', $shopStatus === '' ? 'Sell now' : 'My application'];
+    if ($shopAccount === null) {
+        $shopLink = null; // akun sudah tidak ada
+    } elseif ($shopAccount['role'] === 'admin') {
+        $shopLink = ['admin', 'Admin Panel', 'shield-checkmark-outline'];
+    } elseif ($shopStatus === 'approved') {
+        $shopLink = $shopAccount['role'] === 'seller' ? ['seller/listings', 'Shop Manager', 'storefront-outline'] : null;
+    } else {
+        $shopLink = ['seller/apply', $shopStatus === '' ? 'Sell now' : 'My application', 'storefront-outline'];
     }
 }
 ?>
@@ -71,7 +75,7 @@ if ($accountId > 0 && ! $inSeller) {
 
 <?php if ($shopLink !== null): ?>
             <a href="<?= site_url($shopLink[0]) ?>">
-                <ion-icon name="storefront-outline"></ion-icon> <?= $shopLink[1] ?>
+                <ion-icon name="<?= $shopLink[2] ?>"></ion-icon> <?= $shopLink[1] ?>
             </a>
 <?php endif; ?>
 <?php endif; ?>

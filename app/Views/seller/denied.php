@@ -11,6 +11,10 @@ if ($storeStatus === 'pending') {
     $title = 'Your seller application was not approved';
     $message = 'Shop Manager is only available for approved shops.';
     $icon = 'close-circle-outline';
+} elseif ($storeStatus === 'approved' && (int) $store['is_active'] !== 1) {
+    $title = 'Your shop has been deactivated';
+    $message = 'An administrator turned off this shop, so Shop Manager is not available. You can still buy on MuazaGo.';
+    $icon = 'pause-circle-outline';
 } else {
     $title = 'This page is for sellers';
     $message = 'Your account does not have access to Shop Manager.';

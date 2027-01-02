@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Tahap 5 lulus 2 Jan 2027. Berikutnya tahap 6: menu admin, K5 dan K6 harus diputuskan dulu.
+**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Tahap 5 lulus 2 Jan 2027. Tahap 6 berjalan: 6.1 sampai 6.4 selesai 2 Jan 2027. Berikutnya 6.5.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -16,7 +16,7 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 | 1 | 4.0 | Perbaikan kecil | 6 / 6 | 7 / 7 | Lulus 30 Des 2026 |
 | 2 | 4 | Halaman dan form Listings seller | 12 / 12 | 8 / 8 | Lulus 2 Jan 2027 |
 | 3 | 5 | Pendaftaran seller | 8 / 8 | 3 / 3 | Lulus 2 Jan 2027 |
-| 4 | 6 | Menu admin tanpa komisi | 0 / 8 | 0 / 5 | Belum |
+| 4 | 6 | Menu admin tanpa komisi | 5 / 8 | 1 / 5 | Berjalan |
 | 5 | 7A | Seller menyetujui pesanan | 0 / 5 | 0 / 3 | Belum |
 | 6 | 8 | Stok dan pembayaran | 0 / 9 | 0 / 5 | Belum |
 | 7 | 7B | Pengiriman | 0 / 4 | 0 / 3 | Belum |
@@ -33,8 +33,8 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 | K2 | Isi form pendaftaran | 5 | Disetujui: nama toko, URL toko, negara, dan deskripsi. Alamat dan telepon tidak dibuat | 2 Jan 2027 |
 | K3 | Status Delivered | 7B | Belum | |
 | K4 | Login admin | 6 | Disetujui: email dan password, magic link ditolak untuk admin | 29 Des 2026 |
-| K5 | Cara menonaktifkan seller | 6 | Belum | |
-| K6 | Kategori bisa dinonaktifkan? | 6 | Belum | |
+| K5 | Cara menonaktifkan seller | 6 | Disetujui: kolom aktif di `stores`, bukan `users.account_status`, supaya orangnya tetap bisa berbelanja | 2 Jan 2027 |
+| K6 | Kategori bisa dinonaktifkan? | 6 | Disetujui: tidak, cukup boleh dihapus kalau kosong | 2 Jan 2027 |
 | K7 | Status saat seller menolak pesanan | 7A | Belum | |
 | K8 | Kapan tarif komisi disimpan | 8 | Disetujui: saat Paid, lalu dihitung sebagai komisi final saat Completed. Kolom tarifnya dibuat di tahap 8 | 2 Jan 2027 |
 | K9 | Produk dinonaktifkan setelah pesanan disetujui | 8 | Belum | |
@@ -61,7 +61,7 @@ Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 | M12 | Rendah | 4 | Selesai 1 Jan 2027 |
 | M13 | Sedang | 5 | Selesai 2 Jan 2027. Role user 7 di `ecommerce_db` sudah dikembalikan ke buyer |
 | M14 | Tinggi | 6 | Belum. Tetap di tahap 6, tidak ditarik lebih awal |
-| M15 | Tinggi | 6 | Belum |
+| M15 | Tinggi | 6 | Selesai 2 Jan 2027 |
 | M16 | Sedang | 6 | Belum |
 | M17 | Sedang | 6 | Belum |
 | M18 | Sedang | 7A | Belum |
@@ -465,43 +465,142 @@ Tabel ini menggabungkan uji yang sejenis.
 ---
 
 ## Tahap 6: Menu admin tanpa komisi
-Status: **Belum**
+Status: **Berjalan**
 
 ### Langkah
-- [ ] 6.1 Login admin (M15)
-- [ ] 6.2 Kerangka halaman dan CSRF (M9, M1)
-- [ ] 6.3 Seller Applications
-- [ ] 6.4 Seller Management
+- [x] 6.1 Login admin (M15)
+- [x] 6.2 Kerangka halaman dan CSRF (M9, M1)
+- [x] 6.3 Seller Applications
+- [x] 6.4 Seller Management
 - [ ] 6.5 Toko nonaktif dan status akun (M14, M16)
 - [ ] 6.6 Categories
 - [ ] 6.7 Dashboard dan My Profile
 - [ ] 6.8 Relasi approval_logs (M17)
 
 ### Perubahan
-- File diubah:
-- File baru:
-- Kolom atau tabel baru:
-- Endpoint baru:
+- File diubah: `app/Config/Routes.php`, `app/Controllers/LoginController.php` (magic link ditolak untuk admin), `app/Filters/AuthFilter.php` (tamu di alamat `admin/` ke `admin/login`), `app/Filters/CsrfFilter.php` (isian form berpassword tidak disimpan di sesi), `public/assets/css/login.css` (6.1)
+- File diubah (6.2): `app/Config/Routes.php`, `app/Filters/AdminFilter.php` (`admin:page`), `app/Filters/AuthFilter.php` (alamat `admin` juga ke `admin/login`), `app/Controllers/Admin/SellerApprovalController.php` (`csrfHash`, tolak lewat form biasa tidak lagi 500), `app/Controllers/Admin/AdminLoginController.php` (setelah masuk ke `admin`), `app/Views/components/account-menu.php` (link Admin Panel), `app/Views/components/seller-topbar.php`, `public/assets/css/seller.css`
+- File baru: `app/Controllers/Admin/AdminLoginController.php`, `app/Views/admin/login.php`, `app/Commands/AdminPassword.php` (6.1)
+- File baru (6.2): `app/Controllers/Admin/DashboardController.php`, `app/Views/admin/dashboard.php`, `app/Views/admin/denied.php`, `app/Views/components/admin-sidebar.php`
+- File diubah (6.3): `app/Config/Routes.php`, `app/Controllers/Admin/SellerApprovalController.php` (pesan sukses, negara dan deskripsi di endpoint data), `app/Views/admin/dashboard.php` (tombol Review applications), `app/Views/components/admin-sidebar.php`, `public/assets/css/seller.css`
+- File baru (6.3): `app/Controllers/Admin/SellerApplicationsController.php`, `app/Views/admin/applications/index.php`, `app/Views/admin/applications/show.php`, `public/assets/js/admin-decisions.js`
+- File diubah (6.4): `app/Config/Routes.php`, `app/Filters/SellerFilter.php`, `app/Models/SellerProductModel.php`, `app/Controllers/StoreController.php`, `app/Controllers/Admin/SellerApplicationsController.php`, `app/Views/seller/denied.php`, `app/Views/components/admin-sidebar.php`, `app/Views/admin/applications/show.php`, `public/assets/js/admin-decisions.js`, `database/schema.sql`
+- File baru (6.4): `app/Database/Migrations/2027-01-02-100000_AddStoreActiveFlag.php`, `app/Models/AdminStoreModel.php`, `app/Controllers/Admin/SellerManagementController.php`, `app/Views/admin/shops/index.php`, `app/Views/admin/shops/show.php`
+- Kolom atau tabel baru: `stores.is_active` (6.4)
+- Endpoint baru: `GET` dan `POST admin/login` (6.1), `GET admin` (6.2), `GET admin/applications` dan `GET admin/applications/{id}` (6.3), `GET admin/shops`, `GET admin/shops/{id}`, dan `POST admin/sellers/{id}/toggle-active` (6.4). Setujui dan tolak sekarang wajib token CSRF (6.2)
 
 ### Hasil uji
 | No | Jenis | Uji | Target | Hasil asli | Di mana | Lulus? |
 |---|---|---|---|---|---|---|
-| 1 | Negatif | Pembeli dan seller membuka halaman admin | Ditolak | | | |
-| 2 | Negatif | Password salah berulang kali | Ditolak, lalu dibatasi sementara | | | |
-| 3 | Negatif | Admin meminta magic link | Tidak bisa masuk. Pesannya tidak membocorkan bahwa akun itu admin | | | |
-| 4 | Negatif | Setujui pengajuan yang sudah diputuskan | 409 | | | |
-| 5 | Negatif | Tolak tanpa alasan | 422 | | | |
+| 1 | Negatif | Pembeli dan seller membuka halaman admin | Ditolak | 403, tampil sebagai halaman penolakan | Salinan | Ya |
+| 2 | Negatif | Password salah berulang kali | Ditolak, lalu dibatasi sementara | 5 kali ditolak, percobaan ke-6 dan seterusnya dibatasi, termasuk dengan password benar | Salinan | Ya |
+| 3 | Negatif | Admin meminta magic link | Tidak bisa masuk. Pesannya tidak membocorkan bahwa akun itu admin | Halamannya sama persis dengan pembeli, link tidak dibuat, batas permintaannya juga sama | Salinan | Ya |
+| 4 | Negatif | Setujui pengajuan yang sudah diputuskan | 409 | 409, data tetap, pesannya tampil di halaman | Salinan | Ya |
+| 5 | Negatif | Tolak tanpa alasan | 422 | 422, data tetap, pesannya tampil di isian | Salinan | Ya |
 | 6 | Negatif | Hapus kategori yang dipakai, termasuk yang isinya hanya produk terhapus | Ditolak dengan pesan jelas | | | |
 | 7 | Negatif | Kategori kosong namanya atau sudah ada | 422 | | | |
 | 8 | Negatif | Checkout produk dari toko yang dinonaktifkan | Ditolak, pesanan baru 0 | | | |
-| 9 | Positif | Setujui dan tolak pengajuan | Status berubah, tercatat di `approval_logs` | | | |
+| 9 | Positif | Setujui dan tolak pengajuan | Status berubah, tercatat di `approval_logs` | Sesuai, lewat tombol di halaman detail | Salinan | Ya |
 | 10 | Positif | Nonaktifkan seller | Produk hilang dari katalog, akses seller ditolak, riwayat pesanan tetap utuh | | | |
 | 11 | Positif | Aktifkan kembali | Semua kembali | | | |
 | 12 | Positif | Tambah, ubah, dan hapus kategori kosong | Berhasil | | | |
 | 13 | Positif | Angka dashboard | Sama dengan hitungan database | | | |
 
+### Hasil uji login admin (6.1)
+2 Jan 2027, salinan database, HTTP dan Edge headless. 29 uji lulus.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| J1 | Negatif | Password salah, email tidak ada, pembeli dan seller dengan password benar, admin nonaktif | Tidak masuk, pesannya sama | Sesuai, 5 dari 5 | Ya |
+| J2 | Negatif | Isian kosong, bukan email, atau array | Pesan tampil, tidak masuk | Sesuai | Ya |
+| J3 | Negatif | Token salah, tab lama, AJAX tanpa token | Ditolak, password tidak tersimpan di sesi | Sesuai | Ya |
+| J4 | Negatif | Salah 7 kali untuk satu akun | 5 ditolak, lalu dibatasi | Sesuai, email lain belum ikut dibatasi | Ya |
+| J5 | Negatif | 24 email berbeda dari satu IP | Dibatasi setelah 20 | Sesuai. Jatahnya kembali 1 tiap 30 detik | Ya |
+| J6 | Negatif | Magic link untuk admin, diminta atau memakai token yang masih berlaku | Tidak bisa masuk, tidak ketahuan admin | Sesuai, link juga tidak dicatat di log | Ya |
+| J7 | Negatif | Tamu membuka alamat admin, pembeli membuka alamat admin | Ke `admin/login`, 403 | Sesuai | Ya |
+| J8 | Negatif | `php spark admin:password`: tidak sama, pendek, lebih dari 72 huruf, bukan akun admin | Ditolak, password lama tetap | Sesuai, 5 dari 5 | Ya |
+| J9 | Positif | Ganti password lewat perintah, lalu masuk | Masuk, ID sesi berganti | Sesuai | Ya |
+| J10 | Positif | 4 kali salah lalu benar | Masuk, hitungan akun kembali nol | Sesuai | Ya |
+| J11 | Positif | Klik beruntun saat masuk | Masuk tanpa halaman error | Sesuai | Ya |
+| J12 | Positif | Pembeli dan seller lewat magic link | Tetap bisa masuk | Sesuai | Ya |
+| J13 | Positif | Tampilan di 320 dan 375, label isian | Tidak melebar, semua berlabel | Sesuai | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
+### Hasil uji kerangka halaman admin (6.2)
+2 Jan 2027, salinan database, HTTP dan Edge headless. 37 uji lulus (26 HTTP, 11 Edge).
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| H1 | Negatif | Tamu membuka `admin`, biasa dan AJAX | Ke `admin/login`, AJAX 401 JSON | Sesuai | Ya |
+| H2 | Negatif | Pembeli dan seller membuka `admin` | 403, tampil sebagai halaman | Sesuai | Ya |
+| H3 | Negatif | Pembeli dan seller memanggil endpoint data dan setujui | 403 JSON | Sesuai | Ya |
+| H4 | Negatif | Admin menyetujui atau menolak tanpa token, atau token salah | 403, data tetap | Sesuai | Ya |
+| H5 | Negatif | Form biasa tanpa token | Kembali ke halaman asal, data tetap | Sesuai. Pesannya belum ditampilkan di Dashboard, karena halaman itu belum punya form | Ya |
+| H6 | Negatif | Tolak tanpa alasan, berisi spasi, array, 2001 huruf, JSON rusak, lewat form | 422 dengan token baru | Sesuai, 8 dari 8 | Ya |
+| H7 | Negatif | Pengajuan yang sudah diputuskan, dan yang tidak ada | 409 dan 404 | Sesuai | Ya |
+| H8 | Negatif | Admin diturunkan atau diblokir saat sesinya masih terbuka | 403, atau ke login dengan pesan | Sesuai | Ya |
+| H9 | Positif | Setujui dan tolak berurutan memakai token dari balasan sebelumnya | Berhasil, role dan `approval_logs` benar | Sesuai | Ya |
+| H10 | Positif | Alur lengkap: daftar, disetujui, Listings terbuka | 403 sebelum disetujui, 200 sesudahnya | Sesuai | Ya |
+| H11 | Positif | Jumlah pengajuan di Dashboard | Sama dengan database | Sesuai | Ya |
+| H12 | Positif | Login, logout, dan link Admin Panel | Masuk langsung ke `admin`, link hanya untuk admin | Sesuai | Ya |
+| H13 | Positif | Tampilan di 320, 375, 768, dan 1280, tombol Menu | Tidak melebar, menu bisa dibuka tutup | Sesuai | Ya |
+| H14 | Positif | Listings seller | Tetap tampil | Sesuai | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
+### Hasil uji Seller Applications (6.3)
+2 Jan 2027, salinan database, HTTP dan Edge headless. 31 uji lulus (20 HTTP, 11 Edge).
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| S1 | Negatif | Tamu, pembeli, seller, dan pelamar membuka daftar dan detail | Login admin atau 403, data tidak bocor | Sesuai | Ya |
+| S2 | Negatif | ID tidak ada, filter dan kata pencarian ngawur | 404, halaman tidak error | Sesuai | Ya |
+| S3 | Negatif | Cari `%`, `_`, `!`, dan potongan SQL | Dicari apa adanya | Sesuai | Ya |
+| S4 | Negatif | Nama, deskripsi, dan alasan berisi HTML | Tampil sebagai teks | Sesuai | Ya |
+| S5 | Negatif | Tolak tanpa alasan atau 2001 huruf | Pesan di isian, data tetap | Sesuai | Ya |
+| S6 | Negatif | Konfirmasi dibatalkan | Data tetap | Sesuai | Ya |
+| S7 | Negatif | Token lama, atau sudah diputuskan di tab lain | Pesan tampil, tombol aktif lagi | Sesuai | Ya |
+| S8 | Positif | Daftar, angka tab, pencarian | Sama dengan database, Pending di atas | Sesuai | Ya |
+| S9 | Positif | Setujui, termasuk klik beruntun | Satu keputusan, role seller, riwayat tercatat | Sesuai | Ya |
+| S10 | Positif | Tolak dengan alasan | Alasan tampil di admin dan pelamar | Sesuai | Ya |
+| S11 | Positif | Pelamar mendaftar ulang | Pending lagi dengan data baru, riwayat lama tetap | Sesuai | Ya |
+| S12 | Positif | Tampilan 320 sampai 1280 dengan nama dan email panjang | Tidak melebar | Awalnya melebar karena nama pelamar panjang, diperbaiki, lalu sesuai | Ya |
+| S13 | Positif | Listings seller, termasuk tombol aktif/nonaktif | Tetap jalan | Sesuai | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
+### Hasil uji Seller Management (6.4)
+2 Jan 2027. Migration diuji di salinan (migrate, rollback, migrate lagi), lalu dijalankan di `ecommerce_db` setelah disetujui. Halamannya diuji di salinan, HTTP dan Edge headless: 33 uji lulus (23 HTTP, 10 Edge). Uji 6.3 diulang dan tetap lulus.
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| M1 | Negatif | Tamu, pembeli, dan seller membuka halaman atau menekan tombol | Login admin atau 403 | Sesuai | Ya |
+| M2 | Negatif | Toko yang ditolak atau tidak ada | 404 | Sesuai | Ya |
+| M3 | Negatif | Tanpa token, token salah, atau tab lama | 403, toko tetap aktif | Sesuai | Ya |
+| M4 | Negatif | `is_active` selain 0 dan 1 | 422 | Sesuai, 5 dari 5 | Ya |
+| M5 | Negatif | Status yang sama dikirim dua kali, klik beruntun | 409, tercatat satu kali | Sesuai | Ya |
+| M6 | Negatif | Seller nonaktif dengan sesi yang masih terbuka: halaman toko, tambah, ubah, hapus produk | 403, data tetap | Sesuai | Ya |
+| M7 | Negatif | Seller nonaktif mendaftar ulang | 409 | Sesuai | Ya |
+| M8 | Positif | Daftar, tab, pencarian, jumlah produk dan pesanan | Sama dengan database | Sesuai | Ya |
+| M9 | Positif | Nonaktifkan, lalu aktifkan lagi | Akses seller hilang lalu kembali, tercatat di `approval_logs` | Sesuai | Ya |
+| M10 | Positif | Seller nonaktif berbelanja | Beranda, keranjang, wishlist, pesanan tetap terbuka | Sesuai | Ya |
+| M11 | Positif | Produk, pesanan, dan toko lain | Tidak berubah | Sesuai | Ya |
+| M12 | Positif | Tampilan 320 sampai 1280, pesan sukses terlihat | Tidak melebar, pesan terlihat | Pesan awalnya tertutup bar atas, diperbaiki, lalu sesuai | Ya |
+| M13 | Positif | 74 halaman pembeli dan seller dibanding kode commit terakhir | Sama | Hanya `/admin` yang berbeda (dulu belum ada) | Ya |
+| M14 | Positif | Migration dan rollback, impor `schema.sql` | Data lama tetap, 21 tabel | Sesuai | Ya |
+
+Tabel ini menggabungkan uji yang sejenis.
+
 ### Catatan
-Belum ada.
+- Produk toko nonaktif masih tampil dan bisa dibeli sampai 6.5.
+- `StoreController` dulu sudah mencari kolom `is_active` di toko. Dengan kolom baru, label "Active" akan muncul di halaman toko, termasuk toko yang ditolak. Pembacaannya dihapus.
+- Kolom Last updated memakai `updated_at`, karena tanggal kirim ulang tidak disimpan terpisah.
+- Dashboard baru berisi jumlah pengajuan Pending, angka lainnya di 6.7.
+- My Profile di menu akun admin masih membuka halaman profil marketplace, sampai 6.7.
+- Perintah `admin:password` menampilkan password saat diketik, lalu membersihkan layar. Diuji dengan masukan otomatis, belum diketik langsung di terminal.
+- Hitungan percobaan disimpan di cache file (`writable/cache`). Kalau cache dibersihkan, hitungannya mulai lagi dari nol.
+- Sesi admin yang sudah terbuka sebelum 6.1 tetap berlaku sampai habis atau logout.
 
 ---
 
@@ -723,3 +822,7 @@ Status: **Belum**
 | 2 Jan 2027 | Role user 7 di `ecommerce_db` diubah ke buyer setelah disetujui. 5.3: filter `csrf` dipasang di `POST seller/application`, lulus 12 uji di salinan |
 | 2 Jan 2027 | 5.4: halaman `seller/apply` berisi form, status Pending, dan pengajuan ulang, lulus 26 uji di Edge (salinan). Deskripsi panjang tidak lagi melebarkan halaman toko |
 | 2 Jan 2027 | 5.5: link Sell now, My application, dan Shop Manager mengikuti status toko di database, tombol Apply again di halaman penolakan, dan Start Selling di footer. Lulus 16 uji di Edge (salinan). Tahap 5 selesai |
+| 2 Jan 2027 | K5 dan K6 disetujui. 6.1: login admin dengan password di `admin/login`, magic link ditolak untuk admin, perintah `admin:password`. Lulus 29 uji di salinan |
+| 2 Jan 2027 | 6.2: kerangka halaman admin di `admin`, halaman penolakan, link Admin Panel, dan CSRF untuk setujui dan tolak. Lulus 37 uji di salinan |
+| 2 Jan 2027 | 6.3: halaman Seller Applications (daftar, cari, filter, detail, setujui, tolak, riwayat). Lulus 31 uji di salinan |
+| 2 Jan 2027 | 6.4: kolom `stores.is_active` (migration dijalankan di `ecommerce_db` setelah disetujui) dan halaman Seller Management. Lulus 33 uji di salinan |

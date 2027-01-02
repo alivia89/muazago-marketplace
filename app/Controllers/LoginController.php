@@ -55,12 +55,19 @@ class LoginController extends BaseController
             'created_at' => $now,
         ]);
 
+        // Admin memakai admin/login (K4). Link tidak dikirim, tetapi token tetap dicatat dan
+        // balasannya sama, supaya orang lain tidak tahu bahwa email ini milik admin.
+        $isAdmin = $db->table('users')->where('email', $email)->where('role', 'admin')->countAllResults() > 0;
+
         $link = site_url('login/verify') . '?token=' . $token;
-        $this->deliver($email, $link);
+
+        if (! $isAdmin) {
+            $this->deliver($email, $link);
+        }
 
         $response = redirect()->to($back)->with('sent_email', $email);
 
-        if (ENVIRONMENT === 'development') {
+        if (ENVIRONMENT === 'development' && ! $isAdmin) {
             $response = $response->with('dev_link', $link);
         }
 
@@ -110,6 +117,11 @@ class LoginController extends BaseController
                 'updated_at'     => $now,
             ]);
             $user = $db->table('users')->where('id', $db->insertID())->get()->getRowArray();
+        }
+
+        // Dicek lagi di sini: akun bisa menjadi admin setelah link dikirim
+        if ($user['role'] === 'admin') {
+            return $fail();
         }
 
         if (in_array(strtolower((string) $user['account_status']), self::BLOCKED_STATUSES, true)) {

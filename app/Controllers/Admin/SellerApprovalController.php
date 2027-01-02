@@ -22,6 +22,8 @@ class SellerApprovalController extends BaseController
                 's.user_id',
                 's.store_name',
                 's.store_username',
+                's.country',
+                's.description',
                 's.approval_status',
                 's.created_at',
                 'u.username',
@@ -59,6 +61,8 @@ class SellerApprovalController extends BaseController
                 's.user_id',
                 's.store_name',
                 's.store_username',
+                's.country',
+                's.description',
                 's.approval_status',
                 's.approved_by',
                 's.approved_at',
@@ -99,13 +103,17 @@ class SellerApprovalController extends BaseController
      */
     public function reject(int $storeId)
     {
-        $payload = $this->request->getJSON(true);
-
-        if (!is_array($payload)) {
-            $payload = $this->request->getPost();
+        // getJSON() melempar error untuk isi yang bukan JSON, jadi jenisnya dicek dulu.
+        try {
+            $payload = $this->request->is('json')
+                ? $this->request->getJSON(true)
+                : $this->request->getPost();
+        } catch (Throwable) {
+            $payload = null;
         }
 
-        $reason = trim((string) ($payload['reason'] ?? ''));
+        $reason = is_array($payload) ? ($payload['reason'] ?? '') : '';
+        $reason = is_string($reason) ? trim($reason) : '';
 
         if ($reason === '') {
             return $this->fail(
@@ -249,6 +257,9 @@ class SellerApprovalController extends BaseController
 
             $db->transCommit();
 
+            // tampil di halaman detail pengajuan
+            session()->setFlashdata('success', $newStatus === 'Approved' ? 'This shop has been approved.' : 'This application has been rejected.');
+
             return $this->response->setJSON([
                 'success' => true,
                 'message' => $newStatus === 'Approved'
@@ -265,6 +276,7 @@ class SellerApprovalController extends BaseController
                     'acted_by' => $adminId,
                     'acted_at' => $now,
                 ],
+                'csrfHash' => csrf_hash(),
             ]);
         } catch (Throwable $e) {
             $db->transRollback();
@@ -292,6 +304,7 @@ class SellerApprovalController extends BaseController
             ->setJSON([
                 'success' => false,
                 'message' => $message,
+                'csrfHash' => csrf_hash(),
             ]);
     }
 }

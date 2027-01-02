@@ -31,9 +31,14 @@ class CsrfFilter extends CSRF
             $referer = $request->getHeaderLine('Referer');
             $target = str_starts_with($referer, base_url('/')) ? $referer : site_url('/');
 
-            return redirect()->to($target)
-                ->withInput()
-                ->with('error', 'This page was out of date, so your last action was not saved. Please try again.');
+            $response = redirect()->to($target);
+
+            // withInput() menyimpan seluruh isian di sesi, jadi form berpassword tidak memakainya
+            if ($request->getPost('password') === null) {
+                $response->withInput();
+            }
+
+            return $response->with('error', 'This page was out of date, so your last action was not saved. Please try again.');
         }
 
         return null;

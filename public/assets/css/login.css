@@ -47,6 +47,7 @@
     height: 46px; padding: 0 14px;
     border: 1.5px solid #168653; border-radius: 10px; background: #fff;
 }
+.mz-login-input + label { margin-top: 16px; }
 .mz-login-input ion-icon { color: #778; font-size: 18px; }
 .mz-login-input input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: #111; font: inherit; font-size: 13px; }
 .mz-login-input:focus-within { box-shadow: 0 0 0 3px rgba(22, 134, 83, .12); }

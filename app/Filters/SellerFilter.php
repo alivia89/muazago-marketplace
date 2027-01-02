@@ -62,7 +62,7 @@ class SellerFilter implements FilterInterface
 
         $store = db_connect()
             ->table('stores')
-            ->select('id, approval_status')
+            ->select('id, approval_status, is_active')
             ->where('user_id', $userId)
             ->get()
             ->getRowArray();
@@ -79,6 +79,13 @@ class SellerFilter implements FilterInterface
         ) {
             return $this->deny(
                 'Your store has not been approved by Admin.',
+                403
+            );
+        }
+
+        if ((int) $store['is_active'] !== 1) {
+            return $this->deny(
+                'Your store has been deactivated by Admin.',
                 403
             );
         }
@@ -129,7 +136,7 @@ class SellerFilter implements FilterInterface
         }
 
         $store = db_connect()->table('stores')
-            ->select('approval_status, rejection_reason')
+            ->select('approval_status, is_active, rejection_reason')
             ->where('user_id', $userId)
             ->get()->getRowArray();
 

@@ -1,4 +1,4 @@
-<?php /* Bar atas halaman seller. Kirim: $title */ ?>
+<?php /* Bar atas halaman seller dan admin. Kirim: $title */ ?>
 <header class="mz-seller-top">
     <h1><?= esc($title) ?></h1>
     <div class="mz-header-actions">

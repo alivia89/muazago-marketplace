@@ -22,7 +22,9 @@ class AuthFilter implements FilterInterface
             $target = '/' . ltrim(uri_string(), '/') . ($query !== '' ? '?' . $query : '');
         }
 
-        $loginUrl = site_url('login') . '?redirect=' . rawurlencode($target);
+        $loginUrl = str_starts_with(trim(uri_string(), '/') . '/', 'admin/')
+            ? site_url('admin/login')
+            : site_url('login') . '?redirect=' . rawurlencode($target);
 
         if ($request->isAJAX()) {
             return service('response')->setStatusCode(401)->setJSON([

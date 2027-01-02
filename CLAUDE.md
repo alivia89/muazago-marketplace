@@ -15,6 +15,7 @@ php spark serve                              # http://localhost:8080
 php spark routes                             # semua route dan filternya
 php spark filter:check POST seller/products  # filter yang benar-benar jalan untuk satu route
 php spark migrate:status
+php spark admin:password                     # ganti password admin, diketik di terminal
 php vendor/bin/phpunit --no-coverage                                # semua test
 php vendor/bin/phpunit --no-coverage tests/unit/HealthTest.php      # satu file
 php vendor/bin/phpunit --no-coverage --filter testIsDefinedAppPath  # satu test
@@ -31,7 +32,7 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 ### Hak akses
 - Login memakai kode sendiri (`LoginController`, tabel `login_tokens`). Shield ada di `composer.json` tetapi tidak dipakai. Isi sesi: `user_id`, `username`, `email`, `full_name`, `role`.
 - `auth` hanya mengecek sesi. Yang belum login dialihkan ke login, atau dibalas JSON 401 berisi `loginUrl` kalau AJAX.
-- `seller` dan `admin` membaca ulang role dan status akun dari database, dan membalas JSON. `seller` juga mensyaratkan toko Approved. Route halaman seller memakai `seller:page`, supaya penolakan tampil sebagai halaman (`seller/denied`).
+- `seller` dan `admin` membaca ulang role dan status akun dari database, dan membalas JSON. `seller` juga mensyaratkan toko Approved dan `stores.is_active = 1`. Route halaman seller memakai `seller:page`, supaya penolakan tampil sebagai halaman (`seller/denied`). Halaman admin memakai `admin:page` (`admin/denied`), endpoint datanya tetap `admin`.
 - Grup `seller` dan `admin` bersarang di dalam grup `auth`. `csrf` dipasang per route, tidak global.
 - ID pemilik selalu diambil dari sesi, bukan dari input. Data milik orang lain dibalas 404, kecuali hapus dan jadikan utama untuk kartu (`ProfileController`) dan alamat (`AddressController`): data orang lain tidak berubah, tetapi tetap redirect dengan pesan sukses. Toko seller diambil lewat `SellerProductModel::approvedStoreId()`.
 
@@ -58,7 +59,9 @@ Alurnya `app/Config/Routes.php` -> filter -> controller -> model, library, atau 
 - `public/src/` tidak dimuat view mana pun.
 - Pendaftaran seller ada di `seller/apply` (`seller/apply.php`, `seller-apply.js`), memakai header marketplace. Isinya mengikuti status toko, toko Approved dialihkan ke Listings. Skripnya memakai `sellerPost()`, jadi `seller-listings.js` harus dimuat lebih dulu. Link-nya ada di menu akun, footer, dan halaman penolakan.
 - Halaman seller punya tampilan sendiri, tanpa `components/header` dan `components/footer`: `components/seller-sidebar`, `components/seller-topbar`, dan `components/page-scripts`, gayanya di `seller.css`. Menu baru ditambahkan di sidebar hanya kalau halamannya sudah ada. Halaman ini tidak punya `window.MZ`.
-- `components/account-menu` (menu akun) dan `components/page-scripts` (dropdown dan kunci form POST) dipakai bersama oleh header marketplace dan halaman seller. `header.php` sudah memanggil keduanya, jadi jangan dipanggil dua kali. Link toko di menu akun (Sell now, My application, Shop Manager) membaca role dan status toko dari database, bukan sesi.
+- Halaman admin memakai kerangka dan `seller.css` yang sama, dengan `components/admin-sidebar` dan `components/seller-topbar`. Menunya juga hanya untuk halaman yang sudah ada. Contohnya `admin/dashboard.php` (alamat `admin`).
+- Seller Applications ada di `admin/applications` (`SellerApplicationsController`, hanya menampilkan). Seller Management ada di `admin/shops` (`SellerManagementController`, hanya toko Approved), tombolnya `POST admin/sellers/{id}/toggle-active` yang menerima `is_active` 0 atau 1. Data keduanya dari `AdminStoreModel`. Setujui, tolak, dan aktif/nonaktif dikirim `admin-decisions.js` lewat `sellerPost()`, jadi `seller-listings.js` harus dimuat lebih dulu.
+- `components/account-menu` (menu akun) dan `components/page-scripts` (dropdown dan kunci form POST) dipakai bersama oleh header marketplace dan halaman seller. `header.php` sudah memanggil keduanya, jadi jangan dipanggil dua kali. Link toko dan Admin Panel di menu akun (Sell now, My application, Shop Manager, Admin Panel) membaca role dan status toko dari database, bukan sesi.
 - Nama view di `view()` harus sama persis dengan nama folder dan filenya, termasuk huruf besar (`Auth/login`). Windows tidak membedakannya, server Linux membedakan.
 - Harga di view katalog sudah berupa teks `$1,234.00`. Data dari pengguna ditampilkan dengan `esc()`, di JavaScript dengan `textContent`.
 
@@ -68,9 +71,9 @@ Token disimpan di sesi dan **berganti setiap POST yang lolos filter `csrf`** (`$
 2. Simpan `csrfHash` dari respons **sebelum** mengecek berhasil atau tidak.
 3. Status 403 menampilkan "This page is out of date. Please reload it and try again."
 
-Keempat file itu sudah mengikuti aturan ini dan lulus uji di Edge (4.0b bagian 1, 29 Des 2026). Filter `csrf` sudah terpasang di semua route POST pembeli sejak 30 Des 2026 (kecuali `login` dan `logout`). Route POST baru wajib memakainya. Form POST biasa dikunci setelah kiriman pertama oleh skrip di `components/page-scripts.php`, berlaku untuk seluruh halaman. Alias `csrf` memakai `App\Filters\CsrfFilter`: form biasa dengan token lama dikembalikan ke halaman asalnya (Referer) dengan flash `error`, sedangkan AJAX dan fetch tetap 403. Halaman yang punya form POST harus menampilkan `session('error')`. Tahap 4.0b selesai 30 Des 2026.
+Keempat file itu sudah mengikuti aturan ini dan lulus uji di Edge (4.0b bagian 1, 29 Des 2026). Filter `csrf` sudah terpasang di semua route POST pembeli sejak 30 Des 2026 (kecuali `login` dan `logout`; `admin/login` sudah memakainya). Route POST baru wajib memakainya. Form POST biasa dikunci setelah kiriman pertama oleh skrip di `components/page-scripts.php`, berlaku untuk seluruh halaman. Alias `csrf` memakai `App\Filters\CsrfFilter`: form biasa dengan token lama dikembalikan ke halaman asalnya (Referer) dengan flash `error`, sedangkan AJAX dan fetch tetap 403. Halaman yang punya form POST harus menampilkan `session('error')`. Tahap 4.0b selesai 30 Des 2026.
 
-Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `SellerProductController::reply()` juga mengirimnya sejak 4.3. Halaman seller membaca token dari `<meta name="csrf-token">`, contohnya `seller-listings.js`.
+Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `SellerProductController::reply()` juga mengirimnya sejak 4.3, dan `SellerApprovalController` untuk setujui dan tolak sejak 6.2. Halaman seller membaca token dari `<meta name="csrf-token">`, contohnya `seller-listings.js`.
 
 ## Dokumen proyek dan urutan prioritasnya
 Kalau ada yang bertentangan, yang di atas menang:
@@ -106,7 +109,8 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
 | 4 | Halaman dan form Listings seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
 | 5 | Pendaftaran seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
-| 6 sampai 9 | Admin, pesanan, pembayaran, komisi | Belum |
+| 6 | Menu admin | Berjalan. 6.1 (login admin), 6.2 (kerangka halaman, CSRF), 6.3 (Seller Applications), dan 6.4 (Seller Management) selesai 2 Jan 2027, berikutnya 6.5 |
+| 7 sampai 9 | Pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
 Semua endpoint `seller/products` dilindungi filter `auth` dan `seller`, yang POST juga `csrf`. `POST seller/application` dilindungi `auth` dan `csrf`, balasannya selalu membawa `csrfHash`.
@@ -170,10 +174,11 @@ Keduanya CASCADE ke produk, dan itu memang benar. Tidak perlu diubah. Tapi denga
 ## Skema database
 Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel inti dan hal yang gampang terlewat.
 
-`stores`: `id`, `user_id` (UNIQUE), `store_name`, `store_username` (UNIQUE), `created_at`, `updated_at`, `approval_status` (default Pending), `show_sold_items`, `approved_by`, `approved_at`, `rejection_reason`.
+`stores`: `id`, `user_id` (UNIQUE), `store_name`, `store_username` (UNIQUE), `created_at`, `updated_at`, `approval_status` (default Pending), `is_active` (default 1), `show_sold_items`, `approved_by`, `approved_at`, `rejection_reason`.
 - Tidak ada tabel `seller_applications`. Data pengajuan menyatu di `stores`.
 - Karena `user_id` UNIQUE, satu akun hanya bisa punya satu toko, dan aturan satu pengajuan Pending otomatis terjaga.
 - `country` (varchar 80, nama negara) dan `description` (text), keduanya boleh NULL, ditambahkan migration `AddStoreProfileFields` (5.1). Sudah dijalankan di `ecommerce_db` dan masuk `database/schema.sql` sejak 2 Jan 2027.
+- `is_active` ditambahkan migration `AddStoreActiveFlag` (6.4), sudah dijalankan di `ecommerce_db` dan masuk `schema.sql`. Namanya sama dengan `products.is_active`, jadi query yang menggabungkan keduanya wajib memakai alias tabel.
 - Alamat dan nomor telepon toko tidak dibuat (K2).
 - Koneksi aplikasi tidak strict, jadi teks yang kepanjangan dipotong MySQL tanpa error. Panjang isian harus divalidasi di PHP.
 
@@ -201,7 +206,10 @@ Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel
 
 ## Keputusan desain
 
-- Login pembeli: magic link tanpa password. Admin: email dan password, magic link ditolak untuk admin (K4). Belum dibuat: sekarang admin masih bisa masuk lewat magic link.
+- Login pembeli: magic link tanpa password. Admin: email dan password, magic link ditolak untuk admin (K4). Admin masuk lewat `admin/login` (`AdminLoginController`), percobaannya dibatasi 5 per akun dan 20 per IP dalam 10 menit. Permintaan magic link untuk email admin dibalas sama seperti email lain, jangan dibedakan.
+- Password admin diisi lewat `php spark admin:password`, tidak pernah ditulis di kode, dokumen, atau chat.
+- **Menonaktifkan seller (K5, 2 Jan 2027):** lewat kolom aktif di `stores`, bukan `users.account_status`, supaya orangnya tetap bisa belanja. Dibuat di 6.4: `stores.is_active`, perubahannya tercatat di `approval_logs`. Toko nonaktif tidak bisa membuka Shop Manager, `approval_status` tetap Approved.
+- **Kategori (K6, 2 Jan 2027):** tidak ada fitur nonaktif, cukup bisa dihapus kalau kosong.
 - Produk terbit langsung tanpa persetujuan admin per produk. Yang dicek status tokonya (K12).
 - **Komisi 10%** per item, bisa diubah admin, snapshot per order item, hanya pesanan Completed, dasar harga item saja tanpa ongkir. Tarif disimpan ke item saat Paid (tahap 8), komisi dihitung final saat Completed (7C) (K8).
 - **Aliran uang (K13):** konsepnya uang lewat MuazaGo dulu, diteruskan ke seller setelah Completed dipotong komisi, ongkir utuh untuk seller. Bukan split payment. Di sistem hanya simulasi: dihitung dan dicatat, tanpa saldo, transfer, atau data rekening seller.
@@ -234,9 +242,8 @@ Login uji harus lewat `localhost:8080`, **bukan** `127.0.0.1:8080`, karena cooki
 Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Rencana.md`. Yang paling sering berpengaruh:
 - Stok produk `single` belum dibaca di sisi pembeli: `CartService` memakai batas 99, dan `total_stock` di `ProductModel` serta `StorefrontModel` hanya menjumlah varian. `pay()` belum mengurangi stok.
 - Form edit seller menyimpan stok sebagai angka jadi. Setelah `pay()` mengurangi stok (tahap 8), form yang sudah lama terbuka bisa mengembalikan stok yang baru terjual. Cara mencegahnya diputuskan di tahap 8, sebelum route `pay` dipasang.
-- Katalog dan keranjang belum mengecek status toko.
+- Katalog, halaman toko, dan keranjang belum mengecek status toko (6.5). Produk toko yang dinonaktifkan masih tampil dan bisa dibeli, dan halaman toko yang ditolak juga masih terbuka.
 - Hak seller sebagai pembeli belum diputuskan. Saat ini seller bisa membeli produknya sendiri.
 - Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok dan penyimpanan tarif komisi selesai di tahap 8 (langkah 8.7).
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
-- CSRF belum aktif untuk persetujuan admin (tahap 6).
-- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin belum ada. Persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
+- Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin baru Dashboard (isinya baru jumlah pengajuan Pending, dilengkapi di 6.7), Seller Applications, dan Seller Management.

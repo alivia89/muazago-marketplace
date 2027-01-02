@@ -122,8 +122,9 @@ class StoreController extends BaseController
         }
         unset($storeProduct);
 
+        // stores.is_active sengaja tidak dibaca: itu tombol admin (6.4), bukan label untuk pembeli
         $activeRaw = $this->firstValue($store, [
-            'is_active', 'active', 'store_status', 'status',
+            'active', 'store_status', 'status',
         ]);
 
         $activeKnown = $activeRaw !== '';

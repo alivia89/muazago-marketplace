@@ -29,6 +29,10 @@ $routes->post('login', 'LoginController::send');
 $routes->get('login/verify', 'LoginController::verify');
 $routes->get('logout', 'LoginController::logout');
 
+// Login admin (email dan password)
+$routes->get('admin/login', 'Admin\AdminLoginController::index');
+$routes->post('admin/login', 'Admin\AdminLoginController::login', ['filter' => 'csrf']);
+
 // Logout
 $routes->post('logout', 'LoginController::logout');
 
@@ -123,6 +127,15 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 
     });
 
+    // Halaman admin (penolakan tampil sebagai halaman)
+    $routes->group('admin', ['filter' => 'admin:page'], static function ($routes) {
+        $routes->get('/', 'Admin\DashboardController::index');
+        $routes->get('applications', 'Admin\SellerApplicationsController::index');
+        $routes->get('applications/(:num)', 'Admin\SellerApplicationsController::show/$1');
+        $routes->get('shops', 'Admin\SellerManagementController::index');
+        $routes->get('shops/(:num)', 'Admin\SellerManagementController::show/$1');
+    });
+
     // Admin - Seller Approval
     $routes->group('admin', ['filter' => 'admin'], static function ($routes) {
         $routes->get(
@@ -137,12 +150,20 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
 
         $routes->post(
             'sellers/(:num)/approve',
-            'Admin\SellerApprovalController::approve/$1'
+            'Admin\SellerApprovalController::approve/$1',
+            ['filter' => 'csrf']
         );
 
         $routes->post(
             'sellers/(:num)/reject',
-            'Admin\SellerApprovalController::reject/$1'
+            'Admin\SellerApprovalController::reject/$1',
+            ['filter' => 'csrf']
+        );
+
+        $routes->post(
+            'sellers/(:num)/toggle-active',
+            'Admin\SellerManagementController::toggleActive/$1',
+            ['filter' => 'csrf']
         );
 
     });
