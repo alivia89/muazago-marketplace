@@ -1,7 +1,7 @@
 # MuazaGo: progress tahap 4 sampai 9
 
 Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
-**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 berjalan, 4.1 sampai 4.6 selesai. Berikutnya 4.7: uji menyeluruh.
+**Posisi sekarang:** tahap 4.0 lulus 30 Des 2026. Tahap 4 lulus 2 Jan 2027. Berikutnya tahap 5: pendaftaran seller, K2 (isi form) harus diputuskan dulu.
 
 ## Cara mengisi
 - Status: **Belum**, **Berjalan**, atau **Lulus** dengan tanggalnya.
@@ -14,17 +14,17 @@ Dibuat 29 Desember 2026. Rencananya ada di `MuazaGo_Tahap4-9_Rencana.md`.
 | Urutan | Tahap | Isi | Uji negatif | Uji positif | Status |
 |---|---|---|---|---|---|
 | 1 | 4.0 | Perbaikan kecil | 6 / 6 | 7 / 7 | Lulus 30 Des 2026 |
-| 2 | 4 | Halaman dan form Listings seller | 12 / 12 | 7 / 8 | Berjalan |
+| 2 | 4 | Halaman dan form Listings seller | 12 / 12 | 8 / 8 | Lulus 2 Jan 2027 |
 | 3 | 5 | Pendaftaran seller | 0 / 8 | 0 / 3 | Belum |
 | 4 | 6 | Menu admin tanpa komisi | 0 / 8 | 0 / 5 | Belum |
 | 5 | 7A | Seller menyetujui pesanan | 0 / 5 | 0 / 3 | Belum |
-| 6 | 8 | Stok dan pembayaran | 0 / 9 | 0 / 3 | Belum |
+| 6 | 8 | Stok dan pembayaran | 0 / 9 | 0 / 5 | Belum |
 | 7 | 7B | Pengiriman | 0 / 4 | 0 / 3 | Belum |
 | 8 | 7C | Komisi | 0 / 4 | 0 / 5 | Belum |
 | 9 | 7D | Dashboard dan Shop Profile seller | 0 / 2 | 0 / 2 | Belum |
 | 10 | 9 | Pengujian menyeluruh | lihat bagian Tahap 9 | | Belum |
 
-Total uji tahap 4.0 sampai 7D: 97 (58 negatif, 39 positif).
+Total uji tahap 4.0 sampai 7D: 99 (58 negatif, 41 positif).
 
 ## Keputusan
 | No | Pertanyaan | Dibutuhkan sebelum tahap | Keputusan | Tanggal |
@@ -36,11 +36,13 @@ Total uji tahap 4.0 sampai 7D: 97 (58 negatif, 39 positif).
 | K5 | Cara menonaktifkan seller | 6 | Belum | |
 | K6 | Kategori bisa dinonaktifkan? | 6 | Belum | |
 | K7 | Status saat seller menolak pesanan | 7A | Belum | |
-| K8 | Kapan tarif komisi disimpan | 7C | Belum | |
+| K8 | Kapan tarif komisi disimpan | 8 | Disetujui: saat Paid, lalu dihitung sebagai komisi final saat Completed. Kolom tarifnya dibuat di tahap 8 | 2 Jan 2027 |
 | K9 | Produk dinonaktifkan setelah pesanan disetujui | 8 | Belum | |
 | K10 | Foto terakhir boleh dihapus? | 4 | Disetujui: tidak boleh, minimal 1 foto. Peninjauan ulang keputusan 3B.3D | 29 Des 2026 |
 | K11 | Pembeli boleh batal saat Awaiting Payment? | 7A | Belum | |
 | K12 | Produk perlu persetujuan admin satu per satu? | 6 | Disetujui: tidak, produk terbit langsung. Yang dicek status tokonya | 29 Des 2026 |
+| K13 | Konsep aliran uang | 7C | Disetujui: uang lewat MuazaGo dulu, diteruskan ke seller setelah Completed dipotong komisi, ongkir utuh untuk seller. Bukan split payment. Di sistem hanya simulasi: angkanya dihitung dan dicatat, tanpa saldo, transfer, atau data rekening seller | 2 Jan 2027 |
+| K14 | Mata uang | 8 | Disetujui: USD saja, tanpa konversi. QRIS dibiarkan dulu, ditinjau lagi di tahap 8 karena QRIS asli memakai rupiah | 2 Jan 2027 |
 
 ## Masalah
 | No | Tingkat | Diperbaiki di | Status |
@@ -73,7 +75,7 @@ Penjelasan tiap nomor ada di bagian 2 rencana.
 ---
 
 ## Tahap 4.0: Perbaikan kecil
-Status: **Berjalan**
+Status: **Lulus** 30 Des 2026
 
 ### Langkah
 - [x] 4.0a Hapus dua route foto dari grup admin (M6)
@@ -182,7 +184,7 @@ Add to Cart di katalog dari tab lama tetap berhasil, karena tombolnya mengambil 
 ---
 
 ## Tahap 4: Halaman dan form Listings seller
-Status: **Berjalan**
+Status: **Lulus** 2 Jan 2027
 
 ### Langkah
 - [x] 4.1 Kerangka halaman dan penolakan akses (M9)
@@ -191,10 +193,10 @@ Status: **Berjalan**
 - [x] 4.4 Form edit
 - [x] 4.5 Kelola foto (M10 sisi seller, M12)
 - [x] 4.6 Aktif/nonaktif dan hapus
-- [ ] 4.7 Uji menyeluruh
+- [x] 4.7 Uji menyeluruh
 
 ### Perubahan
-- File diubah: `app/Config/Routes.php`, `app/Filters/SellerFilter.php`, `app/Views/components/header.php` (4.1), `app/Models/SellerProductModel.php` (4.2, kolom `category_name` dan `main_image`, pencarian nama), `app/Controllers/Seller/SellerProductController.php` (4.3, `csrfHash` di semua balasan POST dan pesan sukses; 4.4, pesan sukses setelah edit; 4.5, foto terakhir tidak bisa dihapus dan balasan foto memuat daftar foto terbaru; 4.6, pesan sukses setelah aktif/nonaktif dan hapus), `app/Views/seller/listings/index.php` (4.3, tombol Add a listing; 4.4, link Edit; 4.6, tombol Deactivate/Activate dan Delete), `app/Controllers/Seller/SellerListingController.php`, `app/Views/seller/listings/form.php`, `public/assets/js/seller-listings.js`, `public/assets/css/seller.css` (4.4, form tambah dipakai juga untuk edit; tiga file terakhir juga diubah di 4.5, dua terakhir di 4.6)
+- File diubah: `app/Config/Routes.php`, `app/Filters/SellerFilter.php`, `app/Views/components/header.php` (4.1), `app/Models/SellerProductModel.php` (4.2, kolom `category_name` dan `main_image`, pencarian nama), `app/Controllers/Seller/SellerProductController.php` (4.3, `csrfHash` di semua balasan POST dan pesan sukses; 4.4, pesan sukses setelah edit; 4.5, foto terakhir tidak bisa dihapus dan balasan foto memuat daftar foto terbaru; 4.6, pesan sukses setelah aktif/nonaktif dan hapus), `app/Views/seller/listings/index.php` (4.3, tombol Add a listing; 4.4, link Edit; 4.6, tombol Deactivate/Activate dan Delete), `app/Controllers/Seller/SellerListingController.php`, `app/Views/seller/listings/form.php`, `public/assets/js/seller-listings.js`, `public/assets/css/seller.css` (4.4, form tambah dipakai juga untuk edit; tiga file terakhir juga diubah di 4.5, dua terakhir di 4.6, `seller.css` juga di 4.7)
 - File baru: `app/Controllers/Seller/SellerListingController.php`, `app/Views/components/seller-sidebar.php`, `app/Views/components/seller-topbar.php`, `app/Views/components/account-menu.php`, `app/Views/components/page-scripts.php`, `app/Views/seller/listings/index.php`, `app/Views/seller/denied.php`, `public/assets/css/seller.css` (4.1), `app/Views/seller/listings/form.php`, `public/assets/js/seller-listings.js` (4.3)
 - Kolom atau tabel baru:
 - Endpoint baru: `GET seller/listings` (4.1, halaman), `GET seller/listings/new` (4.3, halaman), `GET seller/listings/(:num)/edit` (4.4, halaman)
@@ -221,7 +223,7 @@ Status: **Berjalan**
 | 17 | Positif | Tambah lalu hapus foto tanpa memuat ulang halaman | Keduanya berhasil (bukti M10 sisi seller beres) | Tambah, hapus, tambah 2, hapus, lalu Save changes berhasil semua. Isian teks tidak hilang | Salinan | Ya |
 | 18 | Positif | Nonaktifkan, aktifkan, lalu hapus | Sesuai aturan 3B.3E | Sesuai di daftar seller, katalog, detail produk, wishlist, dan keranjang pembeli. Baris produk dan file foto tetap ada setelah dihapus | Salinan | Ya |
 | 19 | Positif | Jalankan ulang uji 3B.3E | Tetap lulus | 15 dari 15 uji di `MuazaGo_3B3E_test.js` lulus (produk 6 dikembalikan dulu di salinan) | Salinan | Ya |
-| 20 | Positif | Tampilan ponsel dan keyboard | Bisa dipakai, setiap isian punya label | | | |
+| 20 | Positif | Tampilan ponsel dan keyboard | Bisa dipakai, setiap isian punya label | Tidak melebar di 320, 375, dan 768 piksel, semua isian dan tombol punya nama, tambah produk bisa lewat keyboard saja, tombol bisa disentuh. Sempat gagal, lihat 4.7 | Salinan | Ya |
 
 ### Hasil uji form edit (4.4)
 Edge headless, 30 Des 2026, salinan database dan folder foto terpisah. 38 uji lulus (24 negatif, 14 positif).
@@ -299,6 +301,19 @@ Edge headless, 2 Jan 2027, salinan database dan folder foto terpisah. 39 uji lul
 
 Tabel ini menggabungkan uji yang sejenis.
 
+### Hasil uji menyeluruh (4.7)
+Edge headless, 2 Jan 2027, salinan database dan folder foto terpisah. Uji 1 sampai 20 di tabel atas dijalankan ulang dengan kode akhir: 31 uji lulus (19 negatif, 12 positif, beberapa nomor dipecah). Yang ditambahkan dibanding uji sebelumnya:
+
+| No | Jenis | Uji | Target | Hasil asli | Lulus? |
+|---|---|---|---|---|---|
+| S1 | Negatif | Halaman daftar, tambah, dan edit dibuka tanpa login, pembeli, admin, toko Pending, dan Rejected | Ditolak di ketiga halaman | Sesuai | Ya |
+| S2 | Negatif | Akun seller dinonaktifkan di tengah sesi | Dikembalikan ke login | Sesuai | Ya |
+| S3 | Negatif | Semua alamat POST seller untuk produk toko lain dan terhapus, lalu tanpa token | 404, lalu 403, data tetap | Sesuai | Ya |
+| S4 | Negatif | Error JavaScript di semua halaman seller | Tidak ada | Tidak ada | Ya |
+| S5 | Positif | Pindah isian dengan Tab di ponsel | Isian tidak tertutup bar | Awalnya gagal: 3 isian berhenti di balik bar simpan. Diperbaiki dengan `scroll-padding` di `seller.css`, lalu 24 dari 24 terlihat | Ya |
+
+Setelah perbaikan S5, uji 13 sampai 20 diulang dan lulus. Uji 1 sampai 12 tidak diulang, karena yang berubah hanya satu aturan CSS.
+
 ### Catatan
 - **Kondisi produk tetap dikunci setelah terbit (diputuskan 1 Jan 2027).** Salah pilih kondisi: buat listing baru, lalu hapus yang lama.
 - Deactivate dan Activate tanpa konfirmasi karena bisa dibalik. Delete selalu minta konfirmasi karena tidak bisa dikembalikan.
@@ -306,7 +321,7 @@ Tabel ini menggabungkan uji yang sejenis.
 - Urutan foto belum bisa diatur. Foto utama berganti hanya kalau foto pertama dihapus.
 - Halaman 404 memakai halaman bawaan CI4, sama seperti halaman lain.
 - Stok yang disimpan dari form edit menimpa angka di database. Setelah `pay()` mengurangi stok (tahap 8), form yang sudah lama terbuka bisa mengembalikan stok yang baru terjual. Perlu diputuskan di tahap 8.
-- Yang belum diuji di 4.4 sampai 4.6: ponsel sungguhan dan pembaca layar.
+- Yang belum diuji di tahap 4: ponsel sungguhan dan pembaca layar.
 
 ---
 
@@ -429,7 +444,8 @@ Status: **Belum**
 - [ ] 8.3 Cek stok di place() (M2, M19)
 - [ ] 8.4 Pengurangan stok di pay() (M3)
 - [ ] 8.5 Tolak pembelian produk sendiri (M8)
-- [ ] 8.6 Route pay (M4), paling akhir
+- [ ] 8.6 Migration tarif komisi, dan pay() menyimpan tarif ke item (K8)
+- [ ] 8.7 Route pay (M4), paling akhir
 
 ### Perubahan
 - File diubah:
@@ -452,9 +468,11 @@ Status: **Belum**
 | 10 | Positif | Bayar produk `single` | Paid, stok `products` berkurang sesuai jumlah | | | |
 | 11 | Positif | Bayar produk `variant` | Hanya ukuran yang dibeli yang berkurang | | | |
 | 12 | Positif | Jumlah bayar | Harga item ditambah ongkir | | | |
+| 13 | Positif | Bayar pesanan dua item saat tarif 10% | `commission_rate` 10 tersimpan di kedua item | | | |
+| 14 | Positif | Migration, rollback, lalu migrate lagi | Tabel dan kolom tarif hilang lalu ada lagi, `order_items` lama tetap, tarif awal 10% | | | |
 
 ### Catatan
-- **Harus diputuskan sebelum 8.6 (ditemukan di 4.4):** form edit seller menyimpan stok sebagai angka jadi. Contoh: form dibuka saat stok 3, lalu 1 terjual (stok 2), lalu seller menyimpan form itu, stok kembali jadi 3. Berlaku untuk `products.stock` dan jumlah per ukuran. Usulan: form ikut mengirim stok saat dibuka, dan server menolak dengan pesan kalau stoknya sudah berubah. Tambahkan juga ujinya.
+- **Harus diputuskan sebelum 8.7 (ditemukan di 4.4):** form edit seller menyimpan stok sebagai angka jadi. Contoh: form dibuka saat stok 3, lalu 1 terjual (stok 2), lalu seller menyimpan form itu, stok kembali jadi 3. Berlaku untuk `products.stock` dan jumlah per ukuran. Usulan: form ikut mengirim stok saat dibuka, dan server menolak dengan pesan kalau stoknya sudah berubah. Tambahkan juga ujinya.
 
 ---
 
@@ -493,8 +511,8 @@ Status: **Belum**
 
 ### Langkah
 - [ ] Aturan pembulatan
-- [ ] Migration komisi
-- [ ] Simpan tarif ke item
+- [ ] Migration kolom hasil hitungan: `commission_amount` dan `seller_earnings`
+- [ ] Hitung komisi saat Completed, termasuk pesanan yang sudah Completed sebelum 7C
 - [ ] Menu Commission admin
 
 ### Perubahan
@@ -514,7 +532,7 @@ Status: **Belum**
 | 6 | Positif | Ongkir USD 20 | Tidak ikut dihitung | | | |
 | 7 | Positif | Tarif diubah setelah transaksi | Transaksi lama tetap | | | |
 | 8 | Positif | Harga dengan pembulatan | Komisi ditambah pendapatan sama persis dengan nilai penjualan | | | |
-| 9 | Positif | Migration, rollback, lalu migrate lagi | Tabel dan kolom komisi hilang lalu ada lagi, `order_items` lama tetap, tarif awal 10% | | | |
+| 9 | Positif | Migration, rollback, lalu migrate lagi | Kolom komisi hilang lalu ada lagi, `order_items` lama dan tarifnya tetap | | | |
 
 ### Catatan
 Belum ada.
@@ -593,3 +611,6 @@ Status: **Belum**
 | 30 Des 2026 | 4.4: form edit produk (`seller/listings/{id}/edit`) memakai ulang form dan skrip 4.3, lulus 38 uji di Edge (salinan database dan folder foto terpisah), termasuk uji ulang form tambah |
 | 1 Jan 2027 | 4.5: tambah dan hapus foto di form edit, minimal 1 foto (K10, M12), lulus 29 uji di Edge (salinan database dan folder foto terpisah), termasuk uji ulang form tambah dan edit |
 | 2 Jan 2027 | 4.6: tombol Deactivate/Activate dan Delete di daftar Listings, lulus 39 uji di Edge (salinan database dan folder foto terpisah), termasuk 15 uji skrip 3B.3E. Kondisi produk diputuskan tetap dikunci |
+| 2 Jan 2027 | 4.7: uji 1 sampai 20 dijalankan ulang di Edge (salinan), 31 uji lulus. Satu masalah ditemukan dan diperbaiki: isian tertutup bar simpan saat pindah dengan Tab di ponsel. Tahap 4 selesai |
+| 2 Jan 2027 | K8, K13 (aliran uang), dan K14 (USD saja) disetujui. Hanya dicatat, belum ada kode |
+| 2 Jan 2027 | Rencana diubah: tabel dan kolom tarif komisi dipindah dari 7C ke tahap 8 (langkah 8.6), route `pay` jadi 8.7, uji tahap 8 bertambah 2. Belum ada kode |

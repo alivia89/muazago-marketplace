@@ -5,7 +5,7 @@
 **Jenis kegiatan:** Praktik Kerja Lapangan (PKL)
 **Jenjang:** Diploma 3 (D3)
 **Framework:** CodeIgniter 4
-**Versi dokumen:** 2, disusun 28 Desember 2026, diperbarui 29 Desember 2026 (hasil tahap 3B.3E dan 3B.4)
+**Versi dokumen:** 2, disusun 28 Desember 2026, diperbarui 2 Januari 2027 (hasil tahap 3B.3E dan 3B.4, serta keputusan aliran uang dan mata uang)
 
 ---
 
@@ -231,7 +231,7 @@ Foto produk tidak ikut dihapus dari folder.
 
 Karena itu status **Delivered dihilangkan**, sebab sistem tidak punya cara mengetahui kapan paket sampai. Dari Shipped langsung ke Completed oleh pembeli. *Catatan: ini usulan, masih menunggu persetujuan.*
 
-Penjual hanya boleh melihat item pesanan dari produk miliknya. Kalau satu pesanan memuat produk dari beberapa penjual, pembatasan dilakukan per item pesanan, bukan per pesanan.
+Penjual hanya boleh melihat pesanan tokonya sendiri. Satu pesanan selalu berisi produk dari satu toko, jadi pembatasan cukup dicek dari `orders.store_id`.
 
 Kolom nomor resi sifatnya opsional.
 
@@ -281,7 +281,7 @@ Contoh: nilai produk USD 100, tarif 10%, maka komisi MuazaGo USD 10 dan Seller E
 Komisi marketplace bukan laba bersih perusahaan, dan Seller Earnings bukan laba bersih penjual.
 
 ### 8.3 Kriteria Transaksi
-Hanya pesanan berstatus **Completed** yang dihitung sebagai komisi final. Pesanan Pending atau Cancelled tidak dihitung. Kalau satu pesanan memuat produk dari beberapa penjual, komisi dihitung per item pesanan.
+Hanya pesanan berstatus **Completed** yang dihitung sebagai komisi final. Pesanan Pending atau Cancelled tidak dihitung. Tarif disimpan ke setiap item saat pesanan dibayar (Paid), lalu komisinya dihitung final saat Completed. Satu pesanan selalu milik satu toko, tetapi komisi tetap dihitung per item.
 
 ### 8.4 Informasi untuk Admin
 Commission Transactions menampilkan ID pesanan, tanggal, nama penjual dan toko, nama produk, jumlah, nilai penjualan, tarif, komisi, Seller Earnings, dan status.
@@ -289,14 +289,29 @@ Commission Transactions menampilkan ID pesanan, tanggal, nama penjual dan toko, 
 ### 8.5 Informasi untuk Penjual
 Penjual tidak punya menu Sales atau Finance tersendiri. Dashboard menampilkan Total Sales, Platform Fee, dan Seller Earnings miliknya saja.
 
-### 8.6 Batasan
-Modul ini hanya menghitung dan menampilkan. Tidak ada saldo, payout, withdrawal, transfer dana, maupun integrasi pembayaran.
+### 8.6 Konsep Aliran Uang
+Secara konsep, pembeli membayar ke MuazaGo. Uangnya ditahan, lalu diteruskan ke penjual setelah pesanan Completed, dipotong komisi. Ongkos kirim diteruskan utuh karena penjual yang membayar ekspedisi. Konsep ini bukan split payment, karena uang tidak dibagi saat pembeli membayar.
+
+Contoh: harga barang USD 100, ongkos kirim USD 10, tarif 10%.
+
+| Kejadian | Konsep | Yang dilakukan sistem |
+|---|---|---|
+| Pembeli membayar | USD 110 diterima dan ditahan MuazaGo | Status Paid, tarif 10% disimpan ke item |
+| Barang dikirim | Uang masih ditahan | Status Shipped |
+| Pembeli mengonfirmasi | MuazaGo mengambil USD 10, USD 100 diteruskan ke penjual | Status Completed, komisi USD 10 dan Seller Earnings USD 90 dihitung final |
+
+USD 100 untuk penjual terdiri dari Seller Earnings USD 90 dan ongkos kirim USD 10.
+
+### 8.7 Batasan
+Pembayarannya simulasi. Modul ini hanya menghitung dan menampilkan. Tidak ada saldo, payout, withdrawal, transfer dana, maupun integrasi pembayaran.
 
 ## 9. Karakter Internasional
 
 Ditandai oleh antarmuka bahasa Inggris, harga dalam USD, URL publik toko, dan katalog bersama lintas penjual. Shop Country direncanakan tapi **kolomnya belum ada**.
 
 Batasan yang perlu disebut jujur di laporan: sistem belum membuktikan dukungan penuh transaksi lintas negara. Tidak ada payment gateway internasional, konversi mata uang, bank settlement, maupun ongkos kirim internasional.
+
+Semua harga, pembayaran, dan komisi dicatat dalam **USD** sebagai mata uang tunggal, supaya perhitungannya konsisten.
 
 Karena buktinya masih tipis, **karakter internasional tidak dijadikan kata kunci di judul laporan**, melainkan ditulis sebagai konteks di BAB I.
 
@@ -306,7 +321,7 @@ Tidak termasuk ruang lingkup: KYC, verifikasi bank, PayPal, withdrawal, laporan 
 
 ## 11. Struktur Data Aktual
 
-Bagian ini **bukan rancangan**, melainkan hasil pemeriksaan database tanggal 28 Desember 2026. Kolom `products`, aturan relasi, dan tabel `categories` diperbarui 29 Desember 2026 setelah tahap 3B.3E dan 3B.4.
+Bagian ini **bukan rancangan**, melainkan hasil pemeriksaan database tanggal 28 Desember 2026. Kolom `products`, aturan relasi, dan tabel `categories` diperbarui 29 Desember 2026 setelah tahap 3B.3E dan 3B.4. Tabel `orders`, `carts`, `product_images`, `product_variants`, dan `users` dilengkapi 2 Januari 2027.
 
 ### 11.1 Tabel yang sudah diperiksa
 
@@ -333,7 +348,29 @@ Dua-duanya ON DELETE CASCADE ke produk. Perilaku ini sudah benar dan tidak perlu
 `id`, `name` (tidak UNIQUE), `created_at`, `updated_at`.
 **Tidak ada kolom status aktif.**
 
-Belum diperiksa lengkap: `orders`, `carts`, `product_images`, `product_variants`, `users`. Untuk `orders`, yang sudah diketahui: relasi `store_id` ke `stores` dan `buyer_id` ke `users` dua-duanya ON DELETE RESTRICT.
+**`orders`**
+`id`, `buyer_id`, `store_id`, `shipping_address`, `total_amount`, `shipping_cost`, `status` (default Pending Approval), timestamps.
+Relasi `buyer_id` ke `users` dan `store_id` ke `stores`, dua-duanya ON DELETE RESTRICT.
+`shipping_address` berupa teks salinan alamat. `total_amount` hanya harga item. `shipping_cost` kosong (NULL) sampai diisi penjual.
+**Tidak ada kolom nomor resi dan alasan penolakan.**
+
+**`product_variants`**
+`id`, `product_id`, `size`, `quantity` (default 0, tidak bisa negatif), timestamps.
+Relasi `product_id` ke `products` dengan ON DELETE CASCADE.
+Ukuran tidak UNIQUE di database, jadi duplikat dicegah validasi server.
+
+**`product_images`**
+`id`, `product_id`, `image_url`, `created_at`.
+Relasi `product_id` ke `products` dengan ON DELETE CASCADE.
+**Tidak ada kolom urutan atau foto utama.** Foto utama adalah baris dengan ID terkecil.
+
+**`carts`**
+`id`, `buyer_id` (tidak UNIQUE), timestamps.
+Relasi `buyer_id` ke `users` dengan ON DELETE CASCADE.
+
+**`users`**
+`id`, `username` (UNIQUE), `email` (UNIQUE), `password`, `role` (admin, seller, atau buyer, default buyer), `account_status` (default active), timestamps, `full_name`.
+`password` wajib diisi. Akun dari magic link diisi hash acak yang tidak dipakai untuk masuk.
 
 ### 11.2 Perubahan database yang dibutuhkan
 
@@ -342,13 +379,14 @@ Belum diperiksa lengkap: `orders`, `carts`, `product_images`, `product_variants`
 | Nonaktifkan dan hapus produk | **Selesai.** Kolom `is_active` dan `deleted_at` di `products` lewat migration `AddProductActiveAndSoftDelete` | 3B.3E |
 | Cegah hapus kategori merusak pesanan | **Selesai.** 7 relasi diubah ke ON DELETE RESTRICT lewat migration `ProtectOrderHistoryForeignKeys` | 3B.4 |
 | Formulir pendaftaran | Kolom negara, alamat, deskripsi, telepon di `stores` | Pendaftaran penjual |
-| Komisi | Kolom `commission_rate`, `commission_amount`, `seller_earnings` di `order_items`, dan tabel `commission_settings` | Komisi |
+| Tarif komisi | Tabel `commission_settings` dan kolom `commission_rate` di `order_items` | Pembayaran |
+| Hasil hitungan komisi | Kolom `commission_amount` dan `seller_earnings` di `order_items` | Komisi |
 
 ### 11.3 Catatan relasi
-Komisi per penjual tidak bisa diambil langsung dari `order_items`, karena tabel itu tidak punya kolom penjual. Harus lewat join:
+Tabel `order_items` tidak punya kolom penjual. Komisi per penjual diambil lewat pesanannya, karena satu pesanan selalu milik satu toko:
 
 ```
-order_items -> products -> stores
+order_items -> orders -> stores (orders.store_id)
 ```
 
 Jangan menambah kolom penjual di `order_items` hanya untuk ini.

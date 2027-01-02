@@ -15,7 +15,7 @@ Nomor tahap mengikuti dokumen v2, tetapi tahap 7 dipecah. Alasannya: pesanan bar
 | 3 | 5 | Pendaftaran seller | Ya |
 | 4 | 6 | Menu admin, tanpa komisi | Ya, kalau K5 disetujui |
 | 5 | 7A | Seller menyetujui pesanan dan mengisi ongkir | Ya, kalau K7 disetujui (kolom alasan) |
-| 6 | 8 | Stok dan pembayaran | Tidak |
+| 6 | 8 | Stok dan pembayaran | Ya (tarif komisi) |
 | 7 | 7B | Pengiriman, resi, dan pesanan selesai | Ya |
 | 8 | 7C | Komisi, termasuk menu Commission admin | Ya |
 | 9 | 7D | Dashboard dan Shop Profile seller | Tidak |
@@ -77,7 +77,7 @@ Endpoint seller mensyaratkan toko Approved lewat `approvedStoreId()`, jadi toko 
 
 ## 3. Yang perlu diputuskan
 
-K4, K10, dan K12 sudah disetujui 29 Desember 2026. Yang lain masih berupa saran. Tidak ada lagi keputusan yang menahan tahap 4.0 dan 4.
+K4, K10, dan K12 sudah disetujui 29 Desember 2026, lalu K8, K13, dan K14 tanggal 2 Januari 2027. Yang lain masih berupa saran. Tidak ada lagi keputusan yang menahan tahap 4.0 dan 4.
 
 | No | Pertanyaan | Saran atau keputusan | Sebelum tahap |
 |---|---|---|---|
@@ -88,11 +88,13 @@ K4, K10, dan K12 sudah disetujui 29 Desember 2026. Yang lain masih berupa saran.
 | K5 | Cara menonaktifkan seller | Kolom aktif di `stores`, bukan `users.account_status`, supaya orangnya tetap bisa berbelanja | 6 |
 | K6 | Kategori bisa dinonaktifkan? | Tidak. Cukup boleh dihapus kalau kosong | 6 |
 | K7 | Status saat seller menolak pesanan | Status `Rejected` dengan alasan, supaya beda dari Cancelled oleh pembeli. Halaman pesanan pembeli sudah mengenali status ini, tetapi `orders` belum punya kolom alasan | 7A |
-| K8 | Kapan tarif komisi disimpan | Saat Paid, lalu dihitung sebagai komisi final saat Completed | 7C |
+| K8 | Kapan tarif komisi disimpan | **Disetujui.** Saat Paid, lalu dihitung sebagai komisi final saat Completed. Kolom tarifnya dibuat di tahap 8 | 8 |
 | K9 | Produk dinonaktifkan setelah pesanan disetujui | Pembeli tetap boleh membayar selama stok cukup | 8 |
 | K10 | Foto terakhir boleh dihapus? | **Disetujui.** Tidak boleh, minimal 1 foto per produk. Meninjau ulang keputusan 3B.3D, lihat catatan M12 | 4 |
 | K11 | Pembeli boleh batal saat Awaiting Payment? | Boleh, karena stok belum berkurang | 7A |
 | K12 | Produk perlu persetujuan admin satu per satu? | **Disetujui.** Tidak, produk terbit langsung. Yang dicek status tokonya, bukan produknya | 6 |
+| K13 | Konsep aliran uang | **Disetujui.** Uang lewat MuazaGo dulu, diteruskan ke seller setelah Completed dipotong komisi, ongkir utuh untuk seller. Bukan split payment. Di sistem hanya simulasi: dihitung dan dicatat, tanpa saldo, transfer, atau data rekening seller | 7C |
+| K14 | Mata uang | **Disetujui.** USD saja, tanpa konversi. QRIS dibiarkan dulu, ditinjau lagi di tahap 8 karena QRIS asli memakai rupiah | 8 |
 
 ## 4. Aturan untuk semua tahap
 - Satu file dulu, tunjukkan diff, lalu berhenti sebelum lanjut.
@@ -350,7 +352,10 @@ Stok dicek saat disetujui, tetapi **belum dikurangi**. Status hanya berubah kala
 | 8.3 | `place()` mengecek stok `single` | M2, M19 |
 | 8.4 | `pay()` mengurangi stok dalam transaksi yang sama dengan perubahan status | M3 |
 | 8.5 | Tolak pembelian produk sendiri, sesuai K1 | M8 |
-| 8.6 | Terakhir: tambah route `pay` dengan filter `csrf` | M4 |
+| 8.6 | Migration tabel `commission_settings` (isi awal 10%) dan kolom `commission_rate` di `order_items`. `pay()` menyimpan tarif yang berlaku ke setiap item, dalam transaksi yang sama | K8 |
+| 8.7 | Terakhir: tambah route `pay` dengan filter `csrf` | M4 |
+
+Tarif disimpan di tahap ini, bukan 7C, supaya pesanan yang dibayar sebelum 7C selesai tetap punya tarif.
 
 Stok dikurangi dengan syarat stoknya masih cukup. Kalau salah satu item kurang, seluruh pembayaran dibatalkan: status tetap Awaiting Payment, tidak ada baris di `payments`, dan stok semua item tetap. Baris stok dikunci dengan urutan yang sama untuk mengurangi risiko dua transaksi saling menunggu.
 
@@ -369,6 +374,8 @@ Stok dikurangi dengan syarat stoknya masih cukup. Kalau salah satu item kurang, 
 | 10 | Positif | Bayar produk `single` | Paid, stok `products` berkurang sesuai jumlah |
 | 11 | Positif | Bayar produk `variant` | Hanya ukuran yang dibeli yang berkurang |
 | 12 | Positif | Jumlah bayar | Harga item ditambah ongkir |
+| 13 | Positif | Bayar pesanan dua item saat tarif 10% | `commission_rate` 10 tersimpan di kedua item |
+| 14 | Positif | Migration, rollback, lalu migrate lagi | Tabel dan kolom tarif hilang lalu ada lagi, `order_items` lama tetap, tarif awal 10% |
 
 ---
 
@@ -393,9 +400,9 @@ Migration kolom nomor resi di `orders` (teks, boleh kosong). Seller mengubah Pai
 ## 12. Tahap 7C: komisi
 
 ### Pekerjaan
-- Tabel `commission_settings`: tarif, tanggal mulai, admin yang mengubah. Isi awal 10%.
-- Kolom `commission_rate`, `commission_amount`, `seller_earnings` di `order_items`, boleh kosong untuk pesanan lama.
-- Tarif disimpan ke item sesuai K8.
+- Tabel `commission_settings` (tarif, tanggal mulai, admin yang mengubah) dan kolom `commission_rate` sudah dibuat di 8.6.
+- Migration kolom `commission_amount` dan `seller_earnings` di `order_items`, boleh kosong untuk pesanan lama.
+- Kedua kolom diisi saat pesanan Completed, dari tarif yang tersimpan di item. Pesanan yang sudah Completed sebelum 7C dihitung juga dari tarifnya.
 - Menu Commission admin: Settings dan Transactions.
 - Sebelum menulis kode, tetapkan aturan pembulatan ke dua angka desimal.
 
@@ -410,7 +417,7 @@ Migration kolom nomor resi di `orders` (teks, boleh kosong). Seller mengubah Pai
 | 6 | Positif | Ongkir USD 20 | Tidak ikut dihitung |
 | 7 | Positif | Tarif diubah setelah transaksi | Transaksi lama tetap |
 | 8 | Positif | Harga dengan pembulatan | Komisi ditambah pendapatan sama persis dengan nilai penjualan |
-| 9 | Positif | Migration, rollback, lalu migrate lagi | Tabel dan kolom komisi hilang lalu ada lagi, `order_items` lama tetap, tarif awal 10% |
+| 9 | Positif | Migration, rollback, lalu migrate lagi | Kolom komisi hilang lalu ada lagi, `order_items` lama dan tarifnya tetap |
 
 ---
 

@@ -138,6 +138,8 @@
     display: flex; align-items: center; gap: 10px;
     padding: 14px 0; border-top: 1px solid var(--mz-border); background: #fff;
 }
+/* isian yang difokus lewat Tab berhenti di antara bar atas dan bar simpan, tidak di baliknya */
+html:has(.mz-listing-bar) { scroll-padding: 90px 0 100px; }
 .mz-listing-bar p { flex: 1; color: var(--mz-grey); font-size: 11px; }
 .mz-listing-bar .mz-btn:disabled { opacity: .6; cursor: progress; }
 

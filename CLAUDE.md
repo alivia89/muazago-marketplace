@@ -75,7 +75,7 @@ Endpoint JSON pembeli harus selalu mengirim `csrfHash`, termasuk saat menolak. `
 Kalau ada yang bertentangan, yang di atas menang:
 
 1. **File ini** — keputusan terbaru, paling ringkas
-2. **`docs/MuazaGo_Tahap4-9_Rencana.md`** (rencana dan daftar masalah M1-M22) dan **`docs/MuazaGo_Tahap4-9_Progress.md`** (posisi terakhir dan keputusan K1-K12). **Baca file progress dulu sebelum melanjutkan pekerjaan.**
+2. **`docs/MuazaGo_Tahap4-9_Rencana.md`** (rencana dan daftar masalah M1-M22) dan **`docs/MuazaGo_Tahap4-9_Progress.md`** (posisi terakhir dan keputusan K1-K14). **Baca file progress dulu sebelum melanjutkan pekerjaan.**
 3. **`docs/Rencana_Pengembangan_MuazaGo_v2.md`** — dokumen induk: ruang lingkup, rancangan menu, struktur data aktual, rencana pengujian, struktur laporan
 4. **`docs/MuazaGo_Alur_Pengembangan.md`** dan file progress tahap 3B — riwayat dan hasil pengujian
 5. **`docs/MuazaGo_Koreksi_Rencana_Final.md`** — jejak koreksi terhadap rencana versi 1
@@ -103,7 +103,7 @@ Catatan: `docs/MuazaGo_Alur_Pengembangan.md` belum sempat diperbarui setelah 3B.
 | 3B.3E | Nonaktifkan dan hapus produk (soft delete) | Lulus 29 Des 2026 (catatan soal `cartdeleted` ada di file progress) |
 | 3B.4 | Cegah hapus kategori merusak riwayat pesanan | Lulus 29 Des 2026 |
 | 4.0 | Perbaikan kecil (token CSRF, route, schema) | Lulus 30 Des 2026, rinciannya di file progress tahap 4-9 |
-| 4 | Halaman dan form Listings seller | Berjalan, 4.1 sampai 4.6 selesai 2 Jan 2027 |
+| 4 | Halaman dan form Listings seller | Lulus 2 Jan 2027, rinciannya di file progress tahap 4-9 |
 | 5 sampai 9 | Pendaftaran, admin, pesanan, pembayaran, komisi | Belum |
 
 File inti: `app/Controllers/Seller/SellerProductController.php`, `app/Libraries/SellerProductInput.php`, `app/Models/SellerProductModel.php`.
@@ -177,7 +177,7 @@ Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel
 - `is_active` dan `deleted_at` ditambahkan di 3B.3E. `is_active` menggantikan Draft.
 
 `order_items`: `id`, `order_id`, `product_id`, `variant_id`, `quantity`, `price`, `created_at`.
-- Tidak ada kolom komisi. `commission_rate`, `commission_amount`, `seller_earnings` belum ada.
+- Tidak ada kolom komisi. `commission_rate` dibuat di tahap 8, `commission_amount` dan `seller_earnings` di tahap 7C.
 - Tidak ada kolom seller. Pakai `orders.store_id`, karena satu pesanan selalu berisi satu toko.
 - Tidak ada snapshot nama produk.
 
@@ -199,7 +199,9 @@ Struktur lengkap 21 tabel ada di `database/schema.sql`. Di bawah ini hanya tabel
 
 - Login pembeli: magic link tanpa password. Admin: email dan password, magic link ditolak untuk admin (K4). Belum dibuat: sekarang admin masih bisa masuk lewat magic link.
 - Produk terbit langsung tanpa persetujuan admin per produk. Yang dicek status tokonya (K12).
-- **Komisi 10%** per item, bisa diubah admin, snapshot per order item, hanya pesanan Completed, dasar harga item saja tanpa ongkir.
+- **Komisi 10%** per item, bisa diubah admin, snapshot per order item, hanya pesanan Completed, dasar harga item saja tanpa ongkir. Tarif disimpan ke item saat Paid (tahap 8), komisi dihitung final saat Completed (7C) (K8).
+- **Aliran uang (K13):** konsepnya uang lewat MuazaGo dulu, diteruskan ke seller setelah Completed dipotong komisi, ongkir utuh untuk seller. Bukan split payment. Di sistem hanya simulasi: dihitung dan dicatat, tanpa saldo, transfer, atau data rekening seller.
+- **Mata uang (K14):** USD saja, tanpa konversi. Metode QRIS dibiarkan dulu, ditinjau lagi di tahap 8.
 - Alur pesanan: Pending Approval -> (seller setujui + isi ongkir) -> Awaiting Payment -> Paid -> Shipped (seller isi nomor resi) -> Completed (buyer konfirmasi).
 - Pengiriman ditangani ekspedisi luar (JNE dan sejenisnya). Sistem **tidak** terhubung API ekspedisi, hanya menyimpan nomor resi sebagai teks. Status Delivered sebaiknya dihilangkan karena tidak bisa diisi otomatis.
 - Ongkir diisi manual seller per pesanan. Tabel tarif per wilayah tidak dibuat.
@@ -228,7 +230,7 @@ Daftar lengkap dan tahap perbaikannya ada di bagian 2 `docs/MuazaGo_Tahap4-9_Ren
 - Form edit seller menyimpan stok sebagai angka jadi. Setelah `pay()` mengurangi stok (tahap 8), form yang sudah lama terbuka bisa mengembalikan stok yang baru terjual. Cara mencegahnya diputuskan di tahap 8, sebelum route `pay` dipasang.
 - Katalog dan keranjang belum mengecek status toko.
 - Hak seller sebagai pembeli belum diputuskan. Saat ini seller bisa membeli produknya sendiri.
-- Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok selesai di tahap 8.
+- Route `orders/(:num)/pay` belum ada padahal form-nya ada, jadi pembayaran belum bisa jalan. Route `pay` **sengaja ditunda** sampai pengurangan stok dan penyimpanan tarif komisi selesai di tahap 8 (langkah 8.7).
 - `store/show.php` memuat `assets/js/storefront.js`, tetapi filenya tidak ada. Tercatat sebagai M22.
 - CSRF belum aktif untuk pendaftaran seller (tahap 5) dan persetujuan admin (tahap 6).
 - Halaman seller baru Listings (daftar, tambah, edit, foto, aktif/nonaktif, hapus). Dashboard, Orders & Delivery, dan Shop Profile belum ada. Halaman admin belum ada. Pendaftaran seller dan persetujuan admin sudah punya endpoint JSON, tetapi belum punya halaman.
